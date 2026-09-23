@@ -90,6 +90,10 @@ import {
 import {
   loadFunkciok, merleg as funkcioMerleg, szakaszKulcsok, validateFunkciok,
 } from "../core/ui/funkciok.ts";
+import {
+  loadKulcsszemelyek, merleg as kszMerleg, validateKulcsszemelyek,
+} from "../core/iranyitas/kulcsszemelyek.ts";
+import { regiszterSzerepek } from "./gen-alairasi-rend.ts";
 import { loadCsoportok as loadCsoportKeszlet } from "../core/auth/csoport.ts";
 import {
   gyujt, loadHianyok, merleg as hianyMerleg, validateHianyok,
@@ -247,6 +251,8 @@ const palliativ = loadPalliativ("registry/belgyogyaszat/palliativ.json");
 const modulcimek = loadModulcimek("registry/felulet/modulcimek.json");
 const feladatok = loadFeladatok("registry/felulet/feladatprofilok.json");
 const funkciok = loadFunkciok("registry/felulet/funkciok.json");
+// A KULCSSZEMÉLY ADAT: szerep, nem név — ki mit ír alá, ki jelöli ki.
+const kulcsszemelyek = loadKulcsszemelyek("registry/iranyitas/kulcsszemelyek.json");
 // A FELÜLETI SZAKASZOK: a mezővel maradó modulok + a virtuális szakaszok.
 const szakaszok = szakaszKulcsok(funkciok, reg.all().filter((v) => !v.aliasOf));
 const klinikaiCsoportok = loadCsoportKeszlet("registry/auth/csoportok.json").csoportok
@@ -410,6 +416,7 @@ const issues = [
   ...validateKardio(mwho, kardioJelek, (id) => reg.all().some((v) => v.id === id)),
   ...validatePalliativ(palliativ),
   ...validateFunkciok(funkciok, reg.all().filter((v) => !v.aliasOf)),
+  ...validateKulcsszemelyek(kulcsszemelyek, regiszterSzerepek()),
   ...validateModulcimek(modulcimek, szakaszok),
   ...validateFeladatok(feladatok, szakaszok, klinikaiCsoportok),
   ...validateIsber(isber),
@@ -633,7 +640,9 @@ console.log(
                          return `${f.profil} profil, ${f.lefedettModul}/${f.osszesModul} modul lefedve`; })()}` +
                        ` · Funkciók: ${(() => { const f = funkcioMerleg(funkciok, reg.all().filter((v) => !v.aliasOf));
                          return `${f.szakasz} szakasz (${f.virtualis} virtuális), ${f.funkcio} funkció, ${f.fedett} mező fedve, ${f.athelyezett} áthelyezve` +
-                           (f.tervezett ? `, ${f.tervezett} tervezett` : ""); })()}`;
+                           (f.tervezett ? `, ${f.tervezett} tervezett` : ""); })()}` +
+                       ` · Kulcsszemély: ${(() => { const k = kszMerleg(kulcsszemelyek);
+                         return `${k.szerep} szerep (${k.helyettesKotelezo} helyettessel), ${k.terulet} aláírási terület (${k.tobbSzemes} több szemmel)`; })()}`;
              })()} · ` +
              `ISBER: ${ib.fedett}/${ib.osszes} fedett (${ib.reszben} részben) · ` +
              `Hiányjegyzék: ${h.osszes} tétel (${h.blokkolo} BLOKKOLÓ, ` +

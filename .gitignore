@@ -9,3 +9,5 @@
 # befagyasztott másolat két hét múlva már nem azt mutatná, ami fut.
 # Újra: NODE_PATH=$(npm root -g) node tools/gen-modulkepernyok.mjs --jelszo "…"
 docs/artifact/modulkepernyok.html
+# A kijelölt kulcsszemélyek neve személyes adat és intézményi döntés — helyi.
+registry/iranyitas/helyi/

@@ -11,11 +11,11 @@
 | Regiszterbeli változó | **906** |
 | Kalkulátor | 48 |
 | ebből kapu mögött (`verified: false`) | **12** |
-| Teszt | **1969** |
-| Mag: fájl / sor | 165 / 44707 |
-| Teszt: fájl / sor | 86 / 21628 |
-| Dokumentum | 136 |
-| Regiszterfájl | 142 |
+| Teszt | **1973** |
+| Mag: fájl / sor | 166 / 44833 |
+| Teszt: fájl / sor | 87 / 21675 |
+| Dokumentum | 137 |
+| Regiszterfájl | 143 |
 
 ## A forrásrendszerek felülettérképe
 
@@ -163,6 +163,7 @@ Ami az átvételt megállítja, tételenként:
 | `core/jelentes/` | 1 | 167 |
 | `core/log/` | 1 | 161 |
 | `core/onc/` | 1 | 158 |
+| `core/iranyitas/` | 1 | 126 |
 
 ## A tizennyolc lépés állása
 

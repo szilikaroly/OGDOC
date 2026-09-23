@@ -1,0 +1,251 @@
+<!doctype html><html lang="hu"><head><meta charset="utf-8"><title>OGDOC — Aláírási rend és kulcsszemélyek</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 16mm; @bottom-right { content: "OGDOC · Aláírási rend · 2026-09-23 · " counter(page); font: 7.5pt "DejaVu Sans", sans-serif; color: #6E737E; } }
+  body { font: 9.5pt/1.45 "DejaVu Sans", sans-serif; color: #191B20; margin: 0; }
+  h1 { font-size: 20pt; margin: .1em 0 .2em; letter-spacing: -.01em; } h2 { font-size: 13pt; margin: 1.4em 0 .5em; break-after: avoid; }
+  h3 { font-size: 9pt; color: #A63D52; text-transform: uppercase; letter-spacing: .08em; margin: 1.2em 0 .4em; }
+  .szemcsik { font-size: 8pt; color: #A63D52; text-transform: uppercase; letter-spacing: .1em; font-weight: 700; }
+  .lede { font-size: 12pt; color: #6E737E; margin: 0 0 1em; } .halk { color: #6E737E; font-size: 8.5pt; }
+  table { border-collapse: collapse; width: 100%; margin: .4em 0 1em; font-size: 7.6pt; page-break-inside: auto; }
+  th, td { border: 1px solid #E4DAD3; padding: 4px 5px; vertical-align: top; text-align: left; } th { background: #F6F1EC; font-weight: 700; }
+  tr { break-inside: avoid; } td.c { text-align: center; font-size: 10pt; } td.ny b { color: #A63D52; } td.ok b { color: #0F47AF; }
+  code { font-family: "DejaVu Sans Mono", monospace; font-size: 7pt; } small { color: #6E737E; }
+  .merleg { width: 60%; font-size: 9pt; } .merleg td:last-child { text-align: right; font-weight: 700; }
+  ol.lepesek li { margin: 0 0 .5em; } ol.lepesek b { }
+  .urlap th { width: 34%; font-weight: 600; background: #FCFAF8; } .urlap td { min-height: 1.6em; } .urlap td.magas { height: 3.2em; }
+  .lap { break-before: page; } pre { font: 8.5pt "DejaVu Sans Mono", monospace; background: #F6F1EC; padding: 6px 8px; }
+  ul.rekord li { margin: 0 0 .25em; }
+</style></head><body>
+<div class="szemcsik">OGDOC · irányítási dokumentum · 2026-09-23</div>
+<h1>Aláírási rend és kulcsszemélyek</h1>
+<p class="lede">Ki mit ír alá, ki jelöli ki, és mi történik, amíg nincs aláírás</p>
+<table class="merleg"><tr><td>szerep</td><td>26</td></tr><tr><td>ebből kötelező helyettessel</td><td>10</td></tr>
+<tr><td>aláírásra váró terület</td><td>18</td></tr><tr><td>ebből több szerep aláírását kéri (négy szem)</td><td>13</td></tr>
+<tr><td>ma nyitott terület</td><td style="color:#A63D52">18</td></tr><tr><td>regiszterfájl saját szereptérképpel</td><td>10</td></tr></table>
+<p class="halk"><i>Generált dokumentum: minden szám a rendszer regisztereiből jön (registry/iranyitas/kulcsszemelyek.json és a területek saját hitelesítési fájljai), ugyanazokból a függvényekből, amelyekkel a rendszer önmagát ellenőrzi. Markdown-változat: docs/fejlesztes/38-alairasi-rend.md.</i></p>
+<h2>1. Mi az aláírás ebben a rendszerben</h2><p>A KULCSSZEMÉLY ADAT, NEM KÓD — és nem név, hanem SZEREP. A regiszter minden aláírásra váró területe a saját `szerepek` térképében megnevezi, milyen szakértő aláírása kell hozzá; ez a fájl ezeket a szerepeket EGY helyen gyűjti, és hozzáteszi, amit a területek nem tudnak: ki jelöli ki a személyt, kell-e helyettes, és mi az összeférhetetlenség.</p><p>A NÉV NEM IDE VALÓ. A kijelölt személy neve, a kijelölés dátuma és a nyilatkozat a `registry/iranyitas/helyi/kijelolesek.json`-ba kerül (gitignore-olt, helyi): az személyes adat és intézményi döntés, a repó pedig nyilvános. Itt csak az áll, MILYEN szerep kell, és MI a kijelölés szabálya.</p><p>AZ ALÁÍRÁS EBBEN A RENDSZERBEN HÁROM DOLOG EGYSZERRE: (1) KI — név és szerep; (2) MIKOR — ISO dátum; (3) MIRE — a normatív mag lenyomata (sha256, 16 hex). A lenyomat köti az aláírást a szöveghez: ha a szöveg változik, az aláírás ELAVUL, és újra kell dönteni. Aláírás indoklás nélkül nem döntés.</p><p>AMÍG NINCS ALÁÍRÁS, A RENDSZER NEM DÖNT — de nem is hallgat: kimondja, hogy mire vár. Rossz küszöbön a rendszer rosszat mond; küszöb nélkül csak hallgat, és a hallgatását megnevezi. Ez a biztonságos irány, és ez minden területen ugyanaz.</p><p>A VALIDÁLÁS: minden regiszterbeli `szerepek` kulcsnak ismert kulcsszemélynek kell lennie (vagy álnévvel ide mutatnia); minden területnek legalább egy szerepe van; minden szerep legalább egy területen aláír; a kijelölő maga nem lehet a kijelölt szerep.</p>
+<h2>2. A kijelölés eljárása</h2><ol class="lepesek"><li><b>Jelölés.</b> A kijelölő (rendszerint az orvosigazgató vagy az intézményvezető) írásban jelöli a személyt a szerepre. A jelölés megnevezi a szerepet ebből a regiszterből, a hatókört (mely területeken ír alá), és a kezdő dátumot.</li><li><b>Elfogadó nyilatkozat.</b> A kijelölt személy aláírja az elfogadó nyilatkozatot (minta a dokumentum végén). A nyilatkozat tartalmazza az összeférhetetlenségi nyilatkozatot: a szerephez tartozó területeken nem ő a fejlesztő, és nem áll pénzügyi vagy szerzői érdekeltségben a hitelesítendő forrással.</li><li><b>Helyettes.</b> Ahol a regiszter helyettest ír elő, a kijelölés egyszerre két személyre szól. A helyettes aláírása azonos hatályú, de a nyilatkozaton látszik, hogy helyettesként írt alá.</li><li><b>Rögzítés.</b> A kijelölés a helyi nyilvántartásba kerül (`registry/iranyitas/helyi/kijelolesek.json`: szerep, név, kezdet, vég, kijelölő, nyilatkozat hivatkozása). A rendszer csak olyan aláírást fogad el, amelynek szerepe ebben a nyilvántartásban a dátumon élő kijelöléshez tartozik.</li><li><b>Felülvizsgálat.</b> A kijelölést évente, továbbá a személy távozásakor vagy munkakörváltásakor felül kell vizsgálni. A lejárt vagy visszavont kijelölés a KORÁBBI aláírásokat nem érvényteleníti — azok a saját dátumukkal és lenyomatukkal állnak —, de új aláírást a személy már nem tehet.</li><li><b>Négy szem.</b> Ahol a terület több szerepet kér („kell hozzá”), minden felsorolt szerep aláírása kell — egy személy egyszerre csak egy szerepben ír alá, akkor is, ha több szerepre van kijelölve.</li></ol>
+<h2 class="lap">3. Kulcsszemélyek — szerepenként</h2>
+<p class="halk">A kijelölés szerepre szól, nem személyre: a név a helyi kijelölési nyilvántartásba kerül. A „területek” oszlop mutatja, hol tart ma az aláírás (kész/összes).</p>
+<table><thead><tr><th>Szerep</th><th>Mit ír alá</th><th>Kijelöli</th><th>Helyettes</th><th>Összeférhetetlenség</th><th>Területek (ma)</th></tr></thead><tbody><tr>
+  <td><b>klinikai vezető</b><br><code>klinikus</code></td>
+  <td>a felülettérkép szabályainak normatív magja; minden klinikai döntés végső gazdája</td><td>intézményvezető</td>
+  <td>kötelező</td>
+  <td>nem lehet egyben fejlesztő</td>
+  <td>Felülettérkép szabályai <b>(0/38)</b></td></tr><tr>
+  <td><b>szülészeti osztályvezető</b><br><code>osztalyvezeto</code><br><small>álnév: szuleszet</small></td>
+  <td>a riasztási rend gazdája; a szepszisküszöbök és az intézményi küszöbválasztás; a perinatális gesztációs kor- és születésisúly-küszöbök; a műtői sürgősségi tartalék</td><td>orvosigazgató</td>
+  <td>kötelező</td>
+  <td>—</td>
+  <td>Kalkulátor-konstansok <b>(0/12)</b>; Magzati normogramok <b>(0/9)</b>; Szepszisküszöbök és intézményi választás <b>(0/11)</b>; Perinatális küszöbök <b>(0/6)</b>; Riasztási címzettek <b>(0/8)</b>; mWHO kardiológiai besorolás és kardiológiai jelek <b>(0/1)</b>; CTG (FIGO 2015) besorolási szabályok <b>(0/1)</b>; Műtői sürgősségi tartalék <b>(0/1)</b>; Hatóanyagok terhességi állásfoglalása <b>(0/23)</b></td></tr><tr>
+  <td><b>adatvédelmi tisztviselő</b><br><code>dpo</code></td>
+  <td>GDPR 9. cikk szerinti különleges adat kezelése; a törlés előtti értesítés; a betegkérések; a megőrzési idők adatvédelmi oldala</td><td>intézményvezető (jogszabály szerint kijelölt DPO)</td>
+  <td>nem kell</td>
+  <td>nem lehet a kezelt adat klinikai gazdája</td>
+  <td>Felülettérkép szabályai <b>(0/38)</b>; Megőrzési idők <b>(0/14)</b></td></tr><tr>
+  <td><b>jogász</b><br><code>jogasz</code></td>
+  <td>a megőrzési idők és jogszabályhelyek; a licencszerződések hatóköre; a Btk. korviszony-tábla; a palliatív jogi feltételek</td><td>intézményvezető</td>
+  <td>nem kell</td>
+  <td>—</td>
+  <td>Megőrzési idők <b>(0/14)</b>; Palliatív ellátási célok és jogi feltételek <b>(0/1)</b>; Btk. korviszony-tábla <b>(0/1)</b>; Kérdőív-licencek <b>(1/10)</b>; MDR-besorolás <b>(0/8)</b></td></tr><tr>
+  <td><b>laboratóriumi szakorvos</b><br><code>labor</code><br><small>álnév: laborvezeto</small></td>
+  <td>a laborreferenciák összevetése az elsődleges táblával; a labor-szabályok a felülettérképben</td><td>laboratóriumvezető</td>
+  <td>kötelező</td>
+  <td>—</td>
+  <td>Felülettérkép szabályai <b>(0/38)</b>; Laborreferenciák <b>(0/32)</b>; Riasztási címzettek <b>(0/8)</b></td></tr><tr>
+  <td><b>fetalis medicina szakorvos (FMF-engedélyszámmal)</b><br><code>fetalis</code></td>
+  <td>a magzati biometria és Doppler normogramjai — a mérési technika is a hitelesítés tárgya; a magzati súlybecslés konstansai</td><td>szülészeti osztályvezető</td>
+  <td>nem kell</td>
+  <td>az engedélyszám a nyilatkozat része</td>
+  <td>Kalkulátor-konstansok <b>(0/12)</b>; Magzati normogramok <b>(0/9)</b></td></tr><tr>
+  <td><b>neonatológus</b><br><code>neonatologus</code></td>
+  <td>az újszülött-küszöbök és a vérgáz; a születési súly- és testméret-görbék; az újszülött-riasztások címzettje</td><td>gyermekosztály-vezető</td>
+  <td>kötelező</td>
+  <td>—</td>
+  <td>Magzati normogramok <b>(0/9)</b>; Perinatális küszöbök <b>(0/6)</b>; Riasztási címzettek <b>(0/8)</b></td></tr><tr>
+  <td><b>gyermekgyógyász</b><br><code>gyermekgyogyasz</code></td>
+  <td>a csecsemő- és gyermekkori sávok; az audiogram sávhatárai; az oltási naptár</td><td>gyermekosztály-vezető</td>
+  <td>kötelező</td>
+  <td>—</td>
+  <td>Perinatális küszöbök <b>(0/6)</b>; Védőnői küszöbök: audiogram-sávok és oltási naptár <b>(0/2)</b></td></tr><tr>
+  <td><b>intenzív terápiás szakorvos</b><br><code>intenzives</code></td>
+  <td>a szervi elégtelenség küszöbei és az órához kötött szepszis-csomag; az intenzív riasztási szint</td><td>intenzív osztály vezetője</td>
+  <td>kötelező</td>
+  <td>—</td>
+  <td>Szepszisküszöbök és intézményi választás <b>(0/11)</b>; Riasztási címzettek <b>(0/8)</b></td></tr><tr>
+  <td><b>klinikai mikrobiológus</b><br><code>mikrobiologus</code></td>
+  <td>a hemokultúra és az antibiotikum-sorrend a szepszisprotokollban</td><td>laboratóriumvezető</td>
+  <td>nem kell</td>
+  <td>—</td>
+  <td>Szepszisküszöbök és intézményi választás <b>(0/11)</b></td></tr><tr>
+  <td><b>nefrológus</b><br><code>nefrologus</code></td>
+  <td>eGFR és kreatinin-clearance konstansai</td><td>orvosigazgató</td>
+  <td>nem kell</td>
+  <td>—</td>
+  <td>Kalkulátor-konstansok <b>(0/12)</b></td></tr><tr>
+  <td><b>hematológus</b><br><code>hematologus</code></td>
+  <td>a terhességi DIC-pontszám konstansai</td><td>orvosigazgató</td>
+  <td>nem kell</td>
+  <td>—</td>
+  <td>Kalkulátor-konstansok <b>(0/12)</b></td></tr><tr>
+  <td><b>dietetikus</b><br><code>dietetikus</code></td>
+  <td>a terhességi energiaszükséglet konstansai; a diétás protokollok</td><td>ápolási igazgató</td>
+  <td>nem kell</td>
+  <td>—</td>
+  <td>Kalkulátor-konstansok <b>(0/12)</b></td></tr><tr>
+  <td><b>kardiológus</b><br><code>kardiologus</code></td>
+  <td>az mWHO-besorolás és a kardiológiai jelek terhességi olvasata</td><td>orvosigazgató</td>
+  <td>nem kell</td>
+  <td>—</td>
+  <td>mWHO kardiológiai besorolás és kardiológiai jelek <b>(0/1)</b></td></tr><tr>
+  <td><b>palliatív ellátásért felelős szakorvos</b><br><code>palliativ</code></td>
+  <td>a felnőtt és a perinatális palliatív ellátási célok és az átadási rések</td><td>orvosigazgató</td>
+  <td>nem kell</td>
+  <td>—</td>
+  <td>Palliatív ellátási célok és jogi feltételek <b>(0/1)</b></td></tr><tr>
+  <td><b>klinikai gyógyszerész</b><br><code>gyogyszeresz</code></td>
+  <td>a hatóanyagok terhességi és szoptatási állásfoglalása</td><td>intézeti főgyógyszerész</td>
+  <td>kötelező</td>
+  <td>—</td>
+  <td>Hatóanyagok terhességi állásfoglalása <b>(0/23)</b></td></tr><tr>
+  <td><b>ügyeletes orvos</b><br><code>ugyeletes</code></td>
+  <td>a riasztási rend első klinikai szintje — nem személy, hanem beosztás: a mindenkori ügyeletes</td><td>szülészeti osztályvezető</td>
+  <td>beosztás</td>
+  <td>—</td>
+  <td>Riasztási címzettek <b>(0/8)</b></td></tr><tr>
+  <td><b>vezető szülésznő</b><br><code>szulesznő</code></td>
+  <td>a szülésznői riasztási szint; a szülőszobai protokollok</td><td>ápolási igazgató</td>
+  <td>kötelező</td>
+  <td>—</td>
+  <td>Riasztási címzettek <b>(0/8)</b></td></tr><tr>
+  <td><b>konzultáns pszichiáter</b><br><code>pszichiater</code></td>
+  <td>a perinatális mentális egészség riasztásai (EPDS, Whooley, postpartum pszichózis)</td><td>orvosigazgató</td>
+  <td>nem kell</td>
+  <td>—</td>
+  <td>Riasztási címzettek <b>(0/8)</b></td></tr><tr>
+  <td><b>klinikai szakpszichológus</b><br><code>pszichologus</code></td>
+  <td>a kérdőívek fordításának validáltsága és a helyettesítő eszköz</td><td>orvosigazgató</td>
+  <td>nem kell</td>
+  <td>—</td>
+  <td>Kérdőív-licencek <b>(1/10)</b></td></tr><tr>
+  <td><b>kutatásvezető</b><br><code>kutatasvezeto</code></td>
+  <td>a kérdőív-licencek megszerzése vagy a „nem használjuk” döntés; a kutatási adatkörök</td><td>intézményvezető</td>
+  <td>nem kell</td>
+  <td>a licencelt eszköz szerzője nem lehet</td>
+  <td>Kérdőív-licencek <b>(1/10)</b></td></tr><tr>
+  <td><b>minőségirányítási vezető</b><br><code>mir</code></td>
+  <td>a dokumentumfa, a hatályba léptetés és a felülvizsgálati határidők</td><td>intézményvezető</td>
+  <td>kötelező</td>
+  <td>—</td>
+  <td>Minőségirányítási dokumentumfa <b>(0/37)</b></td></tr><tr>
+  <td><b>intézményi vezetés</b><br><code>vezetes</code></td>
+  <td>a minőségpolitika jóváhagyása; a kulcsszemélyek kijelölése</td><td>—</td>
+  <td>nem kell</td>
+  <td>—</td>
+  <td>Minőségirányítási dokumentumfa <b>(0/37)</b></td></tr><tr>
+  <td><b>biobank-felelős</b><br><code>biobank</code></td>
+  <td>a minta-életciklus SOP-jai; az ISBER-megfelelés</td><td>intézményvezető</td>
+  <td>kötelező</td>
+  <td>—</td>
+  <td>Minőségirányítási dokumentumfa <b>(0/37)</b></td></tr><tr>
+  <td><b>szabályozási megfelelőségért felelős személy (MDR 15. cikk)</b><br><code>mdr</code></td>
+  <td>az MDR-besorolási kérdések és a műszaki dokumentáció</td><td>intézményvezető</td>
+  <td>nem kell</td>
+  <td>—</td>
+  <td>MDR-besorolás <b>(0/8)</b></td></tr><tr>
+  <td><b>fejlesztés</b><br><code>fejlesztes</code></td>
+  <td>a felülettérkép átalakításainak műszaki megvalósíthatósága — javaslatot ad, döntést nem</td><td>projektvezető</td>
+  <td>nem kell</td>
+  <td>klinikai vagy jogi tételt nem ír alá egyedül</td>
+  <td>Felülettérkép szabályai <b>(0/38)</b></td></tr></tbody></table>
+<h2 class="lap">4. Aláírásra váró területek — a döntési regiszter</h2>
+<p class="halk">A „ma” oszlop a kész/összes arány. Ahol nulla, ott a rendszer a jelzett módon viselkedik, amíg az aláírás meg nem születik: nem dönt, de kimondja, mire vár. Egy terület akkor kerül le a listáról, ha minden „kell hozzá” szerep aláírt.</p>
+<table><thead><tr><th></th><th>Terület</th><th>Mit írnak alá</th><th>Kell hozzá</th><th>Amíg nincs aláírás</th><th>Ma</th><th>Forrás · munkalap</th></tr></thead><tbody><tr>
+  <td class="c">☐</td><td><b>Felülettérkép szabályai</b></td><td>38 szabály normatív magja — mely mezők kerülnek át, és hogyan</td>
+  <td>klinikai vezető<br>adatvédelmi tisztviselő<br>fejlesztés<br>laboratóriumi szakorvos</td><td>a szabály mezői NEM kerülnek át a felületre</td>
+  <td class="ny"><b>0/38</b><br><small>szabály (326 mező mögött)</small></td>
+  <td><code>registry/felulet/dontes-szabalyok.json → dontesek.json</code><br><small>npm run xlsx (Döntések lap) · npm run dontes</small></td></tr><tr>
+  <td class="c">☐</td><td><b>Kalkulátor-konstansok</b></td><td>a kapu mögötti kalkulátorok konstansai közleményenként, tételesen</td>
+  <td>nefrológus<br>fetalis medicina szakorvos (FMF-engedélyszámmal)<br>dietetikus<br>hematológus<br>szülészeti osztályvezető</td><td>a kalkulátor nem fut — a mező „aláírásra vár” állapotot mutat</td>
+  <td class="ny"><b>0/12</b><br><small>kalkulátor kapu mögött, 36 öröklött</small></td>
+  <td><code>registry/kalkulatorok/hitelesitesek.json</code><br><small>npm run kalkulator</small></td></tr><tr>
+  <td class="c">☐</td><td><b>Laborreferenciák</b></td><td>a kontextusfüggő referenciatartományok az elsődleges táblával összevetve</td>
+  <td>laboratóriumi szakorvos</td><td>a sáv `assumed` marad: jelzés, nem megállapítás — a skálán kiírva</td>
+  <td class="ny"><b>0/32</b><br><small>referencia (130 sáv)</small></td>
+  <td><code>registry/labor/referencia-hitelesitesek.json</code><br><small>npm run labref</small></td></tr><tr>
+  <td class="c">☐</td><td><b>Magzati normogramok</b></td><td>a publikált görbék és a mérési technika</td>
+  <td>fetalis medicina szakorvos (FMF-engedélyszámmal)<br>neonatológus<br>szülészeti osztályvezető</td><td>percentilist nem ad</td>
+  <td class="ny"><b>0/9</b><br><small>betöltött normogram</small></td>
+  <td><code>registry/normogramok/hitelesitesek.json</code><br><small>npm run normogram</small></td></tr><tr>
+  <td class="c">☐</td><td><b>Szepszisküszöbök és intézményi választás</b></td><td>a CMQCC-küszöbök tételesen, és a CMQCC/SOMANZ eltéréseknél az intézményi döntés</td>
+  <td>szülészeti osztályvezető<br>intenzív terápiás szakorvos<br>klinikai mikrobiológus</td><td>a riasztás zárva; az eltérő küszöböknél mindkét forrás látszik, egyik sem dönt</td>
+  <td class="ny"><b>0/11</b><br><small>küszöb; 2 eltérő küszöb döntés nélkül; riasztás zárva</small></td>
+  <td><code>registry/szepszis/kuszob-hitelesitesek.json · kuszob-dontes.json</code><br><small>npm run szepszis</small></td></tr><tr>
+  <td class="c">☐</td><td><b>Perinatális küszöbök</b></td><td>újszülött-, gesztációs kor- és születésisúly-küszöbök</td>
+  <td>neonatológus<br>szülészeti osztályvezető<br>gyermekgyógyász</td><td>a mérés „nincs mihez mérni” állapotot kap; az összerendelés zárva</td>
+  <td class="ny"><b>0/6</b><br><small>küszöb; összerendelés zárva</small></td>
+  <td><code>registry/gyermek/kuszobok.json</code></td></tr><tr>
+  <td class="c">☐</td><td><b>Megőrzési idők</b></td><td>a 14 dokumentumtípus megőrzési ideje a hatályos jogszabályszöveggel összevetve</td>
+  <td>jogász<br>adatvédelmi tisztviselő</td><td>automatikus törlés nem indul; a `retention.verification` nem lehet `primary`</td>
+  <td class="ny"><b>0/14</b><br><small>dokumentumtípus</small></td>
+  <td><code>registry/documents/megorzes-hitelesitesek.json</code></td></tr><tr>
+  <td class="c">☐</td><td><b>Riasztási címzettek</b></td><td>riasztástípusonként a címzett és a következő szint</td>
+  <td>szülészeti osztályvezető<br>ügyeletes orvos<br>vezető szülésznő<br>intenzív terápiás szakorvos<br>laboratóriumi szakorvos<br>konzultáns pszichiáter<br>neonatológus</td><td>a riasztás nem adható ki — a válaszút nélküli riasztás rosszabb a semminél</td>
+  <td class="ny"><b>0/8</b><br><small>riasztástípus kiadható; 8 címzett nélkül</small></td>
+  <td><code>registry/riasztas/eszkalacio.json</code></td></tr><tr>
+  <td class="c">☐</td><td><b>mWHO kardiológiai besorolás és kardiológiai jelek</b></td><td>a 38 állapot osztálya és a 7 jel terhességi olvasata</td>
+  <td>kardiológus<br>szülészeti osztályvezető</td><td>tájékoztató — javaslatot nem ad</td>
+  <td class="ny"><b>0/1</b><br><small>38 állapot, 7 jel</small></td>
+  <td><code>registry/belgyogyaszat/mwho.json · kardio-jelek.json</code></td></tr><tr>
+  <td class="c">☐</td><td><b>Palliatív ellátási célok és jogi feltételek</b></td><td>a 13 ellátási cél és a 3 jogi feltétel §-hivatkozása</td>
+  <td>palliatív ellátásért felelős szakorvos<br>jogász</td><td>a jogi feltételt a rendszer jelzi, de nem alkalmazza</td>
+  <td class="ny"><b>0/1</b><br><small>13 ellátási cél, 3 jogi feltétel</small></td>
+  <td><code>registry/belgyogyaszat/palliativ.json</code></td></tr><tr>
+  <td class="c">☐</td><td><b>Btk. korviszony-tábla</b></td><td>a beleegyezési korhatár és a büntethetőség mátrixa a hatályos szöveggel összevetve</td>
+  <td>jogász</td><td>a besorolást közli, de nem következtet belőle</td>
+  <td class="ny"><b>0/1</b><br><small>tábla</small></td>
+  <td><code>registry/gyermek/beleegyezes-btk.json</code></td></tr><tr>
+  <td class="c">☐</td><td><b>CTG (FIGO 2015) besorolási szabályok</b></td><td>a második olvasat szabályai — a klinikus besorolását nem írja felül</td>
+  <td>szülészeti osztályvezető</td><td>csak tájékoztató; az eltérés kérdés, nem felülbírálás</td>
+  <td class="ny"><b>0/1</b><br><small>3 besorolási szabály</small></td>
+  <td><code>registry/ctg/figo2015.json</code></td></tr><tr>
+  <td class="c">☐</td><td><b>Műtői sürgősségi tartalék</b></td><td>hány sürgősségre alkalmas műtőnek kell mindig szabadon maradnia</td>
+  <td>szülészeti osztályvezető</td><td>elektív foglalás nem indul</td>
+  <td class="ny"><b>0/1</b><br><small>tartalék: 1 műtő</small></td>
+  <td><code>registry/muto/mutok.json</code></td></tr><tr>
+  <td class="c">☐</td><td><b>Kérdőív-licencek</b></td><td>minden mérőeszközre licenc + validált tételszöveg, VAGY leírt „nem használjuk” döntés — az egyetlen LEJÁRÓ aláírás</td>
+  <td>kutatásvezető<br>jogász<br>klinikai szakpszichológus</td><td>a licenceletlen eszköz nem használható</td>
+  <td class="ny"><b>1/10</b><br><small>mérőeszköz rendezett (1 felvehető)</small></td>
+  <td><code>registry/kerdoivek/licencek.json</code></td></tr><tr>
+  <td class="c">☐</td><td><b>Minőségirányítási dokumentumfa</b></td><td>melyik dokumentum melyik verziója mikortól hatályos, ki hagyta jóvá, mikor jár le a felülvizsgálata</td>
+  <td>minőségirányítási vezető<br>intézményi vezetés<br>biobank-felelős</td><td>ISO-kontroll nem bizonyítható; az akkreditáció nem indulhat</td>
+  <td class="ny"><b>0/37</b><br><small>dokumentum hatályban</small></td>
+  <td><code>registry/mir/allapot.json</code></td></tr><tr>
+  <td class="c">☐</td><td><b>Védőnői küszöbök: audiogram-sávok és oltási naptár</b></td><td>a hallásszűrés sávhatárai; a folyamatos és kampányoltások naptára</td>
+  <td>gyermekgyógyász</td><td>az audiogram megrajzolható, megítélést nem ad; az oltás esedékességét nem adja</td>
+  <td class="ny"><b>0/2</b><br><small>audiogram-sávok, oltási naptár</small></td>
+  <td><code>registry/vedono/audiogram.json · oltasok.json</code></td></tr><tr>
+  <td class="c">☐</td><td><b>Hatóanyagok terhességi állásfoglalása</b></td><td>hatóanyagonként a terhességi alkalmazhatóság forrással</td>
+  <td>klinikai gyógyszerész<br>szülészeti osztályvezető</td><td>a felírás terhességi jelzés nélkül marad</td>
+  <td class="ny"><b>0/23</b><br><small>hatóanyag</small></td>
+  <td><code>registry/gyogyszerek/</code></td></tr><tr>
+  <td class="c">☐</td><td><b>MDR-besorolás</b></td><td>a 8 besorolási kérdés és a 14 műszaki tétel</td>
+  <td>szabályozási megfelelőségért felelős személy (MDR 15. cikk)<br>jogász</td><td>az AI-almodul zárva; a rendszer nem állítja magáról, hogy orvostechnikai eszköz vagy hogy nem az</td>
+  <td class="ny"><b>0/8</b><br><small>besorolási kérdés; műszaki tétel 0/14</small></td>
+  <td><code>registry/mdr/besorolas.json</code></td></tr></tbody></table>
+<h2>5. Az aláírás rekordja</h2>
+<p>Minden területen ugyanaz a három elem, a terület saját regiszterfájljában:</p>
+<pre>{ "nev": "…", "szerep": "labor", "datum": "2026-09-23", "lenyomat": "a1b2c3d4e5f60718", "indoklas": "…" }</pre>
+<ul class="rekord">
+<li><b>nev, szerep</b> — a szerep ebből a regiszterből; a név a helyi kijelölési nyilvántartásban a dátumon élő kijelöléshez tartozik.</li>
+<li><b>datum</b> — ISO nap.</li>
+<li><b>lenyomat</b> — a normatív mag sha256-lenyomatának első 16 hex jegye (<code>npm run dontes</code> írja ki). Ha a szöveg változik, az aláírás elavul, és újra kell dönteni.</li>
+<li><b>indoklas</b> — egy mondat. Aláírás indoklás nélkül nem döntés.</li>
+<li>Tételes területeken (kalkulátor, szepszis) az aláírás felsorolja, <b>melyik</b> konstanst vagy küszöböt vetették össze; ami kimarad, arra nem terjed ki.</li>
+<li>A kérdőív-licenc az egyetlen <b>lejáró</b> aláírás: dátumhoz kötött, a megújítás külön aláírás.</li></ul>
+<h2 class="lap">6. Minták</h2>
+<h3>Kijelölő és elfogadó nyilatkozat</h3>
+<table class="urlap"><tr><th>Szerep (regiszterkulcs)</th><td class=""></td></tr><tr><th>Kijelölt személy neve, beosztása</th><td class=""></td></tr><tr><th>Helyettes neve, beosztása</th><td class=""></td></tr><tr><th>Hatókör — területek</th><td class=""></td></tr><tr><th>Kezdő nap · felülvizsgálat napja</th><td class=""></td></tr><tr><th>Összeférhetetlenségi nyilatkozat</th><td class=""><small>„A hatókörbe tartozó területeken nem vagyok fejlesztő, és a hitelesítendő forrásokkal nem állok szerzői vagy pénzügyi érdekeltségben.”</small></td></tr><tr><th>Kijelölő neve, beosztása</th><td class=""></td></tr><tr><th>Kijelölő aláírása · dátum</th><td class="magas"></td></tr><tr><th>Kijelölt elfogadó aláírása · dátum</th><td class="magas"></td></tr><tr><th>Helyettes elfogadó aláírása · dátum</th><td class="magas"></td></tr></table>
+<h3>Aláírási jegyzőkönyv (ülés)</h3>
+<table class="urlap"><tr><th>Terület · tétel</th><td class=""></td></tr><tr><th>A normatív mag lenyomata</th><td class=""></td></tr><tr><th>Döntés (átvesszük · átalakítva · nem vesszük át)</th><td class=""></td></tr><tr><th>Indoklás (egy mondat)</th><td class="magas"></td></tr><tr><th>Aláírók — név, szerep, dátum</th><td class="magas"></td></tr><tr><th>Dokumentum-hivatkozás (jegyzőkönyv száma)</th><td class=""></td></tr><tr><th>Rögzítés a regiszterben (fájl, commit)</th><td class=""></td></tr></table>
+</body></html>

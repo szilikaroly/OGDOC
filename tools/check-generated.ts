@@ -41,6 +41,7 @@ const GENERATED: Generalt[] = [
   { gen: "tools/gen-field-catalog.ts", cel: "docs/fejlesztes/05-mezokatalogus.md" },
   { gen: "tools/gen-coverage.ts", cel: "docs/fejlesztes/11-lefedettseg.md" },
   { gen: "tools/gen-dontes-allokacio.ts", cel: "docs/fejlesztes/37-dontes-allokacio.md" },
+  { gen: "tools/gen-alairasi-rend.ts", cel: "docs/fejlesztes/38-alairasi-rend.md" },
   { gen: "tools/gen-allapot.ts", cel: "docs/14-allapot.md", helyiFuggo: true },
 ];
 

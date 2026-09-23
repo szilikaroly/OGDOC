@@ -1,0 +1,482 @@
+{
+ "megnevezes": "Kulcsszemélyek és aláírási rend — ki mit ír alá, ki jelöli ki, és mi történik, amíg nincs aláírás",
+ "note": "A KULCSSZEMÉLY ADAT, NEM KÓD — és nem név, hanem SZEREP. A regiszter minden aláírásra váró területe a saját `szerepek` térképében megnevezi, milyen szakértő aláírása kell hozzá; ez a fájl ezeket a szerepeket EGY helyen gyűjti, és hozzáteszi, amit a területek nem tudnak: ki jelöli ki a személyt, kell-e helyettes, és mi az összeférhetetlenség.\n\nA NÉV NEM IDE VALÓ. A kijelölt személy neve, a kijelölés dátuma és a nyilatkozat a `registry/iranyitas/helyi/kijelolesek.json`-ba kerül (gitignore-olt, helyi): az személyes adat és intézményi döntés, a repó pedig nyilvános. Itt csak az áll, MILYEN szerep kell, és MI a kijelölés szabálya.\n\nAZ ALÁÍRÁS EBBEN A RENDSZERBEN HÁROM DOLOG EGYSZERRE: (1) KI — név és szerep; (2) MIKOR — ISO dátum; (3) MIRE — a normatív mag lenyomata (sha256, 16 hex). A lenyomat köti az aláírást a szöveghez: ha a szöveg változik, az aláírás ELAVUL, és újra kell dönteni. Aláírás indoklás nélkül nem döntés.\n\nAMÍG NINCS ALÁÍRÁS, A RENDSZER NEM DÖNT — de nem is hallgat: kimondja, hogy mire vár. Rossz küszöbön a rendszer rosszat mond; küszöb nélkül csak hallgat, és a hallgatását megnevezi. Ez a biztonságos irány, és ez minden területen ugyanaz.\n\nA VALIDÁLÁS: minden regiszterbeli `szerepek` kulcsnak ismert kulcsszemélynek kell lennie (vagy álnévvel ide mutatnia); minden területnek legalább egy szerepe van; minden szerep legalább egy területen aláír; a kijelölő maga nem lehet a kijelölt szerep.",
+ "eljaras": {
+  "cim": "A kijelölés eljárása",
+  "lepesek": [
+   {
+    "n": 1,
+    "cim": "Jelölés",
+    "szoveg": "A kijelölő (rendszerint az orvosigazgató vagy az intézményvezető) írásban jelöli a személyt a szerepre. A jelölés megnevezi a szerepet ebből a regiszterből, a hatókört (mely területeken ír alá), és a kezdő dátumot."
+   },
+   {
+    "n": 2,
+    "cim": "Elfogadó nyilatkozat",
+    "szoveg": "A kijelölt személy aláírja az elfogadó nyilatkozatot (minta a dokumentum végén). A nyilatkozat tartalmazza az összeférhetetlenségi nyilatkozatot: a szerephez tartozó területeken nem ő a fejlesztő, és nem áll pénzügyi vagy szerzői érdekeltségben a hitelesítendő forrással."
+   },
+   {
+    "n": 3,
+    "cim": "Helyettes",
+    "szoveg": "Ahol a regiszter helyettest ír elő, a kijelölés egyszerre két személyre szól. A helyettes aláírása azonos hatályú, de a nyilatkozaton látszik, hogy helyettesként írt alá."
+   },
+   {
+    "n": 4,
+    "cim": "Rögzítés",
+    "szoveg": "A kijelölés a helyi nyilvántartásba kerül (`registry/iranyitas/helyi/kijelolesek.json`: szerep, név, kezdet, vég, kijelölő, nyilatkozat hivatkozása). A rendszer csak olyan aláírást fogad el, amelynek szerepe ebben a nyilvántartásban a dátumon élő kijelöléshez tartozik."
+   },
+   {
+    "n": 5,
+    "cim": "Felülvizsgálat",
+    "szoveg": "A kijelölést évente, továbbá a személy távozásakor vagy munkakörváltásakor felül kell vizsgálni. A lejárt vagy visszavont kijelölés a KORÁBBI aláírásokat nem érvényteleníti — azok a saját dátumukkal és lenyomatukkal állnak —, de új aláírást a személy már nem tehet."
+   },
+   {
+    "n": 6,
+    "cim": "Négy szem",
+    "szoveg": "Ahol a terület több szerepet kér („kell hozzá”), minden felsorolt szerep aláírása kell — egy személy egyszerre csak egy szerepben ír alá, akkor is, ha több szerepre van kijelölve."
+   }
+  ]
+ },
+ "szerepek": [
+  {
+   "id": "klinikus",
+   "cim": "klinikai vezető",
+   "mit": "a felülettérkép szabályainak normatív magja; minden klinikai döntés végső gazdája",
+   "kijelolo": "intézményvezető",
+   "helyettes": true,
+   "osszeferhetetlenseg": "nem lehet egyben fejlesztő"
+  },
+  {
+   "id": "osztalyvezeto",
+   "cim": "szülészeti osztályvezető",
+   "mit": "a riasztási rend gazdája; a szepszisküszöbök és az intézményi küszöbválasztás; a perinatális gesztációs kor- és születésisúly-küszöbök; a műtői sürgősségi tartalék",
+   "kijelolo": "orvosigazgató",
+   "helyettes": true,
+   "alnevek": [
+    "szuleszet"
+   ]
+  },
+  {
+   "id": "dpo",
+   "cim": "adatvédelmi tisztviselő",
+   "mit": "GDPR 9. cikk szerinti különleges adat kezelése; a törlés előtti értesítés; a betegkérések; a megőrzési idők adatvédelmi oldala",
+   "kijelolo": "intézményvezető (jogszabály szerint kijelölt DPO)",
+   "helyettes": false,
+   "osszeferhetetlenseg": "nem lehet a kezelt adat klinikai gazdája"
+  },
+  {
+   "id": "jogasz",
+   "cim": "jogász",
+   "mit": "a megőrzési idők és jogszabályhelyek; a licencszerződések hatóköre; a Btk. korviszony-tábla; a palliatív jogi feltételek",
+   "kijelolo": "intézményvezető",
+   "helyettes": false
+  },
+  {
+   "id": "labor",
+   "cim": "laboratóriumi szakorvos",
+   "mit": "a laborreferenciák összevetése az elsődleges táblával; a labor-szabályok a felülettérképben",
+   "kijelolo": "laboratóriumvezető",
+   "helyettes": true,
+   "alnevek": [
+    "laborvezeto"
+   ]
+  },
+  {
+   "id": "fetalis",
+   "cim": "fetalis medicina szakorvos (FMF-engedélyszámmal)",
+   "mit": "a magzati biometria és Doppler normogramjai — a mérési technika is a hitelesítés tárgya; a magzati súlybecslés konstansai",
+   "kijelolo": "szülészeti osztályvezető",
+   "helyettes": false,
+   "osszeferhetetlenseg": "az engedélyszám a nyilatkozat része"
+  },
+  {
+   "id": "neonatologus",
+   "cim": "neonatológus",
+   "mit": "az újszülött-küszöbök és a vérgáz; a születési súly- és testméret-görbék; az újszülött-riasztások címzettje",
+   "kijelolo": "gyermekosztály-vezető",
+   "helyettes": true
+  },
+  {
+   "id": "gyermekgyogyasz",
+   "cim": "gyermekgyógyász",
+   "mit": "a csecsemő- és gyermekkori sávok; az audiogram sávhatárai; az oltási naptár",
+   "kijelolo": "gyermekosztály-vezető",
+   "helyettes": true
+  },
+  {
+   "id": "intenzives",
+   "cim": "intenzív terápiás szakorvos",
+   "mit": "a szervi elégtelenség küszöbei és az órához kötött szepszis-csomag; az intenzív riasztási szint",
+   "kijelolo": "intenzív osztály vezetője",
+   "helyettes": true
+  },
+  {
+   "id": "mikrobiologus",
+   "cim": "klinikai mikrobiológus",
+   "mit": "a hemokultúra és az antibiotikum-sorrend a szepszisprotokollban",
+   "kijelolo": "laboratóriumvezető",
+   "helyettes": false
+  },
+  {
+   "id": "nefrologus",
+   "cim": "nefrológus",
+   "mit": "eGFR és kreatinin-clearance konstansai",
+   "kijelolo": "orvosigazgató",
+   "helyettes": false
+  },
+  {
+   "id": "hematologus",
+   "cim": "hematológus",
+   "mit": "a terhességi DIC-pontszám konstansai",
+   "kijelolo": "orvosigazgató",
+   "helyettes": false
+  },
+  {
+   "id": "dietetikus",
+   "cim": "dietetikus",
+   "mit": "a terhességi energiaszükséglet konstansai; a diétás protokollok",
+   "kijelolo": "ápolási igazgató",
+   "helyettes": false
+  },
+  {
+   "id": "kardiologus",
+   "cim": "kardiológus",
+   "mit": "az mWHO-besorolás és a kardiológiai jelek terhességi olvasata",
+   "kijelolo": "orvosigazgató",
+   "helyettes": false
+  },
+  {
+   "id": "palliativ",
+   "cim": "palliatív ellátásért felelős szakorvos",
+   "mit": "a felnőtt és a perinatális palliatív ellátási célok és az átadási rések",
+   "kijelolo": "orvosigazgató",
+   "helyettes": false
+  },
+  {
+   "id": "gyogyszeresz",
+   "cim": "klinikai gyógyszerész",
+   "mit": "a hatóanyagok terhességi és szoptatási állásfoglalása",
+   "kijelolo": "intézeti főgyógyszerész",
+   "helyettes": true
+  },
+  {
+   "id": "ugyeletes",
+   "cim": "ügyeletes orvos",
+   "mit": "a riasztási rend első klinikai szintje — nem személy, hanem beosztás: a mindenkori ügyeletes",
+   "kijelolo": "szülészeti osztályvezető",
+   "helyettes": false,
+   "beosztas": true
+  },
+  {
+   "id": "szulesznő",
+   "cim": "vezető szülésznő",
+   "mit": "a szülésznői riasztási szint; a szülőszobai protokollok",
+   "kijelolo": "ápolási igazgató",
+   "helyettes": true
+  },
+  {
+   "id": "pszichiater",
+   "cim": "konzultáns pszichiáter",
+   "mit": "a perinatális mentális egészség riasztásai (EPDS, Whooley, postpartum pszichózis)",
+   "kijelolo": "orvosigazgató",
+   "helyettes": false
+  },
+  {
+   "id": "pszichologus",
+   "cim": "klinikai szakpszichológus",
+   "mit": "a kérdőívek fordításának validáltsága és a helyettesítő eszköz",
+   "kijelolo": "orvosigazgató",
+   "helyettes": false
+  },
+  {
+   "id": "kutatasvezeto",
+   "cim": "kutatásvezető",
+   "mit": "a kérdőív-licencek megszerzése vagy a „nem használjuk” döntés; a kutatási adatkörök",
+   "kijelolo": "intézményvezető",
+   "helyettes": false,
+   "osszeferhetetlenseg": "a licencelt eszköz szerzője nem lehet"
+  },
+  {
+   "id": "mir",
+   "cim": "minőségirányítási vezető",
+   "mit": "a dokumentumfa, a hatályba léptetés és a felülvizsgálati határidők",
+   "kijelolo": "intézményvezető",
+   "helyettes": true
+  },
+  {
+   "id": "vezetes",
+   "cim": "intézményi vezetés",
+   "mit": "a minőségpolitika jóváhagyása; a kulcsszemélyek kijelölése",
+   "kijelolo": "—",
+   "helyettes": false,
+   "kijelolo_maga": true
+  },
+  {
+   "id": "biobank",
+   "cim": "biobank-felelős",
+   "mit": "a minta-életciklus SOP-jai; az ISBER-megfelelés",
+   "kijelolo": "intézményvezető",
+   "helyettes": true
+  },
+  {
+   "id": "mdr",
+   "cim": "szabályozási megfelelőségért felelős személy (MDR 15. cikk)",
+   "mit": "az MDR-besorolási kérdések és a műszaki dokumentáció",
+   "kijelolo": "intézményvezető",
+   "helyettes": false
+  },
+  {
+   "id": "fejlesztes",
+   "cim": "fejlesztés",
+   "mit": "a felülettérkép átalakításainak műszaki megvalósíthatósága — javaslatot ad, döntést nem",
+   "kijelolo": "projektvezető",
+   "helyettes": false,
+   "osszeferhetetlenseg": "klinikai vagy jogi tételt nem ír alá egyedül"
+  }
+ ],
+ "teruletek": [
+  {
+   "id": "felulet",
+   "cim": "Felülettérkép szabályai",
+   "mit": "38 szabály normatív magja — mely mezők kerülnek át, és hogyan",
+   "szerepek": [
+    "klinikus",
+    "dpo",
+    "fejlesztes",
+    "labor"
+   ],
+   "forras": "registry/felulet/dontes-szabalyok.json → dontesek.json",
+   "hatas": "a szabály mezői NEM kerülnek át a felületre",
+   "munkalap": "npm run xlsx (Döntések lap) · npm run dontes",
+   "szamlalo": "felulet"
+  },
+  {
+   "id": "kalkulator",
+   "cim": "Kalkulátor-konstansok",
+   "mit": "a kapu mögötti kalkulátorok konstansai közleményenként, tételesen",
+   "szerepek": [
+    "nefrologus",
+    "fetalis",
+    "dietetikus",
+    "hematologus",
+    "osztalyvezeto"
+   ],
+   "forras": "registry/kalkulatorok/hitelesitesek.json",
+   "hatas": "a kalkulátor nem fut — a mező „aláírásra vár” állapotot mutat",
+   "munkalap": "npm run kalkulator",
+   "szamlalo": "kalkulator"
+  },
+  {
+   "id": "labref",
+   "cim": "Laborreferenciák",
+   "mit": "a kontextusfüggő referenciatartományok az elsődleges táblával összevetve",
+   "szerepek": [
+    "labor"
+   ],
+   "forras": "registry/labor/referencia-hitelesitesek.json",
+   "hatas": "a sáv `assumed` marad: jelzés, nem megállapítás — a skálán kiírva",
+   "munkalap": "npm run labref",
+   "szamlalo": "labref"
+  },
+  {
+   "id": "normogram",
+   "cim": "Magzati normogramok",
+   "mit": "a publikált görbék és a mérési technika",
+   "szerepek": [
+    "fetalis",
+    "neonatologus",
+    "osztalyvezeto"
+   ],
+   "forras": "registry/normogramok/hitelesitesek.json",
+   "hatas": "percentilist nem ad",
+   "munkalap": "npm run normogram",
+   "szamlalo": "normogram"
+  },
+  {
+   "id": "szepszis",
+   "cim": "Szepszisküszöbök és intézményi választás",
+   "mit": "a CMQCC-küszöbök tételesen, és a CMQCC/SOMANZ eltéréseknél az intézményi döntés",
+   "szerepek": [
+    "osztalyvezeto",
+    "intenzives",
+    "mikrobiologus"
+   ],
+   "forras": "registry/szepszis/kuszob-hitelesitesek.json · kuszob-dontes.json",
+   "hatas": "a riasztás zárva; az eltérő küszöböknél mindkét forrás látszik, egyik sem dönt",
+   "munkalap": "npm run szepszis",
+   "szamlalo": "szepszis"
+  },
+  {
+   "id": "perinatalis",
+   "cim": "Perinatális küszöbök",
+   "mit": "újszülött-, gesztációs kor- és születésisúly-küszöbök",
+   "szerepek": [
+    "neonatologus",
+    "osztalyvezeto",
+    "gyermekgyogyasz"
+   ],
+   "forras": "registry/gyermek/kuszobok.json",
+   "hatas": "a mérés „nincs mihez mérni” állapotot kap; az összerendelés zárva",
+   "munkalap": "—",
+   "szamlalo": "perinatalis"
+  },
+  {
+   "id": "megorzes",
+   "cim": "Megőrzési idők",
+   "mit": "a 14 dokumentumtípus megőrzési ideje a hatályos jogszabályszöveggel összevetve",
+   "szerepek": [
+    "jogasz",
+    "dpo"
+   ],
+   "forras": "registry/documents/megorzes-hitelesitesek.json",
+   "hatas": "automatikus törlés nem indul; a `retention.verification` nem lehet `primary`",
+   "munkalap": "—",
+   "szamlalo": "megorzes"
+  },
+  {
+   "id": "riasztas",
+   "cim": "Riasztási címzettek",
+   "mit": "riasztástípusonként a címzett és a következő szint",
+   "szerepek": [
+    "osztalyvezeto",
+    "ugyeletes",
+    "szulesznő",
+    "intenzives",
+    "labor",
+    "pszichiater",
+    "neonatologus"
+   ],
+   "forras": "registry/riasztas/eszkalacio.json",
+   "hatas": "a riasztás nem adható ki — a válaszút nélküli riasztás rosszabb a semminél",
+   "munkalap": "—",
+   "szamlalo": "riasztas"
+  },
+  {
+   "id": "mwho",
+   "cim": "mWHO kardiológiai besorolás és kardiológiai jelek",
+   "mit": "a 38 állapot osztálya és a 7 jel terhességi olvasata",
+   "szerepek": [
+    "kardiologus",
+    "osztalyvezeto"
+   ],
+   "forras": "registry/belgyogyaszat/mwho.json · kardio-jelek.json",
+   "hatas": "tájékoztató — javaslatot nem ad",
+   "munkalap": "—",
+   "szamlalo": "mwho"
+  },
+  {
+   "id": "palliativ",
+   "cim": "Palliatív ellátási célok és jogi feltételek",
+   "mit": "a 13 ellátási cél és a 3 jogi feltétel §-hivatkozása",
+   "szerepek": [
+    "palliativ",
+    "jogasz"
+   ],
+   "forras": "registry/belgyogyaszat/palliativ.json",
+   "hatas": "a jogi feltételt a rendszer jelzi, de nem alkalmazza",
+   "munkalap": "—",
+   "szamlalo": "palliativ"
+  },
+  {
+   "id": "btk",
+   "cim": "Btk. korviszony-tábla",
+   "mit": "a beleegyezési korhatár és a büntethetőség mátrixa a hatályos szöveggel összevetve",
+   "szerepek": [
+    "jogasz"
+   ],
+   "forras": "registry/gyermek/beleegyezes-btk.json",
+   "hatas": "a besorolást közli, de nem következtet belőle",
+   "munkalap": "—",
+   "szamlalo": "btk"
+  },
+  {
+   "id": "ctg",
+   "cim": "CTG (FIGO 2015) besorolási szabályok",
+   "mit": "a második olvasat szabályai — a klinikus besorolását nem írja felül",
+   "szerepek": [
+    "osztalyvezeto"
+   ],
+   "forras": "registry/ctg/figo2015.json",
+   "hatas": "csak tájékoztató; az eltérés kérdés, nem felülbírálás",
+   "munkalap": "—",
+   "szamlalo": "ctg"
+  },
+  {
+   "id": "muto",
+   "cim": "Műtői sürgősségi tartalék",
+   "mit": "hány sürgősségre alkalmas műtőnek kell mindig szabadon maradnia",
+   "szerepek": [
+    "osztalyvezeto"
+   ],
+   "forras": "registry/muto/mutok.json",
+   "hatas": "elektív foglalás nem indul",
+   "munkalap": "—",
+   "szamlalo": "muto"
+  },
+  {
+   "id": "licenc",
+   "cim": "Kérdőív-licencek",
+   "mit": "minden mérőeszközre licenc + validált tételszöveg, VAGY leírt „nem használjuk” döntés — az egyetlen LEJÁRÓ aláírás",
+   "szerepek": [
+    "kutatasvezeto",
+    "jogasz",
+    "pszichologus"
+   ],
+   "forras": "registry/kerdoivek/licencek.json",
+   "hatas": "a licenceletlen eszköz nem használható",
+   "munkalap": "—",
+   "szamlalo": "licenc"
+  },
+  {
+   "id": "mir",
+   "cim": "Minőségirányítási dokumentumfa",
+   "mit": "melyik dokumentum melyik verziója mikortól hatályos, ki hagyta jóvá, mikor jár le a felülvizsgálata",
+   "szerepek": [
+    "mir",
+    "vezetes",
+    "biobank"
+   ],
+   "forras": "registry/mir/allapot.json",
+   "hatas": "ISO-kontroll nem bizonyítható; az akkreditáció nem indulhat",
+   "munkalap": "—",
+   "szamlalo": "mir"
+  },
+  {
+   "id": "vedono",
+   "cim": "Védőnői küszöbök: audiogram-sávok és oltási naptár",
+   "mit": "a hallásszűrés sávhatárai; a folyamatos és kampányoltások naptára",
+   "szerepek": [
+    "gyermekgyogyasz"
+   ],
+   "forras": "registry/vedono/audiogram.json · oltasok.json",
+   "hatas": "az audiogram megrajzolható, megítélést nem ad; az oltás esedékességét nem adja",
+   "munkalap": "—",
+   "szamlalo": "vedono"
+  },
+  {
+   "id": "rx",
+   "cim": "Hatóanyagok terhességi állásfoglalása",
+   "mit": "hatóanyagonként a terhességi alkalmazhatóság forrással",
+   "szerepek": [
+    "gyogyszeresz",
+    "osztalyvezeto"
+   ],
+   "forras": "registry/gyogyszerek/",
+   "hatas": "a felírás terhességi jelzés nélkül marad",
+   "munkalap": "—",
+   "szamlalo": "rx"
+  },
+  {
+   "id": "mdr",
+   "cim": "MDR-besorolás",
+   "mit": "a 8 besorolási kérdés és a 14 műszaki tétel",
+   "szerepek": [
+    "mdr",
+    "jogasz"
+   ],
+   "forras": "registry/mdr/besorolas.json",
+   "hatas": "az AI-almodul zárva; a rendszer nem állítja magáról, hogy orvostechnikai eszköz vagy hogy nem az",
+   "munkalap": "—",
+   "szamlalo": "mdr"
+  }
+ ]
+}
