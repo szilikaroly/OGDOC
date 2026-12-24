@@ -14,7 +14,9 @@ import type { ModulCimKeszlet } from "./modulcimek.ts";
 export interface FieldSpec {
   id: string;
   label: string;
-  control: "number" | "text" | "date" | "datetime" | "select" | "tristate" | "checkbox" | "readonly";
+  control: "number" | "text" | "date" | "datetime" | "select" | "multi" | "tristate" | "checkbox" | "readonly";
+  /** Példányosított mező: a névsor minden elemére külön érték. */
+  scopedBy?: { dimension: string; roster: string };
   unit?: string | null;
   min?: number | null;
   max?: number | null;
@@ -85,7 +87,7 @@ export interface SectionSpec {
 
 const CONTROL: Record<string, FieldSpec["control"]> = {
   quantity: "number", text: "text", date: "date", datetime: "datetime",
-  coded: "select", "coded-multi": "select", tristate: "tristate", bool: "checkbox",
+  coded: "select", "coded-multi": "multi", tristate: "tristate", bool: "checkbox",
   structured: "text",
 };
 
@@ -198,6 +200,7 @@ function fieldOf(d: VariableDef, lang: "hu" | "en", reg: Registry): FieldSpec {
     unit: d.unit ?? null,
     phi: d.phi === true,
   };
+  if (d.scopedBy) f.scopedBy = { dimension: d.scopedBy.dimension, roster: d.scopedBy.roster };
   if (d.domain) {
     f.min = d.domain.min ?? null;
     f.max = d.domain.max ?? null;

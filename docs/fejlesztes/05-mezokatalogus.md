@@ -72,12 +72,12 @@ kizárja a valós beteget, adatvesztést okoz, mert a klinikus máshova írja be
 ## 5. A katalógus
 
 
-**906 változó**, 46 modulban.
+**907 változó**, 46 modulban.
 
 | Jellemző | Darab | Arány |
 |---|---:|---:|
 | levezetett (`computed`) | 48 | 5% |
-| előtöltött (`prefill`) | 2 | 0% |
+| előtöltött (`prefill`) | 6 | 1% |
 | tükör (`aliasOf`) | 12 | 1% |
 | beteg-azonosító (`phi`) | 2 | 0% |
 | szabad szöveg (`text`) | 46 | 5% |
@@ -147,12 +147,13 @@ A szabad szöveges mezők aránya **5%** — a `docs/11-strukturalt-adat.md` cé
 | `code.proc.performed` | Elvégzett beavatkozások (OENO) | text | — | — | — | — | sorozat |
 | `code.rulebook.hbcs` | A HBCS-szabálykönyv verziója | text | — | — | — | — | — |
 
-### `complaints` — 15 mező
+### `complaints` — 16 mező
 
 | Azonosító | Név | Típus | Egység | Tartomány | Levezetés | Feltölti ezeket | Jelölés |
 |---|---|---|---|---|---|---|---|
 | `compl.active` | Aktív panaszok | coded-multi | — | 82 kód | — | — | — |
 | `compl.chief` | Vezető panasz | coded | — | 82 kód | — | — | — |
+| `compl.denied` | Tagadott panaszok | coded-multi | — | 82 kód | — | — | — |
 | `compl.q.course` | Alakulás a kezdet óta | coded | — | 4 kód | — | — | — |
 | `compl.q.firstEpisode` | Első alkalom | tristate | — | 3 kód | — | — | — |
 | `compl.q.impact` | Hatása a napi életre | coded | — | 4 kód | — | — | — |
@@ -172,7 +173,7 @@ A szabad szöveges mezők aránya **5%** — a `docs/11-strukturalt-adat.md` cé
 | Azonosító | Név | Típus | Egység | Tartomány | Levezetés | Feltölti ezeket | Jelölés |
 |---|---|---|---|---|---|---|---|
 | `ctx.breastfeeding` | Szoptat | tristate | — | 3 kód | — | — | — |
-| `ctx.conception` | Fogamzás módja | coded | — | 7 kód | — | — | — |
+| `ctx.conception` | Fogamzás módja | coded | — | 7 kód | — | `hx.eeszt.assisted` | — |
 | `ctx.consentState` | Kutatási beleegyezés állapota | coded | — | 5 kód | — | — | `audit` |
 | `ctx.edd` | Várható szülési időpont | date | — | — | `calc.edd.naegele` | — | — |
 | `ctx.eduLevel` | Képzettségi szint | coded | — | 4 kód | — | — | — |
@@ -180,7 +181,7 @@ A szabad szöveges mezők aránya **5%** — a `docs/11-strukturalt-adat.md` cé
 | `ctx.ga` | Gesztációs kor | quantity | wk | 0–45 | `calc.ga.lmp` | `diet.energyTarget` | — |
 | `ctx.gaSource` | A gesztációs kor forrása | coded | — | 5 kód | — | — | — |
 | `ctx.lmp` | Utolsó menstruáció első napja | date | — | — | — | `ctx.edd` `ctx.ga` | — |
-| `ctx.multiple` | Többes terhesség — chorionicitás és amnionicitás | coded | — | 5 kód | — | — | — |
+| `ctx.multiple` | Többes terhesség — chorionicitás és amnionicitás | coded | — | 5 kód | — | `hx.eeszt.multiple` | — |
 | `ctx.now` | Vizsgálat időpontja | datetime | — | — | — | `ctx.ga` `labour.hour` `patient.age` `status.obs.membranes.hours` | — |
 | `ctx.parity.gravida` | Gravida | quantity | 1 | 0–25 | — | — | — |
 | `ctx.parity.para` | Para | quantity | 1 | 0–20 | — | — | — |
@@ -385,17 +386,17 @@ A szabad szöveges mezők aránya **5%** — a `docs/11-strukturalt-adat.md` cé
 | Azonosító | Név | Típus | Egység | Tartomány | Levezetés | Feltölti ezeket | Jelölés |
 |---|---|---|---|---|---|---|---|
 | `hx.eeszt.age` | Életkor szerinti kockázat | tristate | — | 3 kód | — | — | — |
-| `hx.eeszt.assisted` | Asszisztált reprodukció | tristate | — | 3 kód | — | — | — |
+| `hx.eeszt.assisted` | Asszisztált reprodukció | tristate | — | 3 kód | előtöltés: implies/implies | — | — |
 | `hx.eeszt.bmi` | Testtömegindex szerinti kockázat | tristate | — | 3 kód | — | — | — |
 | `hx.eeszt.chronicDisease` | Krónikus betegség | tristate | — | 3 kód | — | — | — |
 | `hx.eeszt.infection` | Fertőzés | tristate | — | 3 kód | — | — | — |
-| `hx.eeszt.multiple` | Többes terhesség (EESZT rizikókód) | tristate | — | 3 kód | — | — | — |
+| `hx.eeszt.multiple` | Többes terhesség (EESZT rizikókód) | tristate | — | 3 kód | előtöltés: implies/implies | — | — |
 | `hx.eeszt.parity` | Parity szerinti kockázat | tristate | — | 3 kód | — | — | — |
 | `hx.eeszt.prevLoss` | Korábbi terhességvesztés | tristate | — | 3 kód | — | — | — |
-| `hx.eeszt.prevPreterm` | Korábbi koraszülés (EESZT rizikókód) | tristate | — | 3 kód | — | — | — |
+| `hx.eeszt.prevPreterm` | Korábbi koraszülés (EESZT rizikókód) | tristate | — | 3 kód | előtöltés: latest | — | — |
 | `hx.eeszt.psych` | Pszichiátriai kockázat | tristate | — | 3 kód | — | — | — |
 | `hx.eeszt.social` | Szociális kockázat | tristate | — | 3 kód | — | — | — |
-| `hx.eeszt.substance` | Szerhasználat | tristate | — | 3 kód | — | — | — |
+| `hx.eeszt.substance` | Szerhasználat | tristate | — | 3 kód | előtöltés: implies | — | — |
 
 ### `hx.family` — 7 mező
 
@@ -422,7 +423,7 @@ A szabad szöveges mezők aránya **5%** — a `docs/11-strukturalt-adat.md` cé
 | Azonosító | Név | Típus | Egység | Tartomány | Levezetés | Feltölti ezeket | Jelölés |
 |---|---|---|---|---|---|---|---|
 | `hx.life.alcohol` | Alkoholfogyasztás | coded | — | 4 kód | — | — | — |
-| `hx.life.drugs` | Kábítószer-használat | tristate | — | 3 kód | — | — | — |
+| `hx.life.drugs` | Kábítószer-használat | tristate | — | 3 kód | — | `hx.eeszt.substance` | — |
 | `hx.life.smoking` | Dohányzás | coded | — | 4 kód | — | — | — |
 | `hx.life.smoking.perDay` | Napi cigaretta | quantity | 1 | 0–80 | — | — | — |
 
@@ -464,7 +465,7 @@ A szabad szöveges mezők aránya **5%** — a `docs/11-strukturalt-adat.md` cé
 | `hx.repro.preeclampsia` | Korábbi praeeclampsia | tristate | — | 3 kód | — | — | — |
 | `hx.repro.prevBirth.cs` | Korábbi császármetszés | quantity | 1 | 0–10 | — | — | — |
 | `hx.repro.prevBirth.pph` | Korábbi szülés utáni vérzés | tristate | — | 3 kód | — | — | — |
-| `hx.repro.prevBirth.preterm` | Korábbi koraszülés (saját anamnézis) | tristate | — | 3 kód | — | — | — |
+| `hx.repro.prevBirth.preterm` | Korábbi koraszülés (saját anamnézis) | tristate | — | 3 kód | — | `hx.eeszt.prevPreterm` | — |
 | `hx.repro.prevBirth.recurringIndication` | Ismétlődő császármetszési javallat | tristate | — | 3 kód | — | — | — |
 | `hx.repro.prevBirth.shoulderDystocia` | Korábbi vállelakadás | tristate | — | 3 kód | — | — | — |
 | `hx.repro.prevBirth.tear34` | Korábbi harmad- vagy negyedfokú gátrepedés | tristate | — | 3 kód | — | — | — |
@@ -1224,7 +1225,7 @@ A szabad szöveges mezők aránya **5%** — a `docs/11-strukturalt-adat.md` cé
 
 ## 6. Lefedettség
 
-A tervezett **~4035** változóból **906** van meg (22.5%).
+A tervezett **~4035** változóból **907** van meg (22.5%).
 Ez szándékos: a mag **helyességét** bizonyítja, nem a lefedettséget. A hiányzó
 mezők felvétele mechanikus munka, amihez a `04-modul-csontvaz.md` adja az eljárást.
 

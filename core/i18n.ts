@@ -310,6 +310,21 @@ export const UI: Record<string, I18n> = {
   "form.affectsAfterConfirm": {
     hu: "megerősítés után hat:", en: "affects once confirmed:",
   },
+  "jelzes.title":         { hu: "Panaszjelzések", en: "Complaint signals" },
+  "jelzes.note": {
+    hu: "Ha itt nincs jelzés, az nem jelenti azt, hogy a panasz veszélytelen.",
+    en: "No signal here does not mean the complaint is harmless.",
+  },
+  "jelzes.fennall":       { hu: "Fennáll", en: "Present" },
+  "jelzes.nemEldontheto": { hu: "Nem dönthető el", en: "Undetermined" },
+  "jelzes.kerdezendo":    { hu: "Kérdezze meg", en: "Ask" },
+  "jelzes.alairatlan":    { hu: "Aláíratlan javaslat, szakorvosi jóváhagyásra vár",
+                            en: "Unsigned proposal, awaiting specialist approval" },
+  "jelzes.osszevetendo":  { hu: "összevetendő:", en: "to be checked against:" },
+  "multi.add":            { hu: "Tétel keresése…", en: "Search for an item…" },
+  "multi.remove":         { hu: "Eltávolítás:", en: "Remove:" },
+  "multi.noMatch":        { hu: "Nincs találat", en: "No match" },
+  "scoped.empty":         { hu: "Előbb a névsort kell kitölteni:", en: "Fill in the list first:" },
   "form.suggestionSource": { hu: "forrás:", en: "source:" },
   "form.rejected":        { hu: "A rendszer elutasította", en: "Rejected by the system" },
 

@@ -95,6 +95,8 @@
                   "source": { "type": "string", "description": "self.previousVisit | <variableId> | import.fhir" },
                   "policy": { "enum": ["carryForward", "latest", "implies", "mostReliable"] },
                   "value": {},
+                  "when": { "type": "object", "required": ["op", "value"],
+                            "properties": { "op": { "enum": ["eq", "in"] }, "value": {} } },
                   "maxAge": { "type": ["string", "null"], "description": "ISO 8601 időtartam" }
                 }
               }

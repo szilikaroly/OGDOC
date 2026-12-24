@@ -3,7 +3,7 @@
 > **Ez a fájl generált.** Forrása a `registry/variables/`; a
 > `node tools/gen-coverage.ts` állítja elő, és a CI ellenőrzi.
 
-**906 változó** a tervezett **~4035**-ból — **22.5%**.
+**907 változó** a tervezett **~4035**-ból — **22.5%**.
 
 A tervezett szám a `docs/modulok/` becslése: **nagyságrend, nem előrejelzés**. Arra jó,
 hogy lássuk, hol van a munka tömege — és hogy egy modul ne látsszon késznek, amíg a
@@ -11,7 +11,7 @@ felét sem tartalmazza.
 
 | # | Modul | Megvan | Tervezett | Haladás | |
 |---|---|---:|---:|---:|---|
-| 01 | Panaszok | 15 | 120 | 13% | `█░░░░░░░░░` |
+| 01 | Panaszok | 16 | 120 | 13% | `█░░░░░░░░░` |
 | 02 | Orvoshoz fordulás oka | 20 | 25 | 80% | `████████░░` |
 | 03 | Anamnézis | 103 | 230 | 45% | `████░░░░░░` |
 | 04 | Státusz | 129 | 280 | 46% | `█████░░░░░` |
@@ -50,7 +50,7 @@ Két dolog, amit érdemes külön nézni:
 | Szabad szöveg (`text`) | 46 | 5.1% | ≤ 10% |
 | Háromállású kérdés | 103 | 11.4% | anamnézisben mind |
 | Click-open lelet | 23 | — | a fizikális státusz egésze |
-| Beteg tölti ki | 172 | 19.0% | az anamnézis egésze |
+| Beteg tölti ki | 173 | 19.1% | az anamnézis egésze |
 | Beteg-azonosító (`phi`) | 2 | — | jelölve |
 
 **14 dokumentumtípus** definiálva, mind ellátási dokumentáció.

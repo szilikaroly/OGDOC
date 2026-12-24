@@ -77,6 +77,36 @@
         ]
       }
     ],
+    "derivation": {
+      "kind": "prefill",
+      "from": [
+        {
+          "source": "ctx.conception",
+          "policy": "implies",
+          "value": "pos",
+          "when": {
+            "op": "in",
+            "value": [
+              "iui",
+              "ivf",
+              "icsi",
+              "fet",
+              "donor"
+            ]
+          }
+        },
+        {
+          "source": "ctx.conception",
+          "policy": "implies",
+          "value": "neg",
+          "when": {
+            "op": "eq",
+            "value": "spontaneous"
+          }
+        }
+      ],
+      "notify": true
+    },
     "documentation": {
       "definition": {
         "hu": "Hivatalos magyar várandós-rizikókód: asszisztált reprodukció."
@@ -85,7 +115,7 @@
         "hu": "Az EESZT felé küldött kockázati besorolás tétele — a 12. dokumentumtípus (terhességi kockázatértékelés) ebből áll össze."
       },
       "pitfalls": {
-        "hu": "Ezek nagyrészt LEVEZETHETŐK a többi mezőből; a kézi kitöltés a 13. modul feladata lesz, hogy a besorolás indoklása látszódjon."
+        "hu": "A fogamzás módjából javaslatként érkezik. Ovuláció-indukciónál a rendszer NEM javasol értéket: az besorolási kérdés, a klinikus dönti el."
       }
     }
   },
@@ -257,6 +287,35 @@
         ]
       }
     ],
+    "derivation": {
+      "kind": "prefill",
+      "from": [
+        {
+          "source": "ctx.multiple",
+          "policy": "implies",
+          "value": "pos",
+          "when": {
+            "op": "in",
+            "value": [
+              "dcda",
+              "mcda",
+              "mcma",
+              "higher"
+            ]
+          }
+        },
+        {
+          "source": "ctx.multiple",
+          "policy": "implies",
+          "value": "neg",
+          "when": {
+            "op": "eq",
+            "value": "no"
+          }
+        }
+      ],
+      "notify": true
+    },
     "documentation": {
       "definition": {
         "hu": "Hivatalos magyar várandós-rizikókód: többes terhesség."
@@ -265,7 +324,7 @@
         "hu": "Az EESZT felé küldött kockázati besorolás tétele — a 12. dokumentumtípus (terhességi kockázatértékelés) ebből áll össze."
       },
       "pitfalls": {
-        "hu": "Ezek nagyrészt LEVEZETHETŐK a többi mezőből; a kézi kitöltés a 13. modul feladata lesz, hogy a besorolás indoklása látszódjon."
+        "hu": "A többes terhesség mezőjéből javaslatként érkezik; amíg el nem fogadják, nem adat."
       }
     }
   },
@@ -392,6 +451,16 @@
         ]
       }
     ],
+    "derivation": {
+      "kind": "prefill",
+      "from": [
+        {
+          "source": "hx.repro.prevBirth.preterm",
+          "policy": "latest"
+        }
+      ],
+      "notify": true
+    },
     "documentation": {
       "definition": {
         "hu": "Hivatalos magyar várandós-rizikókód: korábbi koraszülés."
@@ -400,7 +469,7 @@
         "hu": "Az EESZT felé küldött kockázati besorolás tétele — a 12. dokumentumtípus (terhességi kockázatértékelés) ebből áll össze."
       },
       "pitfalls": {
-        "hu": "Ezek nagyrészt LEVEZETHETŐK a többi mezőből; a kézi kitöltés a 13. modul feladata lesz, hogy a besorolás indoklása látszódjon."
+        "hu": "A saját anamnézis koraszülés-kérdéséből javaslatként érkezik; amíg el nem fogadják, nem adat, és nem megy az EESZT felé."
       }
     }
   },
@@ -527,6 +596,17 @@
         ]
       }
     ],
+    "derivation": {
+      "kind": "prefill",
+      "from": [
+        {
+          "source": "hx.life.drugs",
+          "policy": "implies",
+          "value": "pos"
+        }
+      ],
+      "notify": true
+    },
     "documentation": {
       "definition": {
         "hu": "Hivatalos magyar várandós-rizikókód: szerhasználat."
@@ -535,7 +615,7 @@
         "hu": "Az EESZT felé küldött kockázati besorolás tétele — a 12. dokumentumtípus (terhességi kockázatértékelés) ebből áll össze."
       },
       "pitfalls": {
-        "hu": "Ezek nagyrészt LEVEZETHETŐK a többi mezőből; a kézi kitöltés a 13. modul feladata lesz, hogy a besorolás indoklása látszódjon."
+        "hu": "Csak az igenlő kábítószer-válaszból javasol. A nemleges válaszból nem következik „nem”, mert a dohányzás és az alkohol is idetartozhat."
       }
     }
   },

@@ -28,7 +28,7 @@ import type { SecureCaseStore, Who } from "../core/store/biztonsagos.ts";
 import { recompute, setValue } from "../core/derive/engine.ts";
 import { DerivationGraph } from "../core/derive/graph.ts";
 import { caseView } from "./api.ts";
-import type { CaseView } from "./api.ts";
+import type { CaseView, PanaszKeszlet } from "./api.ts";
 import type { DocumentRegistry } from "../core/docs/registry.ts";
 import {
   ertekelTorles, tanusitvany, visszavonasHatasa,
@@ -72,7 +72,7 @@ export interface CaseEnvelope extends CaseView {
  */
 export async function readCase(
   reg: Registry, store: SecureCaseStore, caseId: string, who: Who,
-  lang: Lang = "hu", now = new Date().toISOString(),
+  lang: Lang = "hu", now = new Date().toISOString(), panasz: PanaszKeszlet | null = null,
 ): Promise<StoreReply<CaseEnvelope>> {
   const r = await store.read(caseId, who);
   if (!r.ok) return hiba(r.kind, r.why);
@@ -81,7 +81,7 @@ export async function readCase(
   return {
     ok: true, status: 200,
     body: {
-      ...caseView(reg, state, lang),
+      ...caseView(reg, state, lang, panasz),
       caseId, entries: r.entries, basis: r.basis, breakGlass: r.breakGlass,
     },
   };
@@ -109,8 +109,8 @@ export interface WriteOutcome extends CaseEnvelope {
  */
 export async function writeValue(
   reg: Registry, store: SecureCaseStore, caseId: string, who: Who,
-  req: { id: string; value: unknown; provenance?: string },
-  lang: Lang = "hu", now = new Date().toISOString(),
+  req: { id: string; value: unknown; provenance?: string; scope?: string | null },
+  lang: Lang = "hu", now = new Date().toISOString(), panasz: PanaszKeszlet | null = null,
 ): Promise<StoreReply<WriteOutcome> | { ok: false; status: 200; error: string }> {
   // 1. Beolvasás — ez egyben a jogosultság ellenőrzése is.
   const before = await store.read(caseId, who);
@@ -121,6 +121,7 @@ export async function writeValue(
   try {
     proba = setValue(reg, before.state, req.id, req.value as never, {
       provenance: (req.provenance ?? "clinician") as never,
+      scope: req.scope ?? null,
     });
   } catch (e) {
     return { ok: false, status: 200, error: e instanceof Error ? e.message : String(e) };
@@ -136,7 +137,7 @@ export async function writeValue(
   }]);
   if (!w.ok) return hiba(w.kind, w.why);
 
-  const utan = await readCase(reg, store, caseId, who, lang, now);
+  const utan = await readCase(reg, store, caseId, who, lang, now, panasz);
   if (!utan.ok) return utan;
 
   return {

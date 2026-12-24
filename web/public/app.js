@@ -122,11 +122,114 @@ function control(f) {
   return el;
 }
 
+/* ── TÖBBVÁLASZTÁSOS MEZŐ — kereső és levehető címkék ───────────────────
+   A regiszter `coded-multi` mezőihez. A legördülő egyetlen kódot küldött,
+   amit a mag joggal utasított el: a mező LISTÁT vár. */
+const opcioCim = (f, kod) => (f.options ?? []).find((o) => o.code === kod)?.label ?? String(kod);
+
+function multiMezo(f, row, ment) {
+  const el = document.createElement("div");
+  el.className = "multi";
+  const cimkek = document.createElement("div");
+  cimkek.className = "cimkek";
+  const inp = document.createElement("input");
+  inp.type = "search";
+  inp.placeholder = T("multi.add");
+  inp.setAttribute("aria-label", `${f.label}: ${T("multi.add")}`);
+  const talalat = document.createElement("div");
+  talalat.className = "talalat";
+  talalat.hidden = true;
+  let kodok = [];
+
+  const keres = () => {
+    const s = norm(inp.value.trim());
+    talalat.textContent = "";
+    talalat.hidden = !s;
+    if (!s) return;
+    const jo = (f.options ?? [])
+      .filter((o) => !kodok.includes(o.code) && norm(o.label).includes(s)).slice(0, 8);
+    for (const o of jo) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = o.label;
+      b.addEventListener("click", () => { inp.value = ""; keres(); ment([...kodok, o.code]); inp.focus(); });
+      talalat.append(b);
+    }
+    if (!jo.length) talalat.textContent = T("multi.noMatch");
+  };
+  inp.addEventListener("input", keres);
+  inp.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); talalat.querySelector("button")?.click(); }
+    if (e.key === "Escape") { inp.value = ""; keres(); }
+  });
+
+  el.allit = (uj) => {
+    kodok = Array.isArray(uj) ? uj : [];
+    cimkek.textContent = "";
+    for (const k of kodok) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "cimke";
+      b.textContent = `${opcioCim(f, k)} ×`;
+      b.setAttribute("aria-label", `${T("multi.remove")} ${opcioCim(f, k)}`);
+      b.addEventListener("click", () => ment(kodok.filter((x) => x !== k)));
+      cimkek.append(b);
+    }
+  };
+  el.append(cimkek, inp, talalat);
+  return el;
+}
+
+/* ── PÉLDÁNYOSÍTOTT MEZŐ — a névsor minden elemére egy sor ──────────────── */
+function scopedMezo(f, row) {
+  const el = document.createElement("div");
+  el.className = "peldanyok";
+  let elozo = null;
+  el.allit = (nevsor, ertekek) => {
+    const kulcs = JSON.stringify([nevsor, [...ertekek]]);
+    if (kulcs === elozo) return;
+    elozo = kulcs;
+    el.textContent = "";
+    const forras = FIELD_BY_ID.get(f.scopedBy.roster);
+    if (!nevsor.length) {
+      el.textContent = `${T("scoped.empty")} ${forras?.label ?? f.scopedBy.roster}`;
+      return;
+    }
+    for (const scope of nevsor) {
+      const sor = document.createElement("div");
+      sor.className = "peldany";
+      const nev = document.createElement("span");
+      nev.textContent = forras ? opcioCim(forras, scope) : scope;
+      sor.append(nev);
+      if (f.control === "multi") {
+        const m = multiMezo(f, row, (v) => ment(f, v, row, scope));
+        m.allit(ertekek.get(scope));
+        sor.append(m);
+      } else {
+        const c = control(f);
+        c.setAttribute("aria-label", `${f.label}: ${nev.textContent}`);
+        const regi = ertekek.has(scope) ? mezoErtek(c, ertekek.get(scope)) : "";
+        c.value = regi;
+        c.addEventListener("change", async () => {
+          const v = parseValue(f, c);
+          if (v === null || !(await ment(f, v, row, scope))) c.value = regi;
+        });
+        sor.append(c);
+      }
+      el.append(sor);
+    }
+  };
+  return el;
+}
+
 function parseValue(f, el) {
   if (f.control === "checkbox") return el.checked;
   const raw = el.value;
   if (raw === "") return null;
   if (f.control === "number") return Number(raw);
+  // IDŐZÓNÁVAL küldjük: a nyers helyi időt a kiszolgáló a SAJÁT zónájában
+  // olvasná, és a panasz kezdete órákat csúszna.
+  if (f.control === "datetime") return new Date(raw).toISOString();
   if (f.control === "select" || f.control === "tristate") {
     const o = (f.options ?? []).find((x) => String(x.code) === raw);
     return o ? o.code : raw;
@@ -192,9 +295,13 @@ function mezoSor(f) {
   }
   row.append(lab);
 
-  const el = control(f);
+  const el = f.scopedBy ? scopedMezo(f, row)
+    : f.control === "multi" ? multiMezo(f, row, (v) => ment(f, v, row))
+    : control(f);
   el.id = "f_" + f.id;
-  if (f.control === "readonly") {
+  if (f.scopedBy || f.control === "multi") {
+    // a saját eseményeit maga kezeli
+  } else if (f.control === "readonly") {
     el.placeholder = f.computed?.inputs?.length
       ? T("calc.waitingFor") + " " + f.computed.inputs.join(", ") : "";
     el.title = f.computed?.explain ?? "";
@@ -592,13 +699,12 @@ function keres(q) {
 }
 
 /* ── ÍRÁS ─────────────────────────────────────────────────────────────── */
-async function send(f, el, row) {
+/** Mentés. Igaz, ha a rendszer elfogadta; ha nem, az ok a mező alatt látszik. */
+async function ment(f, value, row, scope = null) {
   row.querySelectorAll(".err").forEach((n) => n.remove());
-  const value = parseValue(f, el);
-  if (value === null) return;
   const r = await api(q("/api/value"), {
     method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ id: f.id, value }),
+    body: JSON.stringify({ id: f.id, value, ...(scope ? { scope } : {}) }),
   });
   if (!r.ok) {
     // Az ok látszódjon, ÉS a mező ne mutasson olyan értéket, amit a rendszer
@@ -611,12 +717,19 @@ async function send(f, el, row) {
     e.append(msg);
     if (I18N.lang !== I18N.sourceLang) e.append(" ", srcMark());
     row.append(e);
-    const prev = LAST.get(f.id);
-    if (f.control === "checkbox") el.checked = prev === true;
-    else el.value = prev == null ? "" : String(prev);
-    return;
+    return false;
   }
   frissit(r);
+  return true;
+}
+
+async function send(f, el, row) {
+  const value = parseValue(f, el);
+  if (value === null) return;
+  if (await ment(f, value, row)) return;
+  const prev = LAST.get(f.id);
+  if (f.control === "checkbox") el.checked = prev === true;
+  else el.value = prev == null ? "" : mezoErtek(el, prev);
 }
 
 /**
@@ -738,12 +851,12 @@ function kontextusKiir(view) {
 function haladKiir(view) {
   const box = $("#halad");
   if (!box) return;
-  const byId = new Set(view.values.map((v) => v.id));
+  const kitoltott = new Set([...view.values, ...view.scoped].map((v) => v.id));
   let lathato = 0, kitoltve = 0;
   for (const row of $$(".field")) {
     if (row.hidden) continue;
     lathato++;
-    if (byId.has(row.dataset.id)) kitoltve++;
+    if (kitoltott.has(row.dataset.id)) kitoltve++;
   }
   const t = FIELD_BY_ID.size;
   const szazalek = lathato ? Math.round((kitoltve / lathato) * 100) : 0;
@@ -761,10 +874,14 @@ function fill(boxSel, listSel, items, make) {
   for (const it of items) list.append(make(it));
 }
 
-/** ISO-időbélyeg a mező saját alakjára — a datetime-local nem fogad el Z-s ISO-t. */
+/** ISO-időbélyeg a mező saját alakjára — a datetime-local HELYI időt vár, Z nélkül. */
 function mezoErtek(el, ertek) {
   const sz = String(ertek);
-  if (el.type === "datetime-local") return sz.slice(0, 16);
+  if (el.type === "datetime-local") {
+    const d = new Date(sz);
+    if (Number.isNaN(d.getTime())) return "";
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  }
   if (el.type === "date") return sz.slice(0, 10);
   if (el.type === "time") return sz.length > 8 ? sz.slice(11, 16) : sz.slice(0, 5);
   return sz;
@@ -772,12 +889,19 @@ function mezoErtek(el, ertek) {
 
 function paint(view) {
   const byId = new Map(view.values.map((v) => [v.id, v]));
+  const kitoltott = new Set([...view.values, ...view.scoped].map((v) => v.id));
   for (const v of view.values) LAST.set(v.id, v.value);
   for (const f of FIELD_BY_ID.values()) {
     const el = document.getElementById("f_" + f.id);
     if (!el) continue;
     const v = byId.get(f.id);
-    if (f.control === "readonly") {
+    if (f.scopedBy) {
+      const nevsor = byId.get(f.scopedBy.roster)?.value;
+      el.allit(Array.isArray(nevsor) ? nevsor : [],
+        new Map(view.scoped.filter((x) => x.id === f.id).map((x) => [x.scope, x.value])));
+    } else if (f.control === "multi") {
+      el.allit(v?.value);
+    } else if (f.control === "readonly") {
       el.value = v ? mezoErtek(el, v.value) : "";
       el.title = v?.formula ?? f.computed?.explain ?? "";
     } else if (v && el.value === "" && f.control !== "checkbox") {
@@ -796,7 +920,7 @@ function paint(view) {
       row.hidden = rejtett;
       if (rejtett) continue;
       osszes++;
-      if (byId.has(row.dataset.id)) kitoltve++;
+      if (kitoltott.has(row.dataset.id)) kitoltve++;
     }
     // Funkciónként is: a csempe, a fül és a navigátor alsora ugyanazt mondja.
     if (m.querySelector(".mod-fulek")) {
@@ -805,7 +929,7 @@ function paint(view) {
         if (row.hidden) continue;
         const k = row.dataset.fn ?? "egyeb";
         const x = fnDb.get(k) ?? { o: 0, k: 0 };
-        x.o++; if (byId.has(row.dataset.id)) x.k++;
+        x.o++; if (kitoltott.has(row.dataset.id)) x.k++;
         fnDb.set(k, x);
       }
       for (const el of document.querySelectorAll(`[data-fn-db]`)) {
@@ -905,12 +1029,36 @@ function paint(view) {
     cl.append(d);
   }
 
+  const surgos = { fennall: "urgent", nemEldontheto: "soon", kerdezendo: "routine" };
+  fill("#jelzesBox", "#jelzesList", view.jelzesek, (j) => {
+    const d = document.createElement("div");
+    d.className = "adv";
+    d.dataset.jelzes = j.id;
+    const k = document.createElement("span");
+    k.className = "k " + surgos[j.allapot];
+    k.textContent = T("jelzes." + j.allapot);
+    d.append(k);
+    const resz = (cls, szoveg) => {
+      const n = document.createElement("div");
+      n.className = cls;
+      n.textContent = szoveg;
+      d.append(n);
+      return n;
+    };
+    resz("t", "").append(strong(j.cim));
+    resz("t", j.miert);
+    if (j.teendo) resz("t", j.teendo);
+    if (j.alairatlan) resz("src", `${T("jelzes.alairatlan")} · ${T("jelzes.osszevetendo")} ${j.forras}`);
+    return d;
+  });
+
   fill("#suggestions", "#suggestionList", view.suggestions, (s) => {
     const d = document.createElement("div");
     d.className = "sug";
     const b = document.createElement("b");
-    b.textContent = s.id;
-    d.append(b, document.createTextNode(` = ${JSON.stringify(s.value)}`));
+    const sf = FIELD_BY_ID.get(s.id);
+    b.textContent = sf?.label ?? s.id;
+    d.append(b, document.createTextNode(` = ${sf ? opcioCim(sf, s.value) : JSON.stringify(s.value)}`));
     const n = document.createElement("div");
     n.className = "hint";
     n.append(document.createTextNode(`${s.note} · ${T("form.suggestionSource")} ${s.sourceRef}`));

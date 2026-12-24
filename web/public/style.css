@@ -474,3 +474,15 @@ pre { white-space: pre-wrap; font: .8rem/1.5 var(--mono); margin: 0; max-height:
   .field { break-inside: avoid; grid-template-columns: 1fr 12rem; }
   input, select { border: 0; border-bottom: 1px solid #999; border-radius: 0; background: none; }
 }
+
+/* ── Többválasztásos és példányosított mező ─────────────────────────── */
+.multi { position: relative; min-width: 0; }
+.multi input { width: 100%; }
+.cimkek { display: flex; flex-wrap: wrap; gap: .3rem; }
+.cimkek:not(:empty) { margin-bottom: .35rem; }
+.cimke { padding: .2rem .55rem; font-size: .82rem; text-align: left; }
+.talalat { display: grid; gap: .2rem; margin-top: .3rem; font-size: .85rem; }
+.talalat button { text-align: left; padding: .35rem .55rem; }
+.peldanyok { display: grid; gap: .45rem; min-width: 0; font-size: .85rem; }
+.peldany { display: grid; gap: .2rem; min-width: 0; }
+.peldany > input, .peldany > select { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }

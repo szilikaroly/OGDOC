@@ -10,7 +10,9 @@
  */
 import type { Registry } from "../core/registry.ts";
 import type { CaseState } from "../core/types.ts";
-import { recompute, resolve, setValue, suggestPrefills } from "../core/derive/engine.ts";
+import type { ComplaintDict } from "../core/complaints/registry.ts";
+import { panaszJelzesek, type PanaszJelzes, type PanaszSzabalyok } from "../core/complaints/jelzesek.ts";
+import { recompute, resolve, rosterOf, setValue, suggestPrefills } from "../core/derive/engine.ts";
 import { DerivationGraph } from "../core/derive/graph.ts";
 import { buildFormSpec, fieldDoc } from "../core/ui/formspec.ts";
 import type { ModulCimKeszlet } from "../core/ui/modulcimek.ts";
@@ -32,9 +34,16 @@ export interface ValueView {
   ageMs?: number;
 }
 
+/** A panaszszótár és a jelzési szabályok — a kiszolgáló tölti be egyszer. */
+export interface PanaszKeszlet { dict: ComplaintDict; szabalyok: PanaszSzabalyok }
+
 export interface CaseView {
   ctx: CaseState["ctx"];
   values: ValueView[];
+  /** Példányosított mezők értékei: melyik mező, melyik példányra. */
+  scoped: Array<{ id: string; scope: string; value: unknown }>;
+  /** Amit a panaszok együtt vagy időben mondanak. Üres, ha nincs szótár. */
+  jelzesek: PanaszJelzes[];
   suggestions: Array<{ id: string; value: unknown; note: string; sourceRef: string }>;
   /** A most látható mezők — a click-open minta eredménye. */
   visible: string[];
@@ -65,10 +74,20 @@ export interface CaseView {
 }
 
 /** A teljes eset nézete — ezt kapja a felület minden változás után. */
-export function caseView(reg: Registry, state: CaseState, lang: "hu" | "en" = "hu"): CaseView {
+export function caseView(
+  reg: Registry, state: CaseState, lang: "hu" | "en" = "hu", panasz: PanaszKeszlet | null = null,
+): CaseView {
   const values: ValueView[] = [];
+  const scoped: CaseView["scoped"] = [];
   for (const d of reg.all()) {
     if (d.aliasOf) continue;
+    if (d.scopedBy) {
+      for (const scope of rosterOf(reg, state, d.scopedBy.roster)) {
+        const r = resolve(reg, state, d.id, scope);
+        if (r.state !== "missing") scoped.push({ id: d.id, scope, value: r.value });
+      }
+      continue;
+    }
     const r = resolve(reg, state, d.id);
     if (r.state === "missing") continue;
     values.push({
@@ -90,6 +109,8 @@ export function caseView(reg: Registry, state: CaseState, lang: "hu" | "en" = "h
 
   return {
     ctx: state.ctx,
+    scoped,
+    jelzesek: panasz ? panaszJelzesek(reg, panasz.dict, panasz.szabalyok, state, lang) : [],
     visible: [...visibleFields(reg, state)].sort(),
     effort: interactionCount(reg, state),
     patient: patientSummary(reg, state, lang).map((p) => ({ id: p.id, text: p.text, tone: p.tone })),
@@ -115,6 +136,8 @@ export interface WriteRequest {
   id: string;
   value: unknown;
   provenance?: string;
+  /** Példányosított mezőnél: melyik példányra. */
+  scope?: string | null;
 }
 
 export interface WriteResponse {
@@ -141,6 +164,7 @@ export function write(
     const affected = new DerivationGraph(reg).impactOf(reg.resolvePrimary(req.id));
     const next = recompute(reg, setValue(reg, state, req.id, req.value, {
       provenance: (req.provenance ?? "clinician") as never,
+      scope: req.scope ?? null,
     }));
     return { ok: true, state: next, view: caseView(reg, next, lang), affected };
   } catch (e) {
