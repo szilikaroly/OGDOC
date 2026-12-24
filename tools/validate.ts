@@ -764,4 +764,7 @@ console.log(
   `${hivatkozhatoTetelek(kulso).length} hivatkozható) — ` +
   `${errors} hiba, ${warnings} figyelmeztetés`,
 );
-process.exit(errors ? 1 : 0);
+// NEM `process.exit()`: az csővezetéken levágja a még ki nem írt kimenetet, és a
+// `gen-artifact.ts` innen számolja a figyelmeztetéseket — terhelt gépen
+// kevesebbet látott volna, hiba nélkül.
+process.exitCode = errors ? 1 : 0;
