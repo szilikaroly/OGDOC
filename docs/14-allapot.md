@@ -11,10 +11,10 @@
 | Regiszterbeli változó | **906** |
 | Kalkulátor | 48 |
 | ebből kapu mögött (`verified: false`) | **12** |
-| Teszt | **1973** |
-| Mag: fájl / sor | 166 / 44833 |
-| Teszt: fájl / sor | 87 / 21675 |
-| Dokumentum | 137 |
+| Teszt | **1987** |
+| Mag: fájl / sor | 166 / 44838 |
+| Teszt: fájl / sor | 88 / 21842 |
+| Dokumentum | 138 |
 | Regiszterfájl | 143 |
 
 ## A forrásrendszerek felülettérképe
@@ -118,7 +118,7 @@ Ami az átvételt megállítja, tételenként:
 | `core/kulso/` | 2 | 978 |
 | `core/kerdoiv/` | 4 | 919 |
 | `core/docs/` | 3 | 858 |
-| `core/mir/` | 2 | 846 |
+| `core/mir/` | 2 | 851 |
 | `core/op/` | 4 | 825 |
 | `core/rx/` | 4 | 823 |
 | `core/plan/` | 5 | 766 |
