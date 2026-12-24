@@ -111,12 +111,18 @@ test("a küszöbön álló mérföldkő figyelmeztetés — 90 nappal előre", (
   assert.equal(merleg(K, MA).meesKovetkezo!.id, "mees.m4");
 });
 
-test("A LEJÁRT SAJÁT MÉRFÖLDKŐ ÉPÍTÉSI HIBA", () => {
+test("A LEJÁRT SAJÁT MÉRFÖLDKŐ LÁTSZIK, de az idő múlása nem építési hiba", () => {
   // 2026-10-01-jén az átmeneti időszak már lejárt.
-  const hibak = validateKeretek(K, "2026-10-01").filter((i) => i.severity === "error");
-  assert.equal(hibak.length, 1);
-  assert.match(hibak[0].message, /LEJÁRT/);
-  assert.match(hibak[0].message, /nem érvényes/);
+  const mind = validateKeretek(K, "2026-10-01");
+  const lejart = mind.filter((i) => /MEES-mérföldkő LEJÁRT/.test(i.message));
+  assert.equal(lejart.length, 1, "a lejárat nem hallgatható el");
+  assert.equal(lejart[0].id, "mees.m4");
+  assert.equal(lejart[0].severity, "warning");
+  assert.match(lejart[0].message, /nem érvényes/);
+  // Az ép regiszter egyetlen későbbi napon sem állítja meg az építést.
+  for (const nap of ["2026-10-01", "2027-10-01", "2030-01-01"]) {
+    assert.equal(validateKeretek(K, nap).filter((i) => i.severity === "error").length, 0, nap);
+  }
 });
 
 /* ── 3. A KIZÁRT ELEM A NEVEZŐBŐL IS KIESIK ─────────────────────────── */

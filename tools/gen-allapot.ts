@@ -6,16 +6,20 @@
  *
  * Futtatás: `npm run docs` (a többi generált doksival együtt)
  *
- * MIÉRT NEM ELLENŐRZI A `docs:check`. A tesztek száma minden új teszttel
- * változik, és a szám előállításához MAGUKAT A TESZTEKET kell lefuttatni —
- * egy build-hiba abból, hogy „a doksi elavult", itt csak zajt adna. A
- * generált kalkulátor- és mezőkatalógusnál más a helyzet: azok a
- * regiszterből jönnek, és az elavulásuk valódi hiba.
+ * A `docs:check` ELLENŐRZI ezt a fájlt — de csak ott, ahol a helyben települő
+ * regiszterfák telepítve vannak, mert a regiszterfájlok darabszáma tőlük függ.
+ * Egy friss klónban az összevetés kimarad, és ezt a checker ki is mondja
+ * („NEM MEGÁLLAPÍTHATÓ”) — a hallgatás itt naprakészséget állítana ott, ahol
+ * nem mértünk.
+ *
+ * A SZÁMOK FORRÁSA a `allapot-forras.ts`, közösen a README-vel. Két másolatban
+ * tartva ugyanaz a kiolvasás előbb-utóbb két különböző számot adna ugyanarra a
+ * kérdésre — ebben a repóban ez már megtörtént.
  */
-import { execSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { loadRegistry } from "../core/load.ts";
+import { lepesAllas, zoldTesztMerleg } from "./allapot-forras.ts";
 import { loadUiMap, auditFields } from "../core/ui/felulet.ts";
 import { CALCULATORS } from "../core/calc/defs.ts";
 import {
@@ -42,15 +46,6 @@ const lines = (files: string[]) =>
 const coreFiles = walk("core", ".ts");
 const testFiles = walk("test", ".ts");
 const docFiles = walk("docs", ".md");
-
-/** Hány teszt fut — a `node --test` kimenetéből, nem becslésből. */
-function testCount(): number {
-  try {
-    const out = execSync("node --experimental-strip-types --test test/*.test.ts 2>&1 | tail -20",
-      { encoding: "utf8", shell: "/bin/bash" });
-    return Number(/^# pass (\d+)/m.exec(out)?.[1] ?? 0);
-  } catch { return 0; }
-}
 
 const maps = readdirSync("registry/felulet")
   .filter((f) => f.endsWith("-felulet.json"))
@@ -81,7 +76,10 @@ P("|---|---:|");
 P(`| Regiszterbeli változó | **${reg.all().length}** |`);
 P(`| Kalkulátor | ${CALCULATORS.length} |`);
 P(`| ebből kapu mögött (\`verified: false\`) | **${gated.length}** |`);
-P(`| Teszt | **${testCount()}** |`);
+/* A LÉTEZŐ tesztek száma (`# tests`), nem a sikereseké (`# pass`). A kettő
+ * ott tér el, ahol egy teszt kimarad telepítetlen helyi fa miatt: a `# pass`
+ * fánként más, a `# tests` mindenütt ugyanaz. A kihagyott teszt is teszt. */
+P(`| Teszt | **${zoldTesztMerleg().tesztek}** |`);
 P(`| Mag: fájl / sor | ${coreFiles.length} / ${lines(coreFiles)} |`);
 P(`| Teszt: fájl / sor | ${testFiles.length} / ${lines(testFiles)} |`);
 P(`| Dokumentum | ${docFiles.length} |`);
@@ -201,15 +199,8 @@ P("");
  * karbantartott „hol tartunk” két hét alatt elszakad attól, ami a lépéslistán
  * áll — és akkor két különböző igazság lesz a repóban.
  */
-const lepesSzoveg = readFileSync("docs/13-18-lepes.md", "utf8");
-const lepesek = [...lepesSzoveg.matchAll(/^## (\d+)\. (.+)$/gm)].map((m) => {
-  const szam = Number(m[1]);
-  const cim = m[2];
-  // A cím utáni idézetblokk a lépés állapota; az első félkövér mondat a jelölés.
-  const utan = lepesSzoveg.slice(m.index! + m[0].length, m.index! + m[0].length + 900);
-  const jelzes = /^\s*>\s+\*\*([^*]+)\*\*/m.exec(utan)?.[1]?.replace(/[.:]\s*$/, "");
-  return { szam, cim, jelzes: jelzes ?? null };
-});
+const { lepesek, teljes, reszben } = lepesAllas(
+  readFileSync("docs/13-18-lepes.md", "utf8"));
 
 P("## A tizennyolc lépés állása");
 P("");
@@ -222,12 +213,8 @@ for (const l of lepesek) {
   P(`| ${l.szam} | ${l.cim} | ${l.jelzes ? `**${l.jelzes}**` : "—"} |`);
 }
 P("");
-// A „MEGVAN” és a „gépi fele megvan” KÉT KÜLÖNBÖZŐ ÁLLAPOT. Egybeszámolva a
-// jelentés többet állítana, mint amennyi igaz: a 3. és az 5. lépés emberi
-// felére a gép egyetlen sort sem tud hozzátenni.
-const teljes = lepesek.filter((l) => /^MEGVAN/.test(l.jelzes ?? "")).length;
-const reszben = lepesek.filter(
-  (l) => l.jelzes && /MEGVAN/.test(l.jelzes) && !/^MEGVAN/.test(l.jelzes)).length;
+// A „MEGVAN” és a „gépi fele megvan” KÉT KÜLÖNBÖZŐ ÁLLAPOT; a szétválasztás
+// a `lepesAllas()`-ban áll, hogy a README és ez a jelentés ugyanazt mondja.
 P(`A tizennyolcból **${teljes} lépés kész**, **${reszben}-nél a gépi fele áll, `,
   `az emberi nem** — aláírás, illetve klinikai olvasat. A jelölés sehol nem `,
   "„kész projekt”: mindegyiknél ott áll, mi maradt nyitva.");

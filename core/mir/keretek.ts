@@ -126,6 +126,11 @@ const napok = (a: string, b: string): number =>
  * több már a múltban van, és ez rendben van. Ami minket érint, az a két
  * utolsó — az átmeneti időszak és a tanúsítói átmeneti időszak vége —, és
  * azoknál a lejárat azt jelenti, hogy a régi tanúsítvány már nem érvényes.
+ *
+ * A saját lejárat ezért FIGYELMEZTETÉS, nem építési hiba. A dátum attól múlik
+ * el, hogy telik az idő, nem attól, hogy a regiszter elromlott: kódjavítással
+ * nem hozható rendbe, tehát hibaként minden további ellenőrzést örökre
+ * megállítana. Hiba az marad, ha a dátum MAGA téves (l. `validateKeretek`).
  */
 export function meesNaptar(k: Keret, ma: string): MerfoldkoAllas[] {
   return (k.merfoldkovek ?? []).map((m) => {
@@ -343,7 +348,7 @@ export function validateKeretek(k: Keretek, ma: string): RegistryIssue[] {
     for (const x of meesNaptar(m, ma)) {
       if (!x.minket) continue;
       if (x.allapot === "lejart") {
-        out.push({ severity: "error", id: x.id,
+        out.push({ severity: "warning", id: x.id,
           message: `MEES-mérföldkő LEJÁRT: ${x.megnevezes} — ${x.miert}` });
       } else if (x.allapot === "kuszobon") {
         out.push({ severity: "warning", id: x.id,
