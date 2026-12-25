@@ -77,5 +77,30 @@
         "hu": "Társadalombiztosítási azonosító jel. Közvetlen azonosító: az exportból és a lekérdezőből kimarad."
       }
     }
+  },
+  {
+    "id": "munkalista.nyugta",
+    "version": 1,
+    "status": "active",
+    "label": {
+      "hu": "Munkalista-nyugta",
+      "en": "Worklist acknowledgement"
+    },
+    "module": "admin",
+    "datatype": "text",
+    "cardinality": "series",
+    "belso": true,
+    "phi": true,
+    "documentation": {
+      "definition": {
+        "hu": "Annak a jelzésnek a kulcsa, amelyet valaki átvett; a forrás az átvevő neve, az idő az átvételé."
+      },
+      "whyItMatters": {
+        "hu": "A kritikus értéket látnia kellett valakinek. A nyugta azt rögzíti, ki látta és mikor, nem azt, hogy a teendő megtörtént."
+      },
+      "pitfalls": {
+        "hu": "Belső bejegyzés: csak a munkalista írja. A kulcs az értéket is tartalmazza, ezért az exportból kimarad."
+      }
+    }
   }
 ]

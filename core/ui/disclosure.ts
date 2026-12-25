@@ -82,7 +82,7 @@ export function visibleFields(reg: Registry, state: CaseState): Set<string> {
 
   const visible = new Set<string>();
   for (const d of reg.all()) {
-    if (d.aliasOf) continue;
+    if (d.aliasOf || d.belso) continue;
     const g = gates.get(d.id);
     if (!g) { visible.add(d.id); continue; }
 
@@ -124,7 +124,7 @@ export function effectiveFinding(
 export function interactionCount(reg: Registry, state: CaseState): {
   touched: number; total: number; hiddenByDefault: number;
 } {
-  const all = reg.all().filter((d) => !d.aliasOf);
+  const all = reg.all().filter((d) => !d.aliasOf && !d.belso);
   const visible = visibleFields(reg, state);
   // Csak az EMBERI bevitel számít erőfeszítésnek. A motor által írt levezetett
   // értékek (és a `ctx.now`) nem — különben a mérőszám magát méri.

@@ -106,6 +106,20 @@ export class Registry {
           const isSpecial = f.source.startsWith("self.") || f.source.startsWith("import.");
           if (!isSpecial && !this.byId.has(f.source)) {
             push("error", d.id, `prefill forrás ismeretlen: ${f.source}`);
+            continue;
+          }
+          // A `when` elgépelt kódja NÉMA hiba volna: a javaslat sosem jelenne meg.
+          const kodok = this.byId.get(f.source)?.valueSet?.map((o) => o.code);
+          if (f.when && kodok) {
+            for (const v of [f.when.value].flat()) {
+              if (!kodok.includes(v as never)) {
+                push("error", d.id, `a prefill feltétele ismeretlen kódra hivatkozik: ${f.source} = ${String(v)}`);
+              }
+            }
+          }
+          const cel = d.valueSet?.map((o) => o.code);
+          if (f.policy === "implies" && cel && !cel.includes(f.value as never)) {
+            push("error", d.id, `a prefill nem létező kódot javasolna: ${String(f.value)}`);
           }
         }
       }

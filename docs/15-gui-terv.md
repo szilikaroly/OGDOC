@@ -135,6 +135,18 @@ Kintlévő leletek, átnézésre váró import, ki nem vett riasztás, beragadt 
 
 **Kulcselem:** minden tételnek van **kora**, és a kor önmagában rangsorol.
 
+**Állapot.** Három sor él az esetnézet segédpaneljén (`core/munkalista/`):
+
+- **Nyugtára vár:** kritikus érték, vörös zászlós panasz, ellentmondó vércsoport. A kritikus érték akkor is marad,
+  ha a következő mérés már jobb. A „Láttam” a kiszolgáló által adott névvel és idővel kerül a naplóba; új érték új
+  nyugtát kér. Nem riasztás: címzett és eszkaláció nincs, amíg a riasztási rend aláíratlan.
+- **Kintlévő:** a megrendelt vizsgálat (`lab.ordered`) és a „Folyamatban” válasz. Csak a rendelés utáni időpontú
+  eredmény zárja le. A szövettannak nincs eredménymezője, azt kézzel kell levenni.
+- **Átnézendő:** a betegtől kapott, meg nem erősített adat. A dokumentumból kiolvasott javaslatokat a mag már kezeli,
+  a webes réteg viszont még nem tárol importot, ezért ott ilyen tétel nem jelenik meg.
+
+Hiányzik: a beragadt kimenő üzenetek sora, és az eseteken átívelő lista (a webes réteg egyetlen esetet kezel).
+
 ---
 
 ## 4. A sebesség terve

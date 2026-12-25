@@ -63,13 +63,10 @@ test("a webes bevitel mérési ideje a KÉRÉS ideje, nem az előző bejegyzés�
   assert.equal((await readCase(REG, store, "eset-1", anna, "hu", NOW)).ok, true);
 });
 
-test("a KRITIKUS mérés a webes teendők élén áll, a nem kritikus nincs köztük", () => {
-  const eset = (sys: number, dia: number) =>
-    setValue(REG, setValue(REG, setValue(REG, URES, "status.cardio.auscultation", "imp"),
-      "vitals.bp.systolic", sys), "vitals.bp.diastolic", dia);
-  const advice = caseView(REG, eset(172, 114)).advice;
-  assert.deepEqual(advice.slice(0, 2).map((a) => [a.from, a.urgency]).sort(),
-    [["vitals.bp.diastolic", "urgent"], ["vitals.bp.systolic", "urgent"]]);
-  assert.ok(advice.length > 2, "a leletből jövő javaslat is megmarad");
-  assert.ok(!caseView(REG, eset(120, 80)).advice.some((a) => a.from.startsWith("vitals.bp")));
+test("a KRITIKUS mérés nyugtára váró tétel a webes munkalistán, a normális nem", () => {
+  const varo = (sys: number, dia: number) =>
+    caseView(REG, setValue(REG, setValue(REG, URES, "vitals.bp.systolic", sys),
+      "vitals.bp.diastolic", dia)).munkalista.nyugtazatlan.map((x) => x.mezo).sort();
+  assert.deepEqual(varo(172, 114), ["vitals.bp.diastolic", "vitals.bp.systolic"]);
+  assert.deepEqual(varo(120, 80), []);
 });

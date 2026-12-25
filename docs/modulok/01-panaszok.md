@@ -77,6 +77,26 @@ A v16 `rf:1` jelölése átkerül a szótár `redflag` mezőjébe:
 | `c_bleed` | `compl.bleeding.vaginal` | igen |
 | `c_move` | `compl.fetal.reducedMovement` | **igen, mindig** |
 
+### 2.4 Panaszpárok, időablakok, tagadott panasz
+
+A szabályok a `registry/panaszjelzes/szabalyok.json` fájlban állnak, a kiértékelőjük a
+`core/complaints/jelzesek.ts`. **Mind aláíratlan javaslat** (`alairas: null`): a felület tájékoztatásként
+mutatja, riasztást egyik sem indít.
+
+| Fajta | Mit néz | Tételek |
+|---|---|---|
+| **Pár** | együtt veszélyes panaszok | praeeclampsia, VTE, abruptio, ectopia, chorioamnionitis |
+| **Időablak** | a kezdettől eltelt idő | mellkasi fájdalom 12 órán belül, magzatvízszivárgás 18 órán túl |
+
+Egy jelzés három állapotú: **fennáll**, **nem eldönthető** (hiányzik a feltételhez kellő adat), **kérdezze meg**
+(a pár egyik fele fennáll, a másikat még nem kérdezték meg). Kérdéshez a rendszer nem ír teendőt.
+
+A `compl.denied` a megkérdezett és **tagadott** panaszokat tárolja. A nem említett panasz ettől különbözik:
+az ismeretlen, és a pár hiányzó feleként kérdésként jelenik meg. Ha ugyanaz a tétel a fennálló és a tagadott
+listán is szerepel, az ellentmondást a panel kiírja.
+
+A `redflagWhen` feltételben a „nem tudja” válasz ismeretlen, nem „nem”: a jelzés ilyenkor nem tűnik el.
+
 ## 3. Keresztfeltöltés
 
 **⇦ Mi tölti fel ezt a modult**

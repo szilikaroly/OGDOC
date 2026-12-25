@@ -8,14 +8,14 @@
 
 | | |
 |---|---:|
-| Regiszterbeli változó | **906** |
+| Regiszterbeli változó | **909** |
 | Kalkulátor | 48 |
 | ebből kapu mögött (`verified: false`) | **12** |
-| Teszt | **1987** |
-| Mag: fájl / sor | 166 / 44838 |
-| Teszt: fájl / sor | 88 / 21842 |
+| Teszt | **2041** |
+| Mag: fájl / sor | 171 / 45780 |
+| Teszt: fájl / sor | 91 / 22374 |
 | Dokumentum | 138 |
-| Regiszterfájl | 143 |
+| Regiszterfájl | 145 |
 
 ## A forrásrendszerek felülettérképe
 
@@ -102,7 +102,7 @@ Ami az átvételt megállítja, tételenként:
 
 | Egység | Fájl | Sor |
 |---|---:|---:|
-| `core/ui/` | 10 | 2768 |
+| `core/ui/` | 10 | 2783 |
 | `core/calc/` | 4 | 2451 |
 | `core/interop/` | 6 | 2086 |
 | `core/us/` | 6 | 2060 |
@@ -125,9 +125,10 @@ Ami az átvételt megállítja, tételenként:
 | `core/karbantartas/` | 3 | 753 |
 | `core/ett/` | 2 | 707 |
 | `core/pilot/` | 2 | 641 |
+| `core/derive/` | 4 | 612 |
 | `core/zaro/` | 4 | 611 |
-| `core/derive/` | 4 | 605 |
 | `core/lab/` | 3 | 588 |
+| `core/complaints/` | 4 | 585 |
 | `core/ai/` | 2 | 569 |
 | `core/journal/` | 2 | 555 |
 | `core/profil/` | 1 | 546 |
@@ -149,8 +150,8 @@ Ami az átvételt megállítja, tételenként:
 | `core/eeszt/` | 1 | 317 |
 | `core/hianyzo/` | 2 | 314 |
 | `core/biobank/` | 1 | 303 |
+| `core/idosor/` | 2 | 301 |
 | `core/fedes/` | 1 | 279 |
-| `core/complaints/` | 2 | 275 |
 | `core/pacs/` | 1 | 268 |
 | `core/ocr/` | 1 | 265 |
 | `core/ctg/` | 1 | 255 |
@@ -158,6 +159,7 @@ Ami az átvételt megállítja, tételenként:
 | `core/endo/` | 1 | 221 |
 | `core/anamnezis/` | 1 | 220 |
 | `core/neo/` | 1 | 212 |
+| `core/munkalista/` | 1 | 210 |
 | `core/prom/` | 1 | 200 |
 | `core/mdr/` | 1 | 185 |
 | `core/jelentes/` | 1 | 167 |

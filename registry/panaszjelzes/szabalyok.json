@@ -1,0 +1,386 @@
+{
+  "id": "panaszjelzes",
+  "label": {
+    "hu": "Panaszpárok és időablakok"
+  },
+  "note": "SZAKORVOSI JÓVÁHAGYÁSRA VÁRÓ JAVASLATOK. Minden szabály `assumed` szintű és aláíratlan: a felület tájékoztatásként, jelölve mutatja, riasztás nem indul belőle. A `forras.megnezve` azt a dokumentumot nevezi meg, amit a szabály írásakor ténylegesen elolvastunk; a `forras.elsodleges` azt, amivel az aláírónak össze kell vetnie.",
+  "parok": [
+    {
+      "id": "par.praeeclampsia",
+      "label": {
+        "hu": "Praeeclampsia lehetősége",
+        "en": "Possible pre-eclampsia"
+      },
+      "csoportok": [
+        {
+          "nev": {
+            "hu": "fejfájás",
+            "en": "headache"
+          },
+          "barmelyik": [
+            "compl.gen.headache",
+            "compl.neuro.headache.visual"
+          ],
+          "tagadja": [
+            "compl.gen.headache"
+          ]
+        },
+        {
+          "nev": {
+            "hu": "látászavar",
+            "en": "visual disturbance"
+          },
+          "barmelyik": [
+            "compl.gen.visualDisturbance",
+            "compl.neuro.headache.visual"
+          ],
+          "tagadja": [
+            "compl.gen.visualDisturbance"
+          ]
+        },
+        {
+          "nev": {
+            "hu": "epigasztriális fájdalom",
+            "en": "epigastric pain"
+          },
+          "barmelyik": [
+            "compl.pain.epigastric"
+          ],
+          "tagadja": [
+            "compl.pain.epigastric"
+          ]
+        }
+      ],
+      "legalabb": 2,
+      "helyzetek": [
+        [
+          {
+            "var": "ctx.pregnant",
+            "op": "eq",
+            "value": "pos"
+          },
+          {
+            "var": "ctx.ga",
+            "op": "gte",
+            "value": 20
+          }
+        ],
+        [
+          {
+            "var": "ctx.pathway",
+            "op": "eq",
+            "value": "postpartum"
+          }
+        ]
+      ],
+      "teendo": {
+        "hu": "Vérnyomásmérés, vizeletfehérje és praeeclampsia-labor mérlegelendő. Gyermekágyban is.",
+        "en": "Consider blood pressure, urine protein and pre-eclampsia bloods. Also applies postpartum."
+      },
+      "forras": {
+        "elsodleges": "ACOG Practice Bulletin 222 (2020)",
+        "megnezve": "AAFP összefoglaló az ACOG gyakorlati ajánlásáról (Am Fam Physician 2019;100:649), https://www.aafp.org/afp/2019/1115/p649.html",
+        "note": "Az összefoglaló a tüneteket magas vérnyomás MELLETT, egyenként sorolja fel. A „legalább kettő együtt” feltétel a mi javaslatunk, nem a forrásé."
+      },
+      "verification": "assumed",
+      "alairas": null
+    },
+    {
+      "id": "par.vte",
+      "label": {
+        "hu": "Vénás thromboembolia lehetősége",
+        "en": "Possible venous thromboembolism"
+      },
+      "csoportok": [
+        {
+          "nev": {
+            "hu": "egyoldali lábdagadás",
+            "en": "unilateral leg swelling"
+          },
+          "barmelyik": [
+            "compl.gen.legSwelling"
+          ],
+          "tagadja": [
+            "compl.gen.legSwelling"
+          ]
+        },
+        {
+          "nev": {
+            "hu": "nehézlégzés vagy mellkasi fájdalom",
+            "en": "dyspnoea or chest pain"
+          },
+          "barmelyik": [
+            "compl.resp.dyspnea",
+            "compl.gen.chestPain"
+          ],
+          "tagadja": [
+            "compl.resp.dyspnea",
+            "compl.gen.chestPain"
+          ]
+        }
+      ],
+      "legalabb": 2,
+      "helyzetek": [],
+      "teendo": {
+        "hu": "Azonnali orvosi értékelés; a gyanút objektív vizsgálattal kell megerősíteni vagy kizárni.",
+        "en": "Immediate medical assessment; confirm or exclude by objective testing."
+      },
+      "forras": {
+        "elsodleges": "RCOG Green-top Guideline 37b",
+        "megnezve": "NHS GGC: Thromboembolic disease during pregnancy and the puerperium (605); NICE NG194, 1.2.4",
+        "note": "A források a tüneteket egyenként is gyanújelnek tekintik; a pár a sürgősséget emeli ki, az egyedüli tünet jelzését nem váltja ki."
+      },
+      "verification": "assumed",
+      "alairas": null
+    },
+    {
+      "id": "par.abruptio",
+      "label": {
+        "hu": "Lepényleválás lehetősége",
+        "en": "Possible placental abruption"
+      },
+      "csoportok": [
+        {
+          "nev": {
+            "hu": "hüvelyi vérzés",
+            "en": "vaginal bleeding"
+          },
+          "barmelyik": [
+            "compl.bleeding.vaginal"
+          ],
+          "tagadja": [
+            "compl.bleeding.vaginal"
+          ]
+        },
+        {
+          "nev": {
+            "hu": "hasi fájdalom vagy összehúzódás",
+            "en": "abdominal pain or contractions"
+          },
+          "barmelyik": [
+            "compl.pain.abdomen.diffuse",
+            "compl.pain.abdomen.suprapubic",
+            "compl.obs.contractions"
+          ],
+          "tagadja": [
+            "compl.pain.abdomen.diffuse",
+            "compl.obs.contractions"
+          ]
+        }
+      ],
+      "legalabb": 2,
+      "helyzetek": [
+        [
+          {
+            "var": "ctx.pregnant",
+            "op": "eq",
+            "value": "pos"
+          },
+          {
+            "var": "ctx.ga",
+            "op": "gte",
+            "value": 20
+          }
+        ]
+      ],
+      "teendo": {
+        "hu": "Azonnali szülészeti értékelés, anyai és magzati állapotfelmérés.",
+        "en": "Immediate obstetric assessment of mother and fetus."
+      },
+      "forras": {
+        "elsodleges": "RCOG Green-top Guideline 63",
+        "megnezve": "MSD Manual Professional: Placental Abruption",
+        "note": "A vérzés hiánya NEM zárja ki a leválást (rejtett vérzés); a jelzés hiánya ezért nem megnyugtató."
+      },
+      "verification": "assumed",
+      "alairas": null
+    },
+    {
+      "id": "par.ectopia",
+      "label": {
+        "hu": "Méhen kívüli terhesség lehetősége",
+        "en": "Possible ectopic pregnancy"
+      },
+      "csoportok": [
+        {
+          "nev": {
+            "hu": "alhasi fájdalom",
+            "en": "lower abdominal pain"
+          },
+          "barmelyik": [
+            "compl.pain.abdomen.rlq",
+            "compl.pain.abdomen.llq",
+            "compl.pain.abdomen.suprapubic",
+            "compl.pain.abdomen.diffuse"
+          ],
+          "tagadja": [
+            "compl.pain.abdomen.rlq",
+            "compl.pain.abdomen.llq"
+          ]
+        },
+        {
+          "nev": {
+            "hu": "hüvelyi vérzés",
+            "en": "vaginal bleeding"
+          },
+          "barmelyik": [
+            "compl.bleeding.vaginal"
+          ],
+          "tagadja": [
+            "compl.bleeding.vaginal"
+          ]
+        },
+        {
+          "nev": {
+            "hu": "ájulás vagy szédülés",
+            "en": "syncope or dizziness"
+          },
+          "barmelyik": [
+            "compl.gen.syncope",
+            "compl.obs.dizziness"
+          ],
+          "tagadja": [
+            "compl.gen.syncope",
+            "compl.obs.dizziness"
+          ]
+        }
+      ],
+      "legalabb": 2,
+      "helyzetek": [
+        [
+          {
+            "var": "ctx.pregnant",
+            "op": "eq",
+            "value": "pos"
+          },
+          {
+            "var": "ctx.ga",
+            "op": "lt",
+            "value": 12
+          }
+        ]
+      ],
+      "teendo": {
+        "hu": "Azonnali korai terhességi értékelés: hüvelyi ultrahang és hCG mérlegelendő.",
+        "en": "Immediate early-pregnancy assessment; consider transvaginal ultrasound and hCG."
+      },
+      "forras": {
+        "elsodleges": "NICE NG126, 1.3",
+        "megnezve": "NICE NG126, 1.3.3, 1.3.7 és 1.3.9",
+        "note": "A forrás nem köti 12. héthez; a határ a panaszszótár meglévő szabályából jön. Ismeretlen gesztációs kornál a jelzés nem marad el, hanem eldönthetetlenként látszik."
+      },
+      "verification": "assumed",
+      "alairas": null
+    },
+    {
+      "id": "par.chorioamnionitis",
+      "label": {
+        "hu": "Méhen belüli fertőzés lehetősége",
+        "en": "Possible intra-amniotic infection"
+      },
+      "csoportok": [
+        {
+          "nev": {
+            "hu": "folyadékszivárgás",
+            "en": "fluid leakage"
+          },
+          "barmelyik": [
+            "compl.obs.fluidLeak"
+          ],
+          "tagadja": [
+            "compl.obs.fluidLeak"
+          ]
+        },
+        {
+          "nev": {
+            "hu": "láz",
+            "en": "fever"
+          },
+          "barmelyik": [
+            "compl.obs.fever",
+            "compl.gen.fever"
+          ],
+          "tagadja": [
+            "compl.obs.fever",
+            "compl.gen.fever"
+          ]
+        }
+      ],
+      "legalabb": 2,
+      "helyzetek": [
+        [
+          {
+            "var": "ctx.pregnant",
+            "op": "eq",
+            "value": "pos"
+          }
+        ]
+      ],
+      "teendo": {
+        "hu": "Azonnali szülészeti értékelés; burokrepedés és fertőzés vizsgálata.",
+        "en": "Immediate obstetric assessment for membrane rupture and infection."
+      },
+      "forras": {
+        "elsodleges": "ACOG Committee Opinion 712",
+        "megnezve": "HSE (Írország): Prevention of Early Onset GBS Disease in Term Infants (2023)",
+        "note": "Az elolvasott forrás a lázat és az elhúzódó burokrepedést kockázati tényezőként nevezi meg; a párosítás a mi javaslatunk."
+      },
+      "verification": "assumed",
+      "alairas": null
+    }
+  ],
+  "idoablakok": [
+    {
+      "id": "ido.mellkas12",
+      "panasz": "compl.gen.chestPain",
+      "label": {
+        "hu": "Friss mellkasi fájdalom (12 órán belül)",
+        "en": "Recent chest pain (within 12 hours)"
+      },
+      "minOra": null,
+      "maxOra": 12,
+      "helyzetek": [],
+      "teendo": {
+        "hu": "Azonnali EKG és orvosi értékelés: a coronaria-reperfúzió időablakában van.",
+        "en": "Immediate ECG and medical assessment: within the coronary reperfusion window."
+      },
+      "forras": {
+        "elsodleges": "ESC Guidelines for acute coronary syndromes (2023)",
+        "megnezve": "PMC11012418 (áttekintő közlemény)",
+        "note": "Ha a kezdet 12 óránál régebbi, a mellkasi fájdalom a panaszszótár szerint továbbra is vörös zászló."
+      },
+      "verification": "assumed",
+      "alairas": null
+    },
+    {
+      "id": "ido.burok18",
+      "panasz": "compl.obs.fluidLeak",
+      "label": {
+        "hu": "Elhúzódó folyadékszivárgás (több mint 18 óra)",
+        "en": "Prolonged fluid leakage (over 18 hours)"
+      },
+      "minOra": 18,
+      "maxOra": null,
+      "helyzetek": [
+        [
+          {
+            "var": "ctx.pregnant",
+            "op": "eq",
+            "value": "pos"
+          }
+        ]
+      ],
+      "teendo": {
+        "hu": "Igazolt burokrepedésnél a GBS-státusz tisztázása és az antibiotikum-profilaxis mérlegelése.",
+        "en": "If rupture is confirmed, clarify GBS status and consider antibiotic prophylaxis."
+      },
+      "forras": {
+        "elsodleges": "ACOG Committee Opinion 797",
+        "megnezve": "HSE (Írország): Prevention of Early Onset GBS Disease in Term Infants (2023), 7e ajánlás",
+        "note": "A forrás a 18 órát ismeretlen GBS-státusznál, terminusban mondja ki."
+      },
+      "verification": "assumed",
+      "alairas": null
+    }
+  ]
+}

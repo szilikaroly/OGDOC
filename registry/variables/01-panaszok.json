@@ -1606,6 +1606,812 @@
     }
   },
   {
+    "id": "compl.denied",
+    "version": 1,
+    "status": "active",
+    "label": {
+      "hu": "Tagadott panaszok",
+      "en": "Complaints denied"
+    },
+    "module": "complaints",
+    "datatype": "coded-multi",
+    "valueSet": [
+      {
+        "code": "compl.bleeding.amenorrhea.primary",
+        "label_hu": "A menstruáció meg sem indult",
+        "opens": [
+          "status.fert.tanner.breast",
+          "us.gyn",
+          "lab.tsh"
+        ]
+      },
+      {
+        "code": "compl.bleeding.amenorrhea.secondary",
+        "label_hu": "Elmaradt menstruáció",
+        "opens": [
+          "lab.hcg",
+          "lab.tsh",
+          "us.gyn"
+        ]
+      },
+      {
+        "code": "compl.bleeding.heavy",
+        "label_hu": "Erős menstruációs vérzés",
+        "opens": [
+          "lab.hgb",
+          "us.gyn",
+          "status.gyn.bimanual"
+        ]
+      },
+      {
+        "code": "compl.bleeding.intermenstrual",
+        "label_hu": "Ciklusok közti vérzés",
+        "opens": [
+          "us.gyn",
+          "status.gyn.portio",
+          "status.gyn.cytology",
+          "lab.hcg"
+        ]
+      },
+      {
+        "code": "compl.bleeding.oligomenorrhea",
+        "label_hu": "Ritka menstruáció",
+        "opens": [
+          "us.gyn",
+          "lab.tsh",
+          "status.fert.fg.total",
+          "status.endo.acanthosis"
+        ]
+      },
+      {
+        "code": "compl.bleeding.postcoital",
+        "label_hu": "Közösülés utáni vérzés",
+        "flags": [
+          "redflag"
+        ],
+        "opens": [
+          "status.gyn.portio",
+          "status.gyn.portio.contactBleeding",
+          "status.gyn.cytology",
+          "status.gyn.hpv"
+        ]
+      },
+      {
+        "code": "compl.bleeding.postmenopausal",
+        "label_hu": "Vérzés a változókor után",
+        "flags": [
+          "redflag"
+        ],
+        "opens": [
+          "us.gyn",
+          "us.gyn.finding",
+          "status.gyn.portio"
+        ]
+      },
+      {
+        "code": "compl.bleeding.vaginal",
+        "label_hu": "Hüvelyi vérzés terhességben",
+        "flags": [
+          "redflag"
+        ],
+        "opens": [
+          "us.fetal.viability",
+          "us.gyn",
+          "lab.hgb",
+          "status.obs.fhr",
+          "ctg.category"
+        ]
+      },
+      {
+        "code": "compl.breast.discharge",
+        "label_hu": "Váladékozás az emlőbimbóból",
+        "opens": [
+          "status.fert.galactorrhoea",
+          "status.fert.galactorrhoea.character",
+          "us.breast"
+        ]
+      },
+      {
+        "code": "compl.breast.lump",
+        "label_hu": "Csomó az emlőben",
+        "flags": [
+          "redflag"
+        ],
+        "opens": [
+          "us.breast",
+          "us.breast.finding",
+          "us.breast.side"
+        ]
+      },
+      {
+        "code": "compl.breast.pain",
+        "label_hu": "Emlőfájdalom",
+        "opens": [
+          "us.breast"
+        ]
+      },
+      {
+        "code": "compl.breast.skinChange",
+        "label_hu": "Bőrelváltozás az emlőn",
+        "flags": [
+          "redflag"
+        ],
+        "opens": [
+          "us.breast",
+          "us.breast.finding"
+        ]
+      },
+      {
+        "code": "compl.discharge.increased",
+        "label_hu": "Fokozott hüvelyi folyás",
+        "opens": [
+          "status.gyn.speculum",
+          "status.gyn.fluor.character",
+          "status.gyn.ph",
+          "lab.swab.vaginal"
+        ]
+      },
+      {
+        "code": "compl.discharge.malodorous",
+        "label_hu": "Bűzös hüvelyi folyás",
+        "opens": [
+          "status.gyn.fluor.odor",
+          "status.gyn.ph",
+          "lab.swab.vaginal"
+        ]
+      },
+      {
+        "code": "compl.edema.generalized",
+        "label_hu": "Kiterjedt vizenyő",
+        "opens": [
+          "status.internal.edema",
+          "vitals.bp.systolic",
+          "lab.urine.protein"
+        ]
+      },
+      {
+        "code": "compl.fert.infertility",
+        "label_hu": "Nem jön létre terhesség",
+        "opens": [
+          "status.fert.partner.semenAnalysis",
+          "us.gyn",
+          "lab.tsh",
+          "status.fert.fg.total"
+        ]
+      },
+      {
+        "code": "compl.fert.recurrentLoss",
+        "label_hu": "Ismétlődő terhességvesztés",
+        "flags": [
+          "redflag"
+        ],
+        "opens": [
+          "us.gyn",
+          "lab.tsh"
+        ]
+      },
+      {
+        "code": "compl.fetal.noMovement",
+        "label_hu": "Nem érzett magzatmozgás",
+        "flags": [
+          "redflag"
+        ],
+        "opens": [
+          "us.fetal.viability",
+          "ctg.category",
+          "status.obs.fhr"
+        ]
+      },
+      {
+        "code": "compl.fetal.reducedMovement",
+        "label_hu": "Csökkent magzatmozgás",
+        "flags": [
+          "redflag"
+        ],
+        "opens": [
+          "ctg.category",
+          "status.obs.fhr",
+          "us.afi"
+        ]
+      },
+      {
+        "code": "compl.gen.acne",
+        "label_hu": "Pattanásosság",
+        "opens": [
+          "status.fert.fg.total",
+          "us.gyn"
+        ]
+      },
+      {
+        "code": "compl.gen.bloating",
+        "label_hu": "Puffadás, haspuffadás",
+        "opens": [
+          "us.gyn",
+          "status.internal.abdomen"
+        ]
+      },
+      {
+        "code": "compl.gen.chestPain",
+        "label_hu": "Mellkasi fájdalom",
+        "flags": [
+          "redflag"
+        ],
+        "opens": [
+          "ekg.qt",
+          "vitals.bp.systolic",
+          "vitals.spo2",
+          "lab.dimer",
+          "status.internal.lungs"
+        ]
+      },
+      {
+        "code": "compl.gen.constipation",
+        "label_hu": "Székrekedés"
+      },
+      {
+        "code": "compl.gen.diarrhea",
+        "label_hu": "Hasmenés",
+        "opens": [
+          "lab.crp"
+        ]
+      },
+      {
+        "code": "compl.gen.fatigue",
+        "label_hu": "Fáradékonyság",
+        "opens": [
+          "lab.hgb",
+          "lab.tsh"
+        ]
+      },
+      {
+        "code": "compl.gen.fever",
+        "label_hu": "Láz",
+        "opens": [
+          "vitals.temp",
+          "lab.crp",
+          "lab.wbc"
+        ]
+      },
+      {
+        "code": "compl.gen.hairLoss",
+        "label_hu": "Hajhullás",
+        "opens": [
+          "lab.tsh",
+          "lab.hgb",
+          "status.endo.virilization"
+        ]
+      },
+      {
+        "code": "compl.gen.headache",
+        "label_hu": "Fejfájás",
+        "opens": [
+          "vitals.bp.systolic",
+          "vitals.bp.diastolic"
+        ]
+      },
+      {
+        "code": "compl.gen.hirsutism",
+        "label_hu": "Fokozott szőrnövekedés",
+        "opens": [
+          "status.fert.fg.total",
+          "status.endo.virilization",
+          "us.gyn",
+          "status.endo.acanthosis"
+        ]
+      },
+      {
+        "code": "compl.gen.legSwelling",
+        "label_hu": "Egyoldali lábdagadás",
+        "flags": [
+          "redflag"
+        ],
+        "opens": [
+          "lab.dimer",
+          "status.internal.perfusion",
+          "status.internal.varicosity"
+        ]
+      },
+      {
+        "code": "compl.gen.nausea",
+        "label_hu": "Hányinger",
+        "opens": [
+          "lab.hcg"
+        ]
+      },
+      {
+        "code": "compl.gen.palpitations",
+        "label_hu": "Szívdobogásérzés",
+        "opens": [
+          "vitals.pulse",
+          "ekg.qt",
+          "lab.tsh",
+          "lab.hgb"
+        ]
+      },
+      {
+        "code": "compl.gen.rash",
+        "label_hu": "Bőrkiütés",
+        "opens": [
+          "status.internal.skin"
+        ]
+      },
+      {
+        "code": "compl.gen.syncope",
+        "label_hu": "Ájulás",
+        "flags": [
+          "redflag"
+        ],
+        "opens": [
+          "vitals.bp.systolic",
+          "vitals.pulse",
+          "ekg.qt",
+          "lab.hgb",
+          "lab.hcg"
+        ]
+      },
+      {
+        "code": "compl.gen.visualDisturbance",
+        "label_hu": "Látászavar",
+        "flags": [
+          "redflag"
+        ],
+        "opens": [
+          "vitals.bp.systolic",
+          "lab.urine.protein",
+          "status.endo.eyeSigns"
+        ]
+      },
+      {
+        "code": "compl.gen.vomiting",
+        "label_hu": "Hányás",
+        "opens": [
+          "lab.hcg",
+          "lab.cr"
+        ]
+      },
+      {
+        "code": "compl.gen.weightGain",
+        "label_hu": "Hízás",
+        "opens": [
+          "anthro.weight.current",
+          "anthro.bmi",
+          "lab.tsh",
+          "status.endo.fatDistribution",
+          "status.endo.acanthosis"
+        ]
+      },
+      {
+        "code": "compl.gen.weightLoss",
+        "label_hu": "Fogyás",
+        "flags": [
+          "redflag"
+        ],
+        "opens": [
+          "anthro.weight.current",
+          "lab.tsh"
+        ]
+      },
+      {
+        "code": "compl.gyn.prolapse",
+        "label_hu": "Kidomborodás érzése a hüvelyben",
+        "opens": [
+          "status.gyn.vulva",
+          "status.gyn.bimanual"
+        ]
+      },
+      {
+        "code": "compl.meno.hotFlush",
+        "label_hu": "Hőhullámok"
+      },
+      {
+        "code": "compl.meno.vaginalDryness",
+        "label_hu": "Hüvelyszárazság",
+        "opens": [
+          "status.gyn.speculum",
+          "status.gyn.vulva"
+        ]
+      },
+      {
+        "code": "compl.neuro.headache.visual",
+        "label_hu": "Fejfájás látászavarral",
+        "opens": [
+          "vitals.bp.systolic",
+          "vitals.bp.diastolic",
+          "lab.urine.protein",
+          "lab.plt",
+          "lab.ast",
+          "lab.cr"
+        ]
+      },
+      {
+        "code": "compl.obs.backPain",
+        "label_hu": "Deréktáji fájdalom terhességben",
+        "opens": [
+          "status.obs.contractions.freq",
+          "lab.urine.nitrite",
+          "vitals.temp"
+        ]
+      },
+      {
+        "code": "compl.obs.contractions",
+        "label_hu": "Összehúzódások",
+        "opens": [
+          "status.obs.contractions.freq",
+          "status.obs.contractions.duration",
+          "exam.cervix.dilation",
+          "exam.cervix.effacement",
+          "ctg.category"
+        ]
+      },
+      {
+        "code": "compl.obs.dizziness",
+        "label_hu": "Szédülés, ájulásérzés terhességben",
+        "opens": [
+          "vitals.bp.systolic",
+          "vitals.pulse",
+          "lab.hgb"
+        ]
+      },
+      {
+        "code": "compl.obs.fever",
+        "label_hu": "Láz terhességben",
+        "opens": [
+          "vitals.temp",
+          "status.obs.fhr",
+          "lab.crp",
+          "lab.wbc",
+          "lab.urine.nitrite",
+          "lab.urine.leukocyte"
+        ]
+      },
+      {
+        "code": "compl.obs.fluidLeak",
+        "label_hu": "Folyadékszivárgás, burokrepedés gyanúja",
+        "flags": [
+          "redflag"
+        ],
+        "opens": [
+          "status.obs.membranes",
+          "status.obs.amnioticFluid",
+          "vitals.temp",
+          "ctg.category",
+          "lab.swab.vaginal"
+        ]
+      },
+      {
+        "code": "compl.obs.hyperemesis",
+        "label_hu": "Makacs terhességi hányás",
+        "opens": [
+          "anthro.weight.current",
+          "lab.cr",
+          "lab.urine.protein",
+          "lab.tsh"
+        ]
+      },
+      {
+        "code": "compl.obs.itching",
+        "label_hu": "Viszketés terhességben",
+        "opens": [
+          "lab.ast",
+          "status.internal.skin"
+        ]
+      },
+      {
+        "code": "compl.obs.pelvicPressure",
+        "label_hu": "Medencei nyomásérzés",
+        "opens": [
+          "exam.cervix.dilation",
+          "exam.cervix.effacement",
+          "status.obs.engagement"
+        ]
+      },
+      {
+        "code": "compl.obs.seizure",
+        "label_hu": "Görcsroham terhességben",
+        "flags": [
+          "redflag"
+        ],
+        "opens": [
+          "vitals.bp.systolic",
+          "vitals.consciousness",
+          "lab.plt",
+          "lab.ast",
+          "lab.cr",
+          "lab.urine.protein"
+        ]
+      },
+      {
+        "code": "compl.obs.trauma",
+        "label_hu": "Hasi sérülés terhességben",
+        "flags": [
+          "redflag"
+        ],
+        "opens": [
+          "ctg.category",
+          "status.obs.fhr",
+          "us.fetal.viability",
+          "lab.hgb",
+          "status.internal.abdomen"
+        ]
+      },
+      {
+        "code": "compl.pain.abdomen.diffuse",
+        "label_hu": "Kiterjedt hasi fájdalom",
+        "opens": [
+          "status.gyn.bimanual",
+          "us.gyn",
+          "lab.hcg",
+          "status.internal.abdomen"
+        ]
+      },
+      {
+        "code": "compl.pain.abdomen.llq",
+        "label_hu": "Bal alhasi fájdalom",
+        "opens": [
+          "status.gyn.bimanual",
+          "us.gyn",
+          "lab.hcg",
+          "status.internal.abdomen"
+        ]
+      },
+      {
+        "code": "compl.pain.abdomen.rlq",
+        "label_hu": "Jobb alhasi fájdalom",
+        "opens": [
+          "status.gyn.bimanual",
+          "us.gyn",
+          "lab.hcg",
+          "status.internal.abdomen"
+        ]
+      },
+      {
+        "code": "compl.pain.abdomen.suprapubic",
+        "label_hu": "Szeméremcsont feletti fájdalom",
+        "opens": [
+          "lab.urine.nitrite",
+          "lab.urine.leukocyte",
+          "us.gyn",
+          "lab.hcg"
+        ]
+      },
+      {
+        "code": "compl.pain.chronicPelvic",
+        "label_hu": "Krónikus kismedencei fájdalom",
+        "opens": [
+          "status.gyn.bimanual",
+          "us.gyn"
+        ]
+      },
+      {
+        "code": "compl.pain.dysmenorrhea",
+        "label_hu": "Menstruációs görcsök",
+        "opens": [
+          "us.gyn",
+          "status.gyn.bimanual"
+        ]
+      },
+      {
+        "code": "compl.pain.dyspareunia.deep",
+        "label_hu": "Mély közösülési fájdalom",
+        "opens": [
+          "status.gyn.bimanual",
+          "status.gyn.douglas",
+          "us.gyn"
+        ]
+      },
+      {
+        "code": "compl.pain.dyspareunia.superficial",
+        "label_hu": "Felszíni közösülési fájdalom",
+        "opens": [
+          "status.gyn.vulva",
+          "status.gyn.speculum",
+          "lab.swab.vaginal"
+        ]
+      },
+      {
+        "code": "compl.pain.epigastric",
+        "label_hu": "Epigasztriális fájdalom",
+        "opens": [
+          "vitals.bp.systolic",
+          "lab.ast",
+          "lab.plt",
+          "lab.urine.protein",
+          "status.internal.abdomen"
+        ]
+      },
+      {
+        "code": "compl.pain.flank",
+        "label_hu": "Vesetáji fájdalom",
+        "opens": [
+          "lab.urine.blood",
+          "lab.urine.nitrite",
+          "vitals.temp",
+          "lab.crp"
+        ]
+      },
+      {
+        "code": "compl.pp.bleeding",
+        "label_hu": "Fokozott gyermekágyi vérzés",
+        "flags": [
+          "redflag"
+        ],
+        "opens": [
+          "vitals.bp.systolic",
+          "vitals.pulse",
+          "lab.hgb",
+          "us.gyn"
+        ]
+      },
+      {
+        "code": "compl.pp.breastPain",
+        "label_hu": "Emlőfájdalom szoptatás alatt",
+        "opens": [
+          "vitals.temp",
+          "us.breast"
+        ]
+      },
+      {
+        "code": "compl.pp.fever",
+        "label_hu": "Gyermekágyi láz",
+        "opens": [
+          "vitals.temp",
+          "lab.crp",
+          "lab.wbc",
+          "status.internal.abdomen",
+          "lab.urine.nitrite"
+        ]
+      },
+      {
+        "code": "compl.pp.mood",
+        "label_hu": "Hangulatzavar a szülés után",
+        "flags": [
+          "redflag"
+        ]
+      },
+      {
+        "code": "compl.pp.urinaryRetention",
+        "label_hu": "Vizelési képtelenség szülés után",
+        "flags": [
+          "redflag"
+        ],
+        "opens": [
+          "status.internal.abdomen"
+        ]
+      },
+      {
+        "code": "compl.pp.woundPain",
+        "label_hu": "Műtéti seb vagy gátseb fájdalma",
+        "opens": [
+          "vitals.temp",
+          "lab.crp"
+        ]
+      },
+      {
+        "code": "compl.psy.anxiety",
+        "label_hu": "Szorongás"
+      },
+      {
+        "code": "compl.psy.depressedMood",
+        "label_hu": "Nyomott hangulat"
+      },
+      {
+        "code": "compl.psy.sleepDisturbance",
+        "label_hu": "Alvászavar"
+      },
+      {
+        "code": "compl.psy.suicidalThoughts",
+        "label_hu": "Önbántó gondolatok",
+        "flags": [
+          "redflag"
+        ]
+      },
+      {
+        "code": "compl.psy.violence",
+        "label_hu": "Bántalmazás",
+        "flags": [
+          "redflag"
+        ]
+      },
+      {
+        "code": "compl.resp.dyspnea",
+        "label_hu": "Nehézlégzés",
+        "flags": [
+          "redflag"
+        ],
+        "opens": [
+          "vitals.spo2",
+          "vitals.rr",
+          "status.internal.lungs",
+          "status.cardio.nyha",
+          "lab.dimer",
+          "ekg.qt"
+        ]
+      },
+      {
+        "code": "compl.uro.dysuria",
+        "label_hu": "Fájdalmas vizelés",
+        "opens": [
+          "lab.urine.nitrite",
+          "lab.urine.leukocyte",
+          "lab.urine.blood"
+        ]
+      },
+      {
+        "code": "compl.uro.frequency",
+        "label_hu": "Gyakori vizelés",
+        "opens": [
+          "lab.urine.nitrite",
+          "lab.urine.leukocyte"
+        ]
+      },
+      {
+        "code": "compl.uro.incontinence.stress",
+        "label_hu": "Vizeletvesztés terhelésre",
+        "opens": [
+          "status.gyn.vulva"
+        ]
+      },
+      {
+        "code": "compl.uro.incontinence.urge",
+        "label_hu": "Vizeletvesztés sürgető inger mellett",
+        "opens": [
+          "lab.urine.nitrite",
+          "lab.urine.leukocyte"
+        ]
+      },
+      {
+        "code": "compl.uro.retention",
+        "label_hu": "Vizelési képtelenség",
+        "flags": [
+          "redflag"
+        ],
+        "opens": [
+          "status.internal.abdomen"
+        ]
+      },
+      {
+        "code": "compl.vulva.itching",
+        "label_hu": "Külső nemi szervek viszketése",
+        "opens": [
+          "status.gyn.vulva",
+          "status.gyn.vulva.lesion",
+          "lab.swab.vaginal"
+        ]
+      },
+      {
+        "code": "compl.vulva.lump",
+        "label_hu": "Csomó a külső nemi szerveken",
+        "opens": [
+          "status.gyn.vulva",
+          "status.gyn.vulva.lesion"
+        ]
+      },
+      {
+        "code": "compl.vulva.ulcer",
+        "label_hu": "Fekély a külső nemi szerveken",
+        "flags": [
+          "redflag"
+        ],
+        "opens": [
+          "status.gyn.vulva",
+          "status.gyn.vulva.lesion"
+        ]
+      }
+    ],
+    "patientEntry": true,
+    "documentation": {
+      "definition": {
+        "hu": "Azok a panaszok, amelyekre rákérdeztünk, és a beteg azt mondta, hogy nincsenek."
+      },
+      "whyItMatters": {
+        "hu": "A „nincs” és a „nem kérdeztük” két különböző állítás. Ami sem itt, sem az aktív panaszok között nem szerepel, arról a rekord nem tud semmit — és a panaszpárok kiértékelése ezt ki is mondja."
+      },
+      "pitfalls": {
+        "hu": "Csak az kerüljön ide, amire ténylegesen rákérdeztek. Ha ugyanaz a panasz aktívként is szerepel, a rendszer ellentmondást jelez, és addig fennállónak tekinti. Az értékkészletet a panaszszótár adja (`tools/gen-complaint-roster.ts`)."
+      }
+    }
+  },
+  {
     "id": "compl.q.course",
     "version": 1,
     "status": "active",

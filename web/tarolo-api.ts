@@ -27,8 +27,9 @@ import type { CaseState, Lang } from "../core/types.ts";
 import type { SecureCaseStore, Who } from "../core/store/biztonsagos.ts";
 import { recompute, setValue } from "../core/derive/engine.ts";
 import { DerivationGraph } from "../core/derive/graph.ts";
-import { caseView } from "./api.ts";
-import type { CaseView } from "./api.ts";
+import { caseView, kozvetlenulIrhato, meresIdeje } from "./api.ts";
+import type { CaseView, PanaszKeszlet } from "./api.ts";
+import { NYUGTA } from "../core/munkalista/munkalista.ts";
 import type { DocumentRegistry } from "../core/docs/registry.ts";
 import {
   ertekelTorles, tanusitvany, visszavonasHatasa,
@@ -72,7 +73,7 @@ export interface CaseEnvelope extends CaseView {
  */
 export async function readCase(
   reg: Registry, store: SecureCaseStore, caseId: string, who: Who,
-  lang: Lang = "hu", now = new Date().toISOString(),
+  lang: Lang = "hu", now = new Date().toISOString(), panasz: PanaszKeszlet | null = null,
 ): Promise<StoreReply<CaseEnvelope>> {
   const r = await store.read(caseId, who);
   if (!r.ok) return hiba(r.kind, r.why);
@@ -81,7 +82,7 @@ export async function readCase(
   return {
     ok: true, status: 200,
     body: {
-      ...caseView(reg, state, lang),
+      ...caseView(reg, state, lang, panasz),
       caseId, entries: r.entries, basis: r.basis, breakGlass: r.breakGlass,
     },
   };
@@ -109,8 +110,8 @@ export interface WriteOutcome extends CaseEnvelope {
  */
 export async function writeValue(
   reg: Registry, store: SecureCaseStore, caseId: string, who: Who,
-  req: { id: string; value: unknown; provenance?: string },
-  lang: Lang = "hu", now = new Date().toISOString(),
+  req: { id: string; value: unknown; provenance?: string; scope?: string | null; t?: string | null },
+  lang: Lang = "hu", now = new Date().toISOString(), panasz: PanaszKeszlet | null = null,
 ): Promise<StoreReply<WriteOutcome> | { ok: false; status: 200; error: string }> {
   // 1. Beolvasás — ez egyben a jogosultság ellenőrzése is.
   const before = await store.read(caseId, who);
@@ -122,8 +123,11 @@ export async function writeValue(
   const most: CaseState = { ...before.state, ctx: { ...before.state.ctx, now } };
   let proba: CaseState;
   try {
+    kozvetlenulIrhato(reg, req.id);
     proba = setValue(reg, most, req.id, req.value as never, {
       provenance: (req.provenance ?? "clinician") as never,
+      scope: req.scope ?? null,
+      t: meresIdeje(reg, req.id, req.t, now),
     });
   } catch (e) {
     return { ok: false, status: 200, error: e instanceof Error ? e.message : String(e) };
@@ -139,7 +143,7 @@ export async function writeValue(
   }]);
   if (!w.ok) return hiba(w.kind, w.why);
 
-  const utan = await readCase(reg, store, caseId, who, lang, now);
+  const utan = await readCase(reg, store, caseId, who, lang, now, panasz);
   if (!utan.ok) return utan;
 
   return {
@@ -150,6 +154,31 @@ export async function writeValue(
       seq: w.seq,
     },
   };
+}
+
+/**
+ * ÁTVÉTEL — valaki látta a jelzést.
+ *
+ * Csak olyan tétel nyugtázható, ami ÉPP nyugtára vár: egy előre vagy találomra
+ * beküldött kulcs különben elnémítana egy jelzést, mielőtt megszólalna. Az
+ * átvevő nevét a kiszolgáló adja a bejelentkezésből, nem a kérés.
+ */
+export async function nyugtaz(
+  reg: Registry, store: SecureCaseStore, caseId: string, who: Who,
+  kulcs: string, nev: string,
+  lang: Lang = "hu", now = new Date().toISOString(), panasz: PanaszKeszlet | null = null,
+): Promise<StoreReply<CaseEnvelope> | { ok: false; status: 200; error: string }> {
+  const elotte = await readCase(reg, store, caseId, who, lang, now, panasz);
+  if (!elotte.ok) return elotte;
+  if (!elotte.body.munkalista.nyugtazatlan.some((x) => x.kulcs === kulcs)) {
+    return { ok: false, status: 200, error: "Ez a tétel már nem vár nyugtára. Frissítse az esetet." };
+  }
+  const w = await store.write(caseId, who, [{
+    op: "write", at: now, variableId: NYUGTA,
+    value: { value: kulcs, unit: null, t: now, recordedAt: now, provenance: "clinician", sourceRef: nev, scope: null },
+  }]);
+  if (!w.ok) return hiba(w.kind, w.why);
+  return readCase(reg, store, caseId, who, lang, now, panasz);
 }
 
 /**

@@ -9,8 +9,8 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { CaseState, ValueSetItem } from "../types.ts";
 import type { Registry, RegistryIssue } from "../registry.ts";
-import { resolve } from "../derive/resolve.ts";
-import type { ComplaintTerm, Condition } from "./types.ts";
+import type { ComplaintTerm } from "./types.ts";
+import { kiertekel } from "./feltetel.ts";
 
 /** Ékezet- és kisbetű-független alak — „Fájdalom" és „fajdalom" ugyanaz. */
 export function fold(s: string): string {
@@ -88,7 +88,7 @@ export class ComplaintDict {
    *
    * A feltétel nem kifejezés, hanem szerkezet — kiértékelés (`eval`) nincs.
    * Ha a feltételhez szükséges adat hiányzik, a válasz `unknown`: NEM „nem
-   * vörös zászló". A hiányzó gesztációs kor nem zárja ki a méhen kívüli
+   * vörös zászló". Ugyanez áll a rögzített „nem tudom” válaszra. A hiányzó gesztációs kor nem zárja ki a méhen kívüli
    * terhességet, csak azt jelenti, hogy nem tudjuk eldönteni.
    */
   redflagState(
@@ -103,10 +103,10 @@ export class ComplaintDict {
     const why: string[] = [];
     let unknown = false;
     for (const c of conds) {
-      const r = resolve(reg, state, c.var);
-      if (r.state !== "ok") { unknown = true; why.push(`${c.var}: nincs adat`); continue; }
-      if (!test(r.value, c)) return { flag: false, why: [`${c.var} nem teljesül`] };
-      why.push(`${c.var} ${c.op} ${JSON.stringify(c.value)}`);
+      const r = kiertekel(reg, state, c);
+      if (r.ertek === false) return { flag: false, why: [r.why] };
+      if (r.ertek === "unknown") unknown = true;
+      why.push(r.why);
     }
     return { flag: unknown ? "unknown" : true, why };
   }
@@ -180,18 +180,6 @@ function overlaps(sets: Array<string[] | undefined>): boolean {
     }
   }
   return false;
-}
-
-function test(value: unknown, c: Condition): boolean {
-  switch (c.op) {
-    case "eq": return value === c.value;
-    case "ne": return value !== c.value;
-    case "in": return Array.isArray(c.value) && c.value.includes(value);
-    case "lt": return Number(value) < Number(c.value);
-    case "lte": return Number(value) <= Number(c.value);
-    case "gt": return Number(value) > Number(c.value);
-    case "gte": return Number(value) >= Number(c.value);
-  }
 }
 
 function filesIn(dir: string): string[] {

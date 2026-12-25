@@ -173,6 +173,11 @@ export interface PrefillSource {
   source: string;
   policy: "carryForward" | "latest" | "implies" | "mostReliable";
   value?: unknown;
+  /**
+   * `implies` policynál: a forrás MELYIK értékéből következik a javaslat.
+   * Ha hiányzik, a forrásnak igaznak vagy `pos`-nak kell lennie.
+   */
+  when?: { op: "eq" | "in"; value: unknown };
   /** ISO 8601 időtartam, pl. `P90D`. */
   maxAge?: string | null;
 }
@@ -393,6 +398,8 @@ export interface VariableDef {
   evidence?: Array<{ cite: string; doi?: string | null; pmid?: string | null }>;
   /** Beteg-azonosításra alkalmas. Az exportból és a lekérdezőből kimarad. */
   phi?: boolean;
+  /** A rendszer saját bejegyzése: űrlapon nem látszik, közvetlenül nem írható. */
+  belso?: boolean;
   audit?: boolean;
 }
 

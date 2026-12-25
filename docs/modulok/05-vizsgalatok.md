@@ -67,6 +67,24 @@ terhesen.
 | `lab.trak` | ≥ 3 IU/L | Graves + fetális hyperthyreosis veszélye |
 | `lab.lactate` | ≥ 2 mmol/L | szepszis-protokoll |
 
+### Idősor és delta-check
+
+A `core/idosor/` minden sorozatként mért, nem levezetett mennyiségből (vitálisok és laborértékek) idősort ad, ha
+legalább két időpont van. Azonos időpontra írt új érték javítás, nem második mérés. A háttérsáv a **mérés idejéhez**
+tartozó trimeszteré; ahol az akkori helyzet nem állapítható meg, nincs sáv. Három egymást követő, egy irányba mozgó
+értéktől a felület kiírja a pályát; ez leírás, nem ítélet.
+
+A **delta-check** a két utolsó eredményt hasonlítja össze, legfeljebb 7 napos különbségnél. A 15 határ a
+`registry/labor/delta-check.json` fájlban áll, **mind aláíratlan**: egyetlen spanyol kórház fekvőbetegeinek 5. és 95.
+percentilisei, tehát ott az eredménypárok nagyjából tizede definíció szerint kívül esett. Terhesekre és
+gyermekágyasokra külön határ nincs. A jelzés valódi romlást és mintahibát egyaránt felvet, a beteggel kezdi, és kiírja,
+ha a két mérés között szülés volt. Értéket nem utasít el, riasztást nem indít.
+
+Két különböző AB0- vagy Rh(D)-eredmény határ nélkül is ellentmondás: a panel új mintát kér.
+
+Korábbi mérés a saját időpontjával rögzíthető. Jövőbeli időpontot a rendszer elutasít, mert az minden későbbi mérést
+elfedne.
+
 ### Keresztfeltöltés
 
 A labor a rendszer legaktívabb „feltöltő" modulja:

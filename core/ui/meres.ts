@@ -194,6 +194,14 @@ function kritikusKontextus(
   };
 }
 
+/** A kritikus határ az adott állapotban, vagy `null`, ha nincs. */
+export function kritikusHatar(
+  reg: Registry, state: CaseState, id: string,
+): [number | null, number | null] | null {
+  const d = reg.get(reg.resolvePrimary(id));
+  return (d && kritikusKontextus(reg, state, d).crit) ?? null;
+}
+
 /**
  * Egy mért változó megítélése.
  *

@@ -8,13 +8,18 @@ import { pick } from "../i18n.ts";
 import { hozzarendel, type FunkcioKeszlet } from "./funkciok.ts";
 import type { VariableDef } from "../types.ts";
 import { DerivationGraph } from "../derive/graph.ts";
+import { idosoros } from "../idosor/idosor.ts";
 import { cimzes } from "./modulcimek.ts";
 import type { ModulCimKeszlet } from "./modulcimek.ts";
 
 export interface FieldSpec {
   id: string;
   label: string;
-  control: "number" | "text" | "date" | "datetime" | "select" | "tristate" | "checkbox" | "readonly";
+  control: "number" | "text" | "date" | "datetime" | "select" | "multi" | "tristate" | "checkbox" | "readonly";
+  /** Példányosított mező: a névsor minden elemére külön érték. */
+  scopedBy?: { dimension: string; roster: string };
+  /** Sorozatként mért érték: korábbi időpontra is rögzíthető. */
+  idosoros?: boolean;
   unit?: string | null;
   min?: number | null;
   max?: number | null;
@@ -85,7 +90,7 @@ export interface SectionSpec {
 
 const CONTROL: Record<string, FieldSpec["control"]> = {
   quantity: "number", text: "text", date: "date", datetime: "datetime",
-  coded: "select", "coded-multi": "select", tristate: "tristate", bool: "checkbox",
+  coded: "select", "coded-multi": "multi", tristate: "tristate", bool: "checkbox",
   structured: "text",
 };
 
@@ -108,7 +113,7 @@ export function buildFormSpec(
   const virtualis = new Set(funkciok?.szakaszok.filter((x) => x.virtualis).map((x) => x.kulcs) ?? []);
   const byModule = new Map<string, FieldSpec[]>();
   for (const d of reg.all()) {
-    if (d.aliasOf) continue;                       // a mirror nem önálló mező
+    if (d.aliasOf || d.belso) continue;            // a mirror nem önálló mező, a belső nem űrlapmező
     const f = fieldOf(d, lang, reg);
     const cel = hozz?.mezo.get(d.id);
     if (cel) f.fn = cel.funkcio;
@@ -198,6 +203,8 @@ function fieldOf(d: VariableDef, lang: "hu" | "en", reg: Registry): FieldSpec {
     unit: d.unit ?? null,
     phi: d.phi === true,
   };
+  if (idosoros(d)) f.idosoros = true;
+  if (d.scopedBy) f.scopedBy = { dimension: d.scopedBy.dimension, roster: d.scopedBy.roster };
   if (d.domain) {
     f.min = d.domain.min ?? null;
     f.max = d.domain.max ?? null;

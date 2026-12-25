@@ -5427,6 +5427,254 @@
     }
   },
   {
+    "id": "lab.ordered",
+    "version": 1,
+    "status": "active",
+    "label": {
+      "hu": "Megrendelt vizsgálatok",
+      "en": "Tests ordered"
+    },
+    "module": "lab",
+    "datatype": "coded-multi",
+    "valueSet": [
+      {
+        "code": "lab.17ohp",
+        "label_hu": "17-OH-progeszteron"
+      },
+      {
+        "code": "lab.alp",
+        "label_hu": "Alkalikus foszfatáz"
+      },
+      {
+        "code": "lab.alt",
+        "label_hu": "ALT (GPT)"
+      },
+      {
+        "code": "lab.amh",
+        "label_hu": "AMH — anti-Müller-hormon"
+      },
+      {
+        "code": "lab.antithrombin",
+        "label_hu": "Antitrombin aktivitás"
+      },
+      {
+        "code": "lab.antitpo",
+        "label_hu": "Anti-TPO"
+      },
+      {
+        "code": "lab.aptt",
+        "label_hu": "APTI"
+      },
+      {
+        "code": "lab.ast",
+        "label_hu": "AST (GOT)",
+        "label_en": "Aspartate aminotransferase"
+      },
+      {
+        "code": "lab.bileAcids",
+        "label_hu": "Epesavak"
+      },
+      {
+        "code": "lab.bili.total",
+        "label_hu": "Összbilirubin"
+      },
+      {
+        "code": "lab.ca.total",
+        "label_hu": "Összkalcium"
+      },
+      {
+        "code": "lab.cortisol.am",
+        "label_hu": "Reggeli kortizol"
+      },
+      {
+        "code": "lab.cr",
+        "label_hu": "Kreatinin",
+        "label_en": "Creatinine"
+      },
+      {
+        "code": "lab.crp",
+        "label_hu": "C-reaktív fehérje"
+      },
+      {
+        "code": "lab.dheas",
+        "label_hu": "DHEAS"
+      },
+      {
+        "code": "lab.dimer",
+        "label_hu": "D-dimer"
+      },
+      {
+        "code": "lab.e2",
+        "label_hu": "Ösztradiol"
+      },
+      {
+        "code": "lab.ferritin",
+        "label_hu": "Ferritin"
+      },
+      {
+        "code": "lab.fibrinogen",
+        "label_hu": "Fibrinogén"
+      },
+      {
+        "code": "lab.fsh",
+        "label_hu": "FSH"
+      },
+      {
+        "code": "lab.ft3",
+        "label_hu": "Szabad T3"
+      },
+      {
+        "code": "lab.ft4",
+        "label_hu": "Szabad T4"
+      },
+      {
+        "code": "lab.glucose.fasting",
+        "label_hu": "Éhomi vércukor"
+      },
+      {
+        "code": "lab.hba1c",
+        "label_hu": "HbA1c"
+      },
+      {
+        "code": "lab.hcg",
+        "label_hu": "Szérum béta-hCG"
+      },
+      {
+        "code": "lab.hgb",
+        "label_hu": "Hemoglobin"
+      },
+      {
+        "code": "lab.htc",
+        "label_hu": "Hematokrit"
+      },
+      {
+        "code": "lab.inr",
+        "label_hu": "INR"
+      },
+      {
+        "code": "lab.k",
+        "label_hu": "Kálium"
+      },
+      {
+        "code": "lab.lactate",
+        "label_hu": "Laktát"
+      },
+      {
+        "code": "lab.ldh",
+        "label_hu": "LDH"
+      },
+      {
+        "code": "lab.lh",
+        "label_hu": "LH"
+      },
+      {
+        "code": "lab.mcv",
+        "label_hu": "MCV — átlagos vörösvérsejt-térfogat"
+      },
+      {
+        "code": "lab.mg",
+        "label_hu": "Magnézium"
+      },
+      {
+        "code": "lab.na",
+        "label_hu": "Nátrium"
+      },
+      {
+        "code": "lab.ogtt.0",
+        "label_hu": "OGTT — éhomi"
+      },
+      {
+        "code": "lab.ogtt.120",
+        "label_hu": "OGTT — 120 perc"
+      },
+      {
+        "code": "lab.ogtt.60",
+        "label_hu": "OGTT — 60 perc"
+      },
+      {
+        "code": "lab.plgf",
+        "label_hu": "PlGF"
+      },
+      {
+        "code": "lab.plt",
+        "label_hu": "Thrombocytaszám",
+        "label_en": "Platelet count"
+      },
+      {
+        "code": "lab.prl",
+        "label_hu": "Prolaktin"
+      },
+      {
+        "code": "lab.procalcitonin",
+        "label_hu": "Prokalcitonin"
+      },
+      {
+        "code": "lab.rbc",
+        "label_hu": "Vörösvérsejtszám"
+      },
+      {
+        "code": "lab.sflt.ratio",
+        "label_hu": "sFlt-1 / PlGF arány"
+      },
+      {
+        "code": "lab.sflt1",
+        "label_hu": "sFlt-1"
+      },
+      {
+        "code": "lab.testosterone.total",
+        "label_hu": "Összes tesztoszteron"
+      },
+      {
+        "code": "lab.trak",
+        "label_hu": "TRAK (TSH-receptor elleni antitest)"
+      },
+      {
+        "code": "lab.tsh",
+        "label_hu": "TSH"
+      },
+      {
+        "code": "lab.ua",
+        "label_hu": "Húgysav"
+      },
+      {
+        "code": "lab.urea",
+        "label_hu": "Karbamid"
+      },
+      {
+        "code": "lab.wbc",
+        "label_hu": "Fehérvérsejtszám"
+      },
+      {
+        "code": "lab.wbc.diff.neut",
+        "label_hu": "Neutrofil granulocyta arány"
+      },
+      {
+        "code": "lab.troponin.hs",
+        "label_hu": "Nagy érzékenységű troponin"
+      },
+      {
+        "code": "lab.ntprobnp",
+        "label_hu": "NT-proBNP"
+      },
+      {
+        "code": "histology",
+        "label_hu": "Szövettan",
+        "label_en": "Histology"
+      }
+    ],
+    "documentation": {
+      "definition": {
+        "hu": "Azok a vizsgálatok, amelyeket megrendeltek vagy elküldtek, és az eredményük még nem érkezett meg."
+      },
+      "whyItMatters": {
+        "hu": "A megrendelt és az eredmény két külön állapot. Ami megrendelve van, de nem jött vissza, az a munkalistán látszik, a korával együtt."
+      },
+      "pitfalls": {
+        "hu": "A tétel akkor kerül le a munkalistáról, ha a rendelés utáni időpontú eredmény érkezik a saját mezőjébe, vagy ha innen törlik. Ismételt rendelésnél előbb törölni kell a régit. A szövettannak nincs saját eredménymezője, ezért csak törléssel zárható le. A szerológia és a tenyésztés saját „Folyamatban” válasszal jelzi a kintlévőséget."
+      }
+    }
+  },
+  {
     "id": "lab.plgf",
     "version": 1,
     "status": "active",
