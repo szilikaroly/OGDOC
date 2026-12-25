@@ -1,0 +1,96 @@
+{
+  "id": "deltacheck",
+  "label": {
+    "hu": "Delta-check határok"
+  },
+  "note": "SZAKORVOSI (LABORSZAKORVOSI) JÓVÁHAGYÁSRA VÁRÓ JAVASLAT. A határok egyetlen spanyol kórház fekvőbetegeinek egymást követő eredményeiből számolt 5. és 95. percentilisek, az előző érték százalékában. Ezért ott az eredménypárok nagyjából tizede definíció szerint a határon kívül esett: a jelzés gyakori lesz, és önmagában nem kóros. Terhesekre és gyermekágyasokra külön határt nem adnak. A saját labor adataiból újra kell számolni.",
+  "forras": {
+    "elsodleges": "Castro-Castro MJ, Sánchez-Navarro L. Estimation of change limits (deltacheck) in clinical laboratory. Adv Lab Med 2021;2(3):417-423. doi:10.1515/almed-2020-0114",
+    "megnezve": "A cikk táblázatai a kiadó oldalán, gépi kivonatban olvasva; aláírás előtt az eredetivel össze kell vetni."
+  },
+  "verification": "assumed",
+  "alairas": null,
+  "maxNap": 7,
+  "maxNapOka": "Az alapul vett adatokban két eredmény között a medián 3 nap volt. A laborok többsége 5–7 napos felső határt használ (CAP Q-Probes, idézi: CAP TODAY, 2015. szeptember).",
+  "hatarok": [
+    {
+      "valtozo": "lab.k",
+      "alsoSzazalek": -19,
+      "felsoSzazalek": 22
+    },
+    {
+      "valtozo": "lab.na",
+      "alsoSzazalek": -4,
+      "felsoSzazalek": 4
+    },
+    {
+      "valtozo": "lab.ca.total",
+      "alsoSzazalek": -10,
+      "felsoSzazalek": 10
+    },
+    {
+      "valtozo": "lab.cr",
+      "alsoSzazalek": -25,
+      "felsoSzazalek": 40
+    },
+    {
+      "valtozo": "lab.urea",
+      "alsoSzazalek": -44,
+      "felsoSzazalek": 77
+    },
+    {
+      "valtozo": "lab.alt",
+      "alsoSzazalek": -57,
+      "felsoSzazalek": 109
+    },
+    {
+      "valtozo": "lab.ast",
+      "alsoSzazalek": -54,
+      "felsoSzazalek": 144
+    },
+    {
+      "valtozo": "lab.alp",
+      "alsoSzazalek": -39,
+      "felsoSzazalek": 38
+    },
+    {
+      "valtozo": "lab.bili.total",
+      "alsoSzazalek": -46,
+      "felsoSzazalek": 101
+    },
+    {
+      "valtozo": "lab.hgb",
+      "alsoSzazalek": -18,
+      "felsoSzazalek": 20
+    },
+    {
+      "valtozo": "lab.htc",
+      "alsoSzazalek": -18,
+      "felsoSzazalek": 20
+    },
+    {
+      "valtozo": "lab.rbc",
+      "alsoSzazalek": -18,
+      "felsoSzazalek": 20
+    },
+    {
+      "valtozo": "lab.mcv",
+      "alsoSzazalek": -4,
+      "felsoSzazalek": 4
+    },
+    {
+      "valtozo": "lab.wbc",
+      "alsoSzazalek": -43,
+      "felsoSzazalek": 77
+    },
+    {
+      "valtozo": "lab.plt",
+      "alsoSzazalek": -43,
+      "felsoSzazalek": 60
+    }
+  ],
+  "valtozatlan": [
+    "lab.bloodGroup.abo",
+    "lab.bloodGroup.rhd"
+  ]
+}

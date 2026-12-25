@@ -11,6 +11,7 @@ import { loadRegistry } from "../core/load.ts";
 import { loadDocuments } from "../core/docs/registry.ts";
 import { validateCalculators } from "../core/calc/run.ts";
 import { loadComplaints } from "../core/complaints/registry.ts";
+import { loadDeltaKeszlet, validateDeltaKeszlet } from "../core/idosor/delta.ts";
 import { loadPanaszSzabalyok, validatePanaszSzabalyok } from "../core/complaints/jelzesek.ts";
 import { loadNormograms } from "../core/us/normogram.ts";
 import { catalogueStamp, loadChartCatalogue, validateCatalogue } from "../core/us/katalogus.ts";
@@ -188,6 +189,7 @@ const reg = loadRegistry("registry/variables");
 const docs = loadDocuments("registry/documents/core.json");
 const complaints = loadComplaints("registry/complaints");
 const panaszSzabalyok = loadPanaszSzabalyok("registry/panaszjelzes/szabalyok.json");
+const deltaKeszlet = loadDeltaKeszlet("registry/labor/delta-check.json");
 const normograms = loadNormograms("registry/normogramok");
 const catalogue = loadChartCatalogue("registry/normogramok/katalogus.json");
 const uiMap = loadUiMap("registry/felulet/szuleszeti-felulet.json");
@@ -313,6 +315,7 @@ const issues = [
   ...validateCalculators(reg),
   ...docs.validate(reg),
   ...complaints.validate(reg),
+  ...validateDeltaKeszlet(deltaKeszlet, reg),
   ...validatePanaszSzabalyok(panaszSzabalyok, reg, complaints),
   ...normograms.validate(reg),
   ...validateCatalogue(catalogue),
@@ -492,6 +495,7 @@ const warnings = issues.length - errors;
 console.log(
   `${reg.all().length} változó · ${complaints.all().length} panasztétel · ` +
   `${panaszSzabalyok.parok.length} panaszpár és ${panaszSzabalyok.idoablakok.length} időablak (ALÁÍRATLAN) · ` +
+  `${deltaKeszlet.hatarok.length} delta-check határ (ALÁÍRATLAN) · ` +
   `${(() => { const m = megMerleg(docs.all(), megHit);
       return `${m.osszes} dokumentumtípus (${m.alairt} megőrzési idő aláírva, ` +
              `${m.horgonyElteres} horgonyeltérés)`; })()} · ` +

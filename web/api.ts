@@ -12,6 +12,8 @@ import type { Registry } from "../core/registry.ts";
 import type { CaseState } from "../core/types.ts";
 import type { ComplaintDict } from "../core/complaints/registry.ts";
 import { panaszJelzesek, type PanaszJelzes, type PanaszSzabalyok } from "../core/complaints/jelzesek.ts";
+import { idosorok, idosoros, type Idosor } from "../core/idosor/idosor.ts";
+import { ellentmondoEredmenyek, type DeltaKeszlet, type EllentmondoEredmeny } from "../core/idosor/delta.ts";
 import { recompute, resolve, rosterOf, setValue, suggestPrefills } from "../core/derive/engine.ts";
 import { DerivationGraph } from "../core/derive/graph.ts";
 import { buildFormSpec, fieldDoc } from "../core/ui/formspec.ts";
@@ -34,8 +36,12 @@ export interface ValueView {
   ageMs?: number;
 }
 
-/** A panaszszótár és a jelzési szabályok — a kiszolgáló tölti be egyszer. */
-export interface PanaszKeszlet { dict: ComplaintDict; szabalyok: PanaszSzabalyok }
+/** A panaszszótár, a jelzési szabályok és a delta-határok — a kiszolgáló tölti be egyszer. */
+export interface PanaszKeszlet {
+  dict: ComplaintDict;
+  szabalyok: PanaszSzabalyok;
+  delta?: DeltaKeszlet;
+}
 
 export interface CaseView {
   ctx: CaseState["ctx"];
@@ -44,6 +50,10 @@ export interface CaseView {
   scoped: Array<{ id: string; scope: string; value: unknown }>;
   /** Amit a panaszok együtt vagy időben mondanak. Üres, ha nincs szótár. */
   jelzesek: PanaszJelzes[];
+  /** Minden mérés, amiből legalább két időpont van. */
+  idosorok: Idosor[];
+  /** Egymásnak ellentmondó vércsoport-eredmények. */
+  ellentmondok: EllentmondoEredmeny[];
   suggestions: Array<{ id: string; value: unknown; note: string; sourceRef: string }>;
   /** A most látható mezők — a click-open minta eredménye. */
   visible: string[];
@@ -111,6 +121,8 @@ export function caseView(
     ctx: state.ctx,
     scoped,
     jelzesek: panasz ? panaszJelzesek(reg, panasz.dict, panasz.szabalyok, state, lang) : [],
+    idosorok: idosorok(reg, state, panasz?.delta ?? null, lang),
+    ellentmondok: panasz?.delta ? ellentmondoEredmenyek(reg, state, panasz.delta, lang) : [],
     visible: [...visibleFields(reg, state)].sort(),
     effort: interactionCount(reg, state),
     patient: patientSummary(reg, state, lang).map((p) => ({ id: p.id, text: p.text, tone: p.tone })),
@@ -138,6 +150,25 @@ export interface WriteRequest {
   provenance?: string;
   /** Példányosított mezőnél: melyik példányra. */
   scope?: string | null;
+  /** Mikor MÉRTÉK, ha nem most. Csak sorozatként mért mennyiségnél. */
+  t?: string | null;
+}
+
+/**
+ * A mérés ideje egy írásnál. A jövőbeli időpont azért hiba, mert a feloldás a
+ * legfrissebb értéket veszi: egy elírt évszám minden későbbi mérést elfedne.
+ */
+export function meresIdeje(
+  reg: Registry, id: string, t: string | null | undefined, now: string,
+): string | undefined {
+  if (t == null) return undefined;
+  const d = reg.get(reg.resolvePrimary(id));
+  if (!d || !idosoros(d)) throw new Error(`${id}: a mérés ideje csak sorozatként mért értéknél adható meg`);
+  const ms = Date.parse(t);
+  if (!Number.isFinite(ms)) throw new Error(`Értelmezhetetlen mérési időpont: ${t}`);
+  if (ms > Date.parse(now)) throw new Error("A mérés ideje nem lehet a jövőben.");
+  if (ms < Date.parse("1900-01-01")) throw new Error("A mérés ideje 1900 előtti: valószínűleg elírás.");
+  return new Date(ms).toISOString();
 }
 
 export interface WriteResponse {
@@ -165,6 +196,7 @@ export function write(
     const next = recompute(reg, setValue(reg, state, req.id, req.value, {
       provenance: (req.provenance ?? "clinician") as never,
       scope: req.scope ?? null,
+      t: meresIdeje(reg, req.id, req.t, state.ctx.now),
     }));
     return { ok: true, state: next, view: caseView(reg, next, lang), affected };
   } catch (e) {

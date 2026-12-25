@@ -458,6 +458,10 @@ function renderForm(spec) {
   root.textContent = "";
   FIELD_BY_ID = new Map(spec.flatMap((s) => s.fields).map((f) => [f.id, f]));
   for (const sec of spec) root.append(modulSzakasz(sec));
+  const mit = $("#idosorMit"), volt = mit.value;
+  mit.replaceChildren(new Option("—", ""), ...[...FIELD_BY_ID.values()].filter((f) => f.idosoros)
+    .map((f) => new Option(f.label + (f.unit ? ` (${f.unit})` : ""), f.id)));
+  mit.value = volt;
   navigatorEpit(spec);
   nyitasVisszaallit(spec);
   fnAllapotBetolt();
@@ -700,11 +704,11 @@ function keres(q) {
 
 /* ── ÍRÁS ─────────────────────────────────────────────────────────────── */
 /** Mentés. Igaz, ha a rendszer elfogadta; ha nem, az ok a mező alatt látszik. */
-async function ment(f, value, row, scope = null) {
+async function ment(f, value, row, scope = null, t = null) {
   row.querySelectorAll(".err").forEach((n) => n.remove());
   const r = await api(q("/api/value"), {
     method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ id: f.id, value, ...(scope ? { scope } : {}) }),
+    body: JSON.stringify({ id: f.id, value, ...(scope ? { scope } : {}), ...(t ? { t } : {}) }),
   });
   if (!r.ok) {
     // Az ok látszódjon, ÉS a mező ne mutasson olyan értéket, amit a rendszer
@@ -813,6 +817,143 @@ function skalak(view) {
     row.append(sk);
   }
 }
+
+/* ── IDŐSOR — egy mérés, egy kis ábra ────────────────────────────────────
+   A pontokat, az akkori sávot, a pályát és a delta-checket a mag adja; itt
+   csak rajzolunk. Minden ábrához tartozik táblázat, mert a pont helye
+   önmagában nem olvasható le pontosan. */
+const SVGNS = "http://www.w3.org/2000/svg";
+const svgEl = (nev, attr, szoveg) => {
+  const e = document.createElementNS(SVGNS, nev);
+  for (const [k, v] of Object.entries(attr)) e.setAttribute(k, v);
+  if (szoveg != null) e.textContent = szoveg;
+  return e;
+};
+const szam = (n, tizedes = 2) => n.toLocaleString(I18N.lang, { maximumFractionDigits: tizedes });
+const mikor = (t) => new Date(t).toLocaleString(I18N.lang, {
+  year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+function idokoz(nap) {
+  if (nap >= 1) return T("delta.day", { n: szam(nap, 1) });
+  if (nap * 24 >= 1) return T("delta.hour", { n: szam(nap * 24, 1) });
+  return T("delta.minute", { n: szam(nap * 1440, 0) });
+}
+
+function idosorAbra(s) {
+  const W = 300, H = 84, X0 = 8, X1 = 292, Y0 = 10, Y1 = 64;
+  const idok = s.pontok.map((p) => Date.parse(p.t));
+  const t0 = idok[0], t1 = idok.at(-1);
+  // A skála a MÉRT értékeké és a hozzájuk tartozó véges sávhatároké.
+  const mind = s.pontok.flatMap((p) => [p.value, p.sav?.low, p.sav?.high]).filter((v) => v != null);
+  let lo = Math.min(...mind), hi = Math.max(...mind);
+  const raHagy = (hi - lo || Math.abs(hi) || 1) * 0.08;
+  lo -= raHagy; hi += raHagy;
+  const x = (t) => X0 + ((t - t0) / (t1 - t0)) * (X1 - X0);
+  const y = (v) => Y1 - ((v - lo) / (hi - lo)) * (Y1 - Y0);
+  const elso = s.pontok[0], utolso = s.pontok.at(-1);
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, class: "idosor-abra", role: "img",
+    "aria-label": `${s.label}: ${szam(elso.value)} (${mikor(elso.t)}) – ${szam(utolso.value)} (${mikor(utolso.t)})` });
+  s.pontok.forEach((p, i) => {
+    if (!p.sav) return;
+    const bal = i ? (x(idok[i - 1]) + x(idok[i])) / 2 : X0 - 6;
+    const jobb = i < idok.length - 1 ? (x(idok[i]) + x(idok[i + 1])) / 2 : X1 + 6;
+    const fent = p.sav.high == null ? Y0 - 6 : y(p.sav.high);
+    const lent = p.sav.low == null ? Y1 + 6 : y(p.sav.low);
+    svg.append(svgEl("rect", { x: bal, y: fent, width: jobb - bal, height: Math.max(0, lent - fent), class: "sav" }));
+  });
+  svg.append(svgEl("polyline", { class: "vonal",
+    points: s.pontok.map((p, i) => `${x(idok[i])},${y(p.value)}`).join(" ") }));
+  s.pontok.forEach((p, i) => {
+    const kor = svgEl("circle", { cx: x(idok[i]), cy: y(p.value), r: 4, class: "pont" });
+    const celpont = svgEl("circle", { cx: x(idok[i]), cy: y(p.value), r: 12, class: "celpont" });
+    celpont.append(svgEl("title", {}, `${szam(p.value)}${s.unit ? " " + s.unit : ""} · ${mikor(p.t)}`));
+    svg.append(kor, celpont);
+  });
+  const nap = (t) => new Date(t).toLocaleDateString(I18N.lang, { month: "2-digit", day: "2-digit" });
+  const ora = (t) => new Date(t).toLocaleTimeString(I18N.lang, { hour: "2-digit", minute: "2-digit" });
+  const cimke = nap(t0) === nap(t1) && t1 - t0 < 86_400_000 ? ora : nap;
+  svg.append(svgEl("text", { x: X0 - 6, y: H - 3 }, cimke(t0)),
+    svgEl("text", { x: X1 + 6, y: H - 3, "text-anchor": "end" }, cimke(t1)));
+  return svg;
+}
+
+function idosorTabla(s) {
+  const d = document.createElement("details");
+  d.dataset.sor = s.id;
+  const o = document.createElement("summary");
+  o.textContent = T("idosor.table");
+  const t = document.createElement("table");
+  const sor = (cellak, nev) => {
+    const tr = t.insertRow();
+    for (const c of cellak) { const e = document.createElement(nev); e.textContent = c; tr.append(e); }
+  };
+  sor([T("idosor.when"), T("idosor.value"), T("idosor.band")], "th");
+  for (const p of [...s.pontok].reverse()) {
+    sor([mikor(p.t), szam(p.value) + (p.provenance === "patient" ? ` (${T("idosor.patient")})` : ""),
+      p.sav ? `${p.sav.low == null ? "" : szam(p.sav.low)}–${p.sav.high == null ? "" : szam(p.sav.high)}` : "?"], "td");
+  }
+  d.append(o, t);
+  return d;
+}
+
+function idosorKiir(view) {
+  const lista = $("#idosorList");
+  const nyitva = new Set([...lista.querySelectorAll("details[open]")].map((d) => d.dataset.sor));
+  lista.textContent = "";
+  $("#idosorNote").textContent = T(view.idosorok.length ? "idosor.note" : "idosor.empty");
+  const doboz = (id) => {
+    const d = document.createElement("div");
+    d.className = "adv idosor";
+    d.dataset.idosor = id;
+    lista.append(d);
+    return (cls, szoveg) => {
+      const n = document.createElement("div");
+      n.className = cls;
+      n.append(szoveg);
+      d.append(n);
+      return n;
+    };
+  };
+  const jel = (szoveg, fok) => {
+    const k = document.createElement("span");
+    k.className = "k " + fok;
+    k.textContent = szoveg;
+    return k;
+  };
+  for (const e of view.ellentmondok) {
+    const resz = doboz(e.id);
+    resz("t", jel(T("delta.conflict"), "urgent"));
+    resz("t", strong(e.label));
+    resz("t", e.eredmenyek.map((r) => `${r.ertek} (${mikor(r.t)})`).join(" → "));
+    resz("t", T("delta.conflictNote"));
+  }
+  for (const s of view.idosorok) {
+    const resz = doboz(s.id), u = s.pontok.at(-1), dc = s.delta;
+    if (dc?.allapot === "kivul") resz("t", jel(T("delta.kivul"), "soon"));
+    resz("t", strong(s.label)).append(` ${szam(u.value)}${s.unit ? " " + s.unit : ""}`);
+    resz("abra", idosorAbra(s));
+    if (s.palya) resz("t", T("idosor." + s.palya.irany, { n: s.palya.db }));
+    if (dc?.allapot === "kivul") {
+      resz("t", T("delta.detail", { v: (dc.valtozas > 0 ? "+" : "−") + szam(Math.abs(dc.valtozas), 0),
+        i: idokoz(dc.nap), a: "−" + Math.abs(dc.hatar[0]), f: dc.hatar[1] }));
+      resz("t", T("delta.action"));
+      if (dc.szulesKozben) resz("t", T("delta.birth"));
+      if (dc.alairatlan) resz("src", `${T("jelzes.alairatlan")} · ${T("jelzes.osszevetendo")} ${dc.forras}`);
+    } else if (dc && dc.nap > dc.maxNap) resz("src", T("delta.old", { n: dc.maxNap }));
+    if (s.verification && s.verification !== "primary") resz("src", T("idosor.unchecked"));
+    if (s.kihagyva) resz("src", T("idosor.skipped", { n: s.kihagyva }));
+    const t = resz("tabla", idosorTabla(s)).firstChild;
+    t.open = nyitva.has(s.id);
+  }
+}
+
+$("#idosorForm").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const f = FIELD_BY_ID.get($("#idosorMit").value), nyers = $("#idosorMikor").value;
+  if (!f || !nyers || $("#idosorErtek").value === "") return;
+  if (await ment(f, Number($("#idosorErtek").value), ev.target, null, new Date(nyers).toISOString())) {
+    $("#idosorErtek").value = "";
+  }
+});
 
 /* ── ÁLLANDÓ KONTEXTUSFEJ ────────────────────────────────────────────────
    Terhes-e, hányadik hét, terminus, többes — mindig látszik, mert minden
@@ -1051,6 +1192,8 @@ function paint(view) {
     if (j.alairatlan) resz("src", `${T("jelzes.alairatlan")} · ${T("jelzes.osszevetendo")} ${j.forras}`);
     return d;
   });
+
+  idosorKiir(view);
 
   fill("#suggestions", "#suggestionList", view.suggestions, (s) => {
     const d = document.createElement("div");

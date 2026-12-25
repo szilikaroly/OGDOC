@@ -27,7 +27,7 @@ import type { CaseState, Lang } from "../core/types.ts";
 import type { SecureCaseStore, Who } from "../core/store/biztonsagos.ts";
 import { recompute, setValue } from "../core/derive/engine.ts";
 import { DerivationGraph } from "../core/derive/graph.ts";
-import { caseView } from "./api.ts";
+import { caseView, meresIdeje } from "./api.ts";
 import type { CaseView, PanaszKeszlet } from "./api.ts";
 import type { DocumentRegistry } from "../core/docs/registry.ts";
 import {
@@ -109,7 +109,7 @@ export interface WriteOutcome extends CaseEnvelope {
  */
 export async function writeValue(
   reg: Registry, store: SecureCaseStore, caseId: string, who: Who,
-  req: { id: string; value: unknown; provenance?: string; scope?: string | null },
+  req: { id: string; value: unknown; provenance?: string; scope?: string | null; t?: string | null },
   lang: Lang = "hu", now = new Date().toISOString(), panasz: PanaszKeszlet | null = null,
 ): Promise<StoreReply<WriteOutcome> | { ok: false; status: 200; error: string }> {
   // 1. Beolvasás — ez egyben a jogosultság ellenőrzése is.
@@ -122,6 +122,7 @@ export async function writeValue(
     proba = setValue(reg, before.state, req.id, req.value as never, {
       provenance: (req.provenance ?? "clinician") as never,
       scope: req.scope ?? null,
+      t: meresIdeje(reg, req.id, req.t, now),
     });
   } catch (e) {
     return { ok: false, status: 200, error: e instanceof Error ? e.message : String(e) };

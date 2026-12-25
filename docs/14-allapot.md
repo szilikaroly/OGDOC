@@ -11,11 +11,11 @@
 | Regiszterbeli változó | **907** |
 | Kalkulátor | 48 |
 | ebből kapu mögött (`verified: false`) | **12** |
-| Teszt | **2009** |
-| Mag: fájl / sor | 168 / 45192 |
-| Teszt: fájl / sor | 89 / 22065 |
+| Teszt | **2025** |
+| Mag: fájl / sor | 170 / 45531 |
+| Teszt: fájl / sor | 90 / 22216 |
 | Dokumentum | 138 |
-| Regiszterfájl | 144 |
+| Regiszterfájl | 145 |
 
 ## A forrásrendszerek felülettérképe
 
@@ -102,7 +102,7 @@ Ami az átvételt megállítja, tételenként:
 
 | Egység | Fájl | Sor |
 |---|---:|---:|
-| `core/ui/` | 10 | 2771 |
+| `core/ui/` | 10 | 2775 |
 | `core/calc/` | 4 | 2451 |
 | `core/interop/` | 6 | 2086 |
 | `core/us/` | 6 | 2060 |
@@ -150,6 +150,7 @@ Ami az átvételt megállítja, tételenként:
 | `core/eeszt/` | 1 | 317 |
 | `core/hianyzo/` | 2 | 314 |
 | `core/biobank/` | 1 | 303 |
+| `core/idosor/` | 2 | 294 |
 | `core/fedes/` | 1 | 279 |
 | `core/pacs/` | 1 | 268 |
 | `core/ocr/` | 1 | 265 |

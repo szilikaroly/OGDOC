@@ -49,6 +49,7 @@ import type { Lang } from "../core/types.ts";
 import { docFor, formSpec } from "./api.ts";
 import { loadComplaints } from "../core/complaints/registry.ts";
 import { loadPanaszSzabalyok } from "../core/complaints/jelzesek.ts";
+import { loadDeltaKeszlet } from "../core/idosor/delta.ts";
 import { loadModulcimek } from "../core/ui/modulcimek.ts";
 import { loadFunkciok } from "../core/ui/funkciok.ts";
 import { alapProfil, feladatNezet, loadFeladatok } from "../core/ui/feladat.ts";
@@ -107,6 +108,7 @@ const CASE_ID = process.env.OGDOC_CASE ?? "eset-demo";
 const PANASZ = {
   dict: loadComplaints(join(ROOT, "registry", "complaints")),
   szabalyok: loadPanaszSzabalyok(join(ROOT, "registry", "panaszjelzes", "szabalyok.json")),
+  delta: loadDeltaKeszlet(join(ROOT, "registry", "labor", "delta-check.json")),
 };
 
 const docs = loadDocuments(join(ROOT, "registry", "documents", "core.json"));
@@ -359,11 +361,12 @@ const server = createServer(async (req, res) => {
     if (path === "/api/value" && req.method === "POST") {
       if (!s.ok) return json(res, s.status, { error: s.error });
       const b = await body(req) as
-        { id?: string; value?: unknown; provenance?: string; scope?: unknown };
+        { id?: string; value?: unknown; provenance?: string; scope?: unknown; t?: unknown };
       if (typeof b.id !== "string") return json(res, 400, { error: "hiányzó id" });
       if (b.scope != null && typeof b.scope !== "string") return json(res, 400, { error: "hibás scope" });
+      if (b.t != null && typeof b.t !== "string") return json(res, 400, { error: "hibás időpont" });
       const r = await writeValue(reg, store, CASE_ID, s.who,
-        { id: b.id, value: b.value, provenance: b.provenance, scope: b.scope },
+        { id: b.id, value: b.value, provenance: b.provenance, scope: b.scope, t: b.t },
         lang, undefined, PANASZ);
       if (r.ok) return json(res, 200, { ok: true, ...r.body });
       // Az ÉRVÉNYESSÉGI elutasítás 200-as: a felületnek üzenetet kell mutatnia,

@@ -8,6 +8,7 @@ import { pick } from "../i18n.ts";
 import { hozzarendel, type FunkcioKeszlet } from "./funkciok.ts";
 import type { VariableDef } from "../types.ts";
 import { DerivationGraph } from "../derive/graph.ts";
+import { idosoros } from "../idosor/idosor.ts";
 import { cimzes } from "./modulcimek.ts";
 import type { ModulCimKeszlet } from "./modulcimek.ts";
 
@@ -17,6 +18,8 @@ export interface FieldSpec {
   control: "number" | "text" | "date" | "datetime" | "select" | "multi" | "tristate" | "checkbox" | "readonly";
   /** Példányosított mező: a névsor minden elemére külön érték. */
   scopedBy?: { dimension: string; roster: string };
+  /** Sorozatként mért érték: korábbi időpontra is rögzíthető. */
+  idosoros?: boolean;
   unit?: string | null;
   min?: number | null;
   max?: number | null;
@@ -200,6 +203,7 @@ function fieldOf(d: VariableDef, lang: "hu" | "en", reg: Registry): FieldSpec {
     unit: d.unit ?? null,
     phi: d.phi === true,
   };
+  if (idosoros(d)) f.idosoros = true;
   if (d.scopedBy) f.scopedBy = { dimension: d.scopedBy.dimension, roster: d.scopedBy.roster };
   if (d.domain) {
     f.min = d.domain.min ?? null;

@@ -486,3 +486,17 @@ pre { white-space: pre-wrap; font: .8rem/1.5 var(--mono); margin: 0; max-height:
 .peldanyok { display: grid; gap: .45rem; min-width: 0; font-size: .85rem; }
 .peldany { display: grid; gap: .2rem; min-width: 0; }
 .peldany > input, .peldany > select { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+
+/* ── Idősor ─────────────────────────────────────────────────────────── */
+.idosor-abra { display: block; width: 100%; height: auto; margin: .3rem 0; }
+.idosor-abra .sav { fill: var(--lap-3); }
+.idosor-abra .vonal { fill: none; stroke: var(--kek); stroke-width: 2; stroke-linejoin: round; }
+.idosor-abra .pont { fill: var(--kek); stroke: var(--lap); stroke-width: 2; }
+.idosor-abra .celpont { fill: transparent; }
+.idosor-abra text { fill: var(--halvany); font-size: 10px; }
+.idosor summary, .idosor-uj summary { cursor: pointer; font-size: .82rem; color: var(--tinta-2); }
+.idosor table { width: 100%; border-collapse: collapse; font-size: .8rem; margin-top: .3rem; }
+.idosor th, .idosor td { text-align: left; padding: .2rem .3rem; border-bottom: 1px solid var(--vonal-2); }
+#idosorForm { display: grid; gap: .5rem; margin-top: .5rem; }
+#idosorForm label { display: grid; gap: .2rem; font-size: .85rem; }
+#idosorForm input, #idosorForm select { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }

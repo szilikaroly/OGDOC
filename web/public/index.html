@@ -109,6 +109,22 @@
       <div id="jelzesList"></div>
     </section>
 
+    <section id="idosorBox" class="panel">
+      <h2 data-i18n="idosor.title">Idősor</h2>
+      <p class="hint" id="idosorNote"></p>
+      <div id="idosorList"></div>
+      <details class="idosor-uj">
+        <summary data-i18n="idosor.add">Korábbi mérés rögzítése</summary>
+        <form id="idosorForm">
+          <label><span data-i18n="idosor.what">Mit mértek</span> <select id="idosorMit" required></select></label>
+          <label><span data-i18n="idosor.value">Érték</span> <input id="idosorErtek" type="number" step="any" required></label>
+          <label><span data-i18n="idosor.when">Mérés ideje</span> <input id="idosorMikor" type="datetime-local" required></label>
+          <button type="submit" data-i18n="idosor.save">Rögzítés</button>
+          <p class="hint" data-i18n="idosor.fixNote"></p>
+        </form>
+      </details>
+    </section>
+
     <section id="suggestions" class="panel" hidden>
       <h2 data-i18n="form.suggestion">Előtöltési javaslatok</h2>
       <div id="suggestionList"></div>
