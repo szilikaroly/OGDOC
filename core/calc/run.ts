@@ -52,7 +52,11 @@ function toNumber(reg: Registry, id: string, raw: unknown): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-function bandFor(def: CalcDef, value: number, lang: "hu" | "en"): CalcOk["band"] {
+function bandFor(
+  def: CalcDef, value: number, args: number[], lang: "hu" | "en",
+): CalcOk["band"] {
+  const b = def.output.bandByInputs?.(value, args);
+  if (b) return { label: b.label[lang] ?? b.label.hu ?? "", severity: b.severity };
   for (const b of def.output.bands ?? []) {
     const okMin = b.min == null || value >= b.min;
     const okMax = b.max == null || value < b.max;
@@ -158,7 +162,7 @@ export function runCalc(
     display: isoDatum ?? withUnit(value, def.output.unit, lang),
     stored: isoDatum ?? value,
     unit: def.output.unit,
-    band: bandFor(def, value, lang),
+    band: bandFor(def, value, args, lang),
     interpretation: def.interpret?.(value, args)?.[lang],
     inputs: snapshot,
   };

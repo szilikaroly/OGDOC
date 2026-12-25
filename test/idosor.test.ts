@@ -1,12 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadRegistry } from "../core/load.ts";
-import { recompute, setValue } from "../core/derive/engine.ts";
+import { recompute, resolve, setValue } from "../core/derive/engine.ts";
 import type { CaseState, Provenance } from "../core/types.ts";
 import { idosorok, idosoros } from "../core/idosor/idosor.ts";
 import {
   ellentmondoEredmenyek, loadDeltaKeszlet, validateDeltaKeszlet,
 } from "../core/idosor/delta.ts";
+import { meresiGyanuk } from "../core/idosor/gyanu.ts";
 import { meresIdeje, write } from "../web/api.ts";
 
 const reg = loadRegistry("registry/variables");
@@ -147,4 +148,25 @@ test("a határkészlet érvényes, aláíratlan, és kézzel nem írható alá",
     hatarok: [{ valtozo: "lab.nincs", alsoSzazalek: -1, felsoSzazalek: 1 },
       { valtozo: "lab.k", alsoSzazalek: 5, felsoSzazalek: 1 }] };
   assert.equal(validateDeltaKeszlet(rossz, reg).filter((x) => x.severity === "error").length, 3);
+});
+
+/* ── Mérési hiba gyanúja ─────────────────────────────────────────────── */
+
+const gyanu = (s: CaseState, id: string) =>
+  meresiGyanuk(reg, s, idosorok(reg, s, delta)).find((x) => x.id === id)?.okok.map((o) => o.ok) ?? [];
+
+test("a hirtelen laborugrás és a szokatlan érték gyanús, de a vezető adat marad", () => {
+  const s = eset(["lab.plt", 210, "2026-06-28T08:00:00Z"], ["lab.plt", 48, "2026-06-30T08:00:00Z", "imported"]);
+  assert.deepEqual(gyanu(s, "lab.plt"), ["ugras"]);
+  assert.equal(resolve(reg, s, "lab.plt").value, 48);
+  assert.deepEqual(gyanu(eset(["vitals.spo2", 80]), "vitals.spo2"), ["szokatlan"]);
+  assert.deepEqual(gyanu(eset(["vitals.spo2", 98]), "vitals.spo2"), []);
+});
+
+test("azonos időpontban az eltérő, később érkezett érték gyanú — a klinikus javítása nem", () => {
+  const t = "2026-06-30T08:00:00Z";
+  assert.deepEqual(gyanu(eset(["vitals.bp.systolic", 118, t], ["vitals.bp.systolic", 172, t, "device"]),
+    "vitals.bp.systolic"), ["azonosIdo"]);
+  assert.deepEqual(gyanu(eset(["vitals.bp.systolic", 172, t, "device"], ["vitals.bp.systolic", 118, t]),
+    "vitals.bp.systolic"), []);
 });

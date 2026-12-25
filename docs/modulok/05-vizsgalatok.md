@@ -85,6 +85,12 @@ Két különböző AB0- vagy Rh(D)-eredmény határ nélkül is ellentmondás: a
 Korábbi mérés a saját időpontjával rögzíthető. Jövőbeli időpontot a rendszer elutasít, mert az minden későbbi mérést
 elfedne.
 
+**Vezető érték és mérési hiba gyanúja** (2026-12-25-i döntés). Ismételt méréseknél a legfrissebb érték a vezető, akár
+orvos, akár készülék, akár import rögzítette. A régebbi is megmarad, és a trendben látszik. Azonos időpontnál az orvos
+értéke áll elöl. A beteg által beküldött frissebb érték megerősítésre vár. A `core/idosor/gyanu.ts` jelöli, ha a vezető
+érték szokatlan, hirtelen ugrott, vagy azonos időpontra eltérő érték is érkezett. A jelölés nem vonja vissza az értéket.
+A vitális paraméterek hirtelen változására nincs határ, ez klinikai döntés.
+
 ### Keresztfeltöltés
 
 A labor a rendszer legaktívabb „feltöltő" modulja:

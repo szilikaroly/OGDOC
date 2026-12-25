@@ -74,6 +74,11 @@ export interface CalcDef {
     digits?: number;
     bands?: CalcBand[];
     /**
+     * Sáv a BEMENETEKBŐL, ha az eredményszám önmagában nem dönti el. Ami itt
+     * találat, az megelőzi a `bands` tábláját.
+     */
+    bandByInputs?: (value: number, args: number[]) => CalcBand | null;
+    /**
      * A kimenet DÁTUM, epoch-ezredmásodpercben.
      *
      * A futtató minden bemenetet és kimenetet számként kezel — ez teszi

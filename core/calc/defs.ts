@@ -981,16 +981,33 @@ const meows: CalcDef = {
       { min: 1, max: 2, label: { hu: "egy sárga kiváltó — ismételt mérés" }, severity: "watch" },
       { min: 2, label: { hu: "kettő vagy több kiváltó — sürgős orvosi értékelés" }, severity: "redflag" },
     ],
+    // EGYETLEN SÚLYOS ELTÉRÉS IS ELÉG (Károly döntése, 2026-12-25): azonnali
+    // értékelés ÉS ismételt mérés. A közlemény szabálya is egy piros vagy két
+    // sárga jelzés. A kiváltók közül kettőnél a sárga tartomány is számít
+    // (szisztolés 151–160, pulzus 40–49); a többinél a kiváltó határ a piros.
+    bandByInputs: (n, [sys, dia, pulse, rr, temp, spo2]) => {
+      const piros = sys < 90 || sys > 160 || dia > 100 || pulse < 40 || pulse > 120
+        || rr < 10 || rr > 30 || temp < 35 || temp > 38 || spo2 < 95;
+      return n === 1 && piros ? {
+        label: {
+          hu: "egy súlyos eltérés — azonnali orvosi értékelés és ismételt mérés",
+          en: "one severe deviation — immediate medical review and repeat measurement",
+        },
+        severity: "redflag",
+      } : null;
+    },
   },
   formula:
     "a tartományon kívüli („kiváltó”) paraméterek SZÁMA: RR sys < 90 vagy > 150 · " +
     "RR dia > 100 · pulzus < 50 vagy > 120 · légzésszám < 10 vagy > 30 · " +
-    "hőmérséklet < 35 vagy > 38 · SpO₂ < 95%",
+    "hőmérséklet < 35 vagy > 38 · SpO₂ < 95%. " +
+    "EGYETLEN SÚLYOS eltérés is azonnali orvosi értékelést és ismételt mérést kér; " +
+    "súlyos minden kiváltó, kivéve a 151–160-as szisztolét és a 40–49-es pulzust",
   source: {
     cite: "Singh S, McGlennan A, England A, Simons R. A validation study of the " +
           "CEMACH recommended modified early obstetric warning system (MEOWS). " +
           "Anaesthesia 2012;67(1):12-18",
-    pmid: "22050279",
+    pmid: "22066604",
   },
   verified: true,
   verifiedNote:
