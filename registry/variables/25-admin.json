@@ -40,6 +40,9 @@
     },
     "module": "admin",
     "datatype": "date",
+    "domain": {
+      "past": true
+    },
     "phi": true,
     "documentation": {
       "definition": {

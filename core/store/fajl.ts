@@ -20,7 +20,7 @@
  * Ezért mondhatja ez az osztály a `"local"` tartósságot: a „mentve” szó azt
  * jelenti, hogy tartós tárolón van, nem azt, hogy pufferben áll.
  */
-import { open as openFile, mkdir, readFile } from "node:fs/promises";
+import { appendFile, open as openFile, mkdir, readFile, type FileHandle } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Durability } from "../journal/types.ts";
@@ -83,9 +83,10 @@ export class FileArchive implements CaseArchive {
     await mkdir(this.dir, { recursive: true });
 
     const payload = entries.map((e) => JSON.stringify(e)).join("\n") + "\n";
-    const fh = await openFile(file, "a");
+    const fh = await openFile(file, "a+");
     try {
-      await fh.write(payload);
+      await this.zarjaLeACsonkaVeget(fh, file);
+      await fh.appendFile(payload);
       await fh.sync();                       // a TARTALOM tartós
     } finally {
       await fh.close();
@@ -106,6 +107,36 @@ export class FileArchive implements CaseArchive {
       }
     }
     return "local";
+  }
+
+  /**
+   * A CSONKA UTOLSÓ SOR LEZÁRÁSA — hozzáfűzés ELŐTT.
+   *
+   * A csonka sorhoz írt új bejegyzés vele együtt egyetlen olvashatatlan sorrá
+   * olvadna: az új mentés elveszne, a rákövetkező pedig már sérült fájlt
+   * találna. A `read()` ugyanezt a sort meg nem történtnek veszi.
+   *
+   * A töredéket nem dobjuk el: a `.csonka` fájlba kerül (titkosítva, ahogy
+   * volt), hogy a félbeszakadás ténye utólag is látsszon. Ha viszont csak a
+   * sorvége hiányzik, a bejegyzés TELJES, és a helyén marad.
+   */
+  private async zarjaLeACsonkaVeget(fh: FileHandle, file: string): Promise<void> {
+    const { size } = await fh.stat();
+    if (!size) return;
+    const { buffer } = await fh.read(Buffer.alloc(1), 0, 1, size - 1);
+    if (buffer[0] === 0x0a) return;
+
+    const tartalom = await readFile(file);
+    const eleje = tartalom.lastIndexOf(0x0a) + 1;
+    const toredek = tartalom.subarray(eleje);
+    try {
+      JSON.parse(toredek.toString("utf8"));
+    } catch {
+      await appendFile(`${file}.csonka`, Buffer.concat([toredek, Buffer.from("\n")]));
+      await fh.truncate(eleje);
+      return;
+    }
+    await fh.appendFile("\n");
   }
 
   /** Hol áll ennek az esetnek az archívuma — üzemeltetői kérdés, nem klinikai. */

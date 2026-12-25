@@ -95,6 +95,8 @@ export interface Domain {
    * feltételezhető.
    */
   criticalByContext?: Record<string, [number | null, number | null]> | null;
+  /** Csak MEGTÖRTÉNT eseményt rögzít: jövőbeli dátum nem írható be. */
+  past?: boolean;
 }
 
 /**

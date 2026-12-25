@@ -203,10 +203,34 @@ export interface StoreOptions {
 export class SecureCaseStore {
   private o: StoreOptions;
   private now: () => string;
+  /** Esetenként a legutóbb sorba állított írás — l. `sorban()`. */
+  private sorok = new Map<string, Promise<void>>();
 
   constructor(options: StoreOptions) {
     this.o = options;
     this.now = options.now ?? (() => new Date().toISOString());
+  }
+
+  /**
+   * EGY ESETHEZ EGYSZERRE EGY ÍRÁS.
+   *
+   * Az írás beolvas, sorszámot ad, és csak utána fűz hozzá. Két egyidejű írás
+   * ugyanazt a véget olvasná, ugyanazt a sorszámot osztaná ki, és a lánc
+   * onnantól sérült: az EGÉSZ eset olvashatatlan. A sor esetenkénti, két
+   * különböző eset írása nem várja egymást.
+   *
+   * AMIT NEM VÉD: két külön folyamatot ugyanazon az adatkönyvtáron. Ez a sor
+   * a memóriában él, tehát egy adatkönyvtárhoz egy kiszolgáló tartozhat.
+   */
+  private sorban<T>(caseId: string, muvelet: () => Promise<T>): Promise<T> {
+    const elozo = this.sorok.get(caseId) ?? Promise.resolve();
+    const ez = elozo.then(muvelet);
+    // Az elbukott művelet a hívójáé; a sorban utána álló attól még lefut.
+    const vege = ez.then(() => {}, () => {}).then(() => {
+      if (this.sorok.get(caseId) === vege) this.sorok.delete(caseId);
+    });
+    this.sorok.set(caseId, vege);
+    return ez;
   }
 
   /**
@@ -262,6 +286,10 @@ export class SecureCaseStore {
    */
   private async chain(caseId: string):
     Promise<{ ok: true; log: JournalEntry[] } | { ok: false; kind: "corrupt" | "unreadable"; why: string }> {
+    // A HORGONYT ELŐBB olvassuk, mint az archívumot. Fordítva egy közben
+    // befejeződő írás horgonya a már beolvasott véghez képest előrébb állna,
+    // és az ellenőrzés adatvesztést jelezne ott, ahol nem történt.
+    const horgony = this.o.horgony?.read(caseId) ?? null;
     const stored = (await this.o.archive.read(caseId)).sort((a, b) => a.seq - b.seq);
     if (!stored.length) return { ok: true, log: [] };
 
@@ -274,7 +302,6 @@ export class SecureCaseStore {
     // 1/b. A HORGONY — ez az EGYETLEN ellenőrzés, ami a levágott véget fogja
     //      meg. A fenti lánc az 1..N-ből megmaradt 1..M-et hiánytalannak
     //      látja, mert a naplóban nincs adat arról, hol ért véget.
-    const horgony = this.o.horgony?.read(caseId) ?? null;
     if (horgony && stored[stored.length - 1].seq < horgony.seq) {
       const utolso = stored[stored.length - 1].seq;
       return { ok: false, kind: "corrupt", why:
@@ -365,7 +392,13 @@ export class SecureCaseStore {
    * bejegyzés lenyomata a hibás előzményre épül, és onnantól a romlás
    * ugyanolyan „ép” láncnak látszik, mint a valódi.
    */
-  async write(
+  write(
+    caseId: string, who: Who, inputs: Array<Omit<AppendInput, "caseId" | "actor">>,
+  ): Promise<WriteResult> {
+    return this.sorban(caseId, () => this.irSorban(caseId, who, inputs));
+  }
+
+  private async irSorban(
     caseId: string, who: Who, inputs: Array<Omit<AppendInput, "caseId" | "actor">>,
   ): Promise<WriteResult> {
     const d = this.ask(who, "write", caseId);
@@ -462,7 +495,16 @@ export class SecureCaseStore {
    * kapui döntik el, a megőrzési kötelezettséggel és a második aláíróval együtt.
    * Itt a `basis` a jogosultsági rétegé, a `why` a rendelkezésé.
    */
-  async destroyKey(
+  destroyKey(
+    caseId: string, who: Who, why: string,
+  ): Promise<{ ok: true; entries: number; basis: string }
+           | { ok: false; kind: "denied" | "corrupt" | "unreadable"; why: string }> {
+    // Ugyanabban a sorban, mint az írás: különben egy folyamatban lévő mentés
+    // a megsemmisítés UTÁN fűzne hozzá egy már felnyithatatlan bejegyzést.
+    return this.sorban(caseId, () => this.torolSorban(caseId, who, why));
+  }
+
+  private async torolSorban(
     caseId: string, who: Who, why: string,
   ): Promise<{ ok: true; entries: number; basis: string }
            | { ok: false; kind: "denied" | "corrupt" | "unreadable"; why: string }> {
