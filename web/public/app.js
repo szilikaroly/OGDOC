@@ -818,6 +818,53 @@ function skalak(view) {
   }
 }
 
+/* ── TREND ÉS GYANÚ az érték mellett ──────────────────────────────────
+   Ahol a mérés látszik (mező, munkalista), ott a pályája és a mérési hiba
+   gyanúja is. A gyanút a mag mondja ki (view.gyanuk). */
+function kisTrend(s) {
+  const W = 72, H = 18, M = 3;
+  const idok = s.pontok.map((p) => Date.parse(p.t)), ert = s.pontok.map((p) => p.value);
+  const lo = Math.min(...ert), hi = Math.max(...ert), t0 = idok[0], t1 = idok.at(-1);
+  const x = (t) => M + ((t - t0) / (t1 - t0)) * (W - 2 * M);
+  const y = (v) => hi === lo ? H / 2 : H - M - ((v - lo) / (hi - lo)) * (H - 2 * M);
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, class: "kis-trend", "aria-hidden": "true" });
+  svg.append(svgEl("polyline", { points: ert.map((v, i) => `${x(idok[i])},${y(v)}`).join(" ") }),
+    svgEl("circle", { cx: x(t1), cy: y(ert.at(-1)), r: 2.5 }));
+  return svg;
+}
+
+/** A `t` megadásakor a gyanú csak akkor látszik, ha épp arról a mérésről szól. */
+function trendSor(view, id, t = null) {
+  const s = view.idosorok.find((x) => x.id === id);
+  const g = view.gyanuk.find((x) => x.id === id && (t === null || x.t === t));
+  if (!s && !g) return null;
+  const d = document.createElement("div");
+  d.className = "trend";
+  if (s) {
+    const e = s.pontok.at(-2);
+    const elozo = document.createElement("span");
+    elozo.textContent = T("trend.previous", { v: szam(e.value), t: mikor(e.t) });
+    d.append(kisTrend(s), elozo);
+  }
+  if (g) {
+    const jel = document.createElement("span");
+    jel.className = "gyanu";
+    jel.textContent = `${T("gyanu.jel")}: ` + g.okok.map((o) => T("gyanu." + o.ok, {
+      a: o.sav?.[0] ?? "−∞", f: o.sav?.[1] ?? "∞",
+      v: o.ok === "ugras" ? (o.valtozas > 0 ? "+" : "−") + szam(Math.abs(o.valtozas), 0) : szam(o.masik ?? 0),
+    })).join("; ") + `. ${T("gyanu.teendo")}`;
+    d.append(jel);
+  }
+  return d;
+}
+
+function trendek(view) {
+  for (const el of $$(".field > .trend")) el.remove();
+  for (const id of new Set([...view.idosorok, ...view.gyanuk].map((x) => x.id))) {
+    document.querySelector(`.field[data-id="${CSS.escape(id)}"]`)?.append(trendSor(view, id));
+  }
+}
+
 /* ── MUNKALISTA — három sor, egy szerkezet; a sorrendet a mag adja ────── */
 function mezohozUgrik(id) {
   const sor = document.querySelector(`.field[data-id="${CSS.escape(id)}"]`);
@@ -829,7 +876,8 @@ function mezohozUgrik(id) {
   sor.querySelector("input, select, button")?.focus({ preventScroll: true });
 }
 
-function munkalistaKiir(m) {
+function munkalistaKiir(view) {
+  const m = view.munkalista;
   const lista = $("#munkaList");
   const nyitva = lista.querySelector("details")?.open ?? false;
   lista.textContent = "";
@@ -852,6 +900,8 @@ function munkalistaKiir(m) {
       cim.type = "button";
       cim.addEventListener("click", () => mezohozUgrik(x.mezo));
       if (x.ertek) elem(d, "div", "t", x.ertek);
+      const trend = x.fajta === "kritikus" || x.fajta === "beteg" ? trendSor(view, x.mezo, x.ota) : null;
+      if (trend) d.append(trend);
       elem(d, "div", "src", `${T("munka." + x.fajta)} · ` +
         T("munka.age", { n: idokoz(Math.max(0, Date.now() - Date.parse(x.ota)) / 86_400_000) }));
       if (s !== "nyugtazatlan") continue;
@@ -1156,6 +1206,7 @@ function paint(view) {
 
   haladKiir(view);
   skalak(view);
+  trendek(view);
   kontextusKiir(view);
 
   const e = view.effort;
@@ -1204,7 +1255,9 @@ function paint(view) {
     btn.addEventListener("click", async () => {
       const r = await api(q("/api/value"), {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ id: c.id, value: c.value, provenance: "clinician" }),
+        // A megerősített mérés ideje a mérésé, nem a gombnyomásé.
+        body: JSON.stringify({ id: c.id, value: c.value, provenance: "clinician",
+          ...(FIELD_BY_ID.get(c.id)?.idosoros ? { t: c.t } : {}) }),
       });
       if (r.ok) frissit(r);
     });
@@ -1257,7 +1310,7 @@ function paint(view) {
     return d;
   });
 
-  munkalistaKiir(view.munkalista);
+  munkalistaKiir(view);
   idosorKiir(view);
 
   fill("#suggestions", "#suggestionList", view.suggestions, (s) => {

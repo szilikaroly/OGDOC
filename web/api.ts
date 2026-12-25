@@ -13,6 +13,7 @@ import type { CaseState } from "../core/types.ts";
 import type { ComplaintDict } from "../core/complaints/registry.ts";
 import { panaszJelzesek, type PanaszJelzes, type PanaszSzabalyok } from "../core/complaints/jelzesek.ts";
 import { idosorok, idosoros, type Idosor } from "../core/idosor/idosor.ts";
+import { meresiGyanuk, type MeresiGyanu } from "../core/idosor/gyanu.ts";
 import { ellentmondoEredmenyek, type DeltaKeszlet, type EllentmondoEredmeny } from "../core/idosor/delta.ts";
 import { munkalista, type Munkalista } from "../core/munkalista/munkalista.ts";
 import { recompute, resolve, rosterOf, setValue, suggestPrefills } from "../core/derive/engine.ts";
@@ -53,6 +54,8 @@ export interface CaseView {
   jelzesek: PanaszJelzes[];
   /** Minden mérés, amiből legalább két időpont van. */
   idosorok: Idosor[];
+  /** Hol gyanús a vezető érték mérési hibára, és miért. */
+  gyanuk: MeresiGyanu[];
   /** Egymásnak ellentmondó vércsoport-eredmények. */
   ellentmondok: EllentmondoEredmeny[];
   /** Ami valakire vár: nyugta, eredmény vagy átnézés. */
@@ -67,7 +70,7 @@ export interface CaseView {
   /** A klinikusnak szóló javaslatok, kiváltó mezővel. */
   advice: Array<{ kind: string; text: string; urgency?: string; from: string; fromLabel: string }>;
   /** Beteg által megadott, még meg nem erősített értékek. */
-  confirm: Array<{ id: string; label: string; value: unknown; wouldAffect: string[] }>;
+  confirm: Array<{ id: string; label: string; value: unknown; t: string; wouldAffect: string[] }>;
   /** Kalkulátoronként: eredmény vagy a hiány oka. Sosem üres helyett nulla. */
   calc: Array<{
     id: string; label: string; status: "ok" | "insufficient";
@@ -121,6 +124,7 @@ export function caseView(
   });
 
   const jelzesek = panasz ? panaszJelzesek(reg, panasz.dict, panasz.szabalyok, state, lang) : [];
+  const sorok = idosorok(reg, state, panasz?.delta ?? null, lang);
   const ellentmondok = panasz?.delta ? ellentmondoEredmenyek(reg, state, panasz.delta, lang) : [];
 
   return {
@@ -128,7 +132,8 @@ export function caseView(
     scoped,
     jelzesek,
     munkalista: munkalista(reg, state, { jelzesek, ellentmondok }, lang),
-    idosorok: idosorok(reg, state, panasz?.delta ?? null, lang),
+    idosorok: sorok,
+    gyanuk: meresiGyanuk(reg, state, sorok),
     ellentmondok,
     visible: [...visibleFields(reg, state)].sort(),
     effort: interactionCount(reg, state),
@@ -137,7 +142,7 @@ export function caseView(
       kind: r.kind, text: r.text, urgency: r.urgency, from: r.from, fromLabel: r.fromLabel,
     })),
     confirm: needsConfirmation(reg, state, lang).map((c) => ({
-      id: c.id, label: c.label, value: c.value, wouldAffect: c.wouldAffect,
+      id: c.id, label: c.label, value: c.value, t: c.t, wouldAffect: c.wouldAffect,
     })),
     values: values.sort((a, b) => a.id.localeCompare(b.id)),
     suggestions: suggestPrefills(reg, state).map((s) => ({

@@ -197,15 +197,31 @@ test("prefill `implies`: „nem tudom” válasz NEM aktiválja a kaput", () => 
 
 /* ── 6. Precedencia és frissesség ────────────────────────────────────── */
 
-test("precedencia: a klinikus által rögzített érték veri az importáltat", () => {
+test("precedencia: sorozatnál a LEGFRISSEBB mérés a vezető, eredettől függetlenül", () => {
   const s = blank();
   s.values["lab.plt"] = [
-    v(210, { provenance: "imported", t: "2026-09-01T11:00:00Z" }),
-    v(78, { provenance: "clinician", t: "2026-09-01T10:00:00Z" }),
+    v(48, { provenance: "imported", t: "2026-09-01T11:00:00Z" }),
+    v(210, { provenance: "clinician", t: "2026-08-30T10:00:00Z" }),
   ];
   const r = resolve(REG, s, "lab.plt");
-  assert.equal(r.value, 78);
-  assert.equal(r.provenance, "clinician");
+  assert.equal(r.value, 48);
+  assert.equal(r.provenance, "imported");
+  assert.equal(s.values["lab.plt"].length, 2, "a régebbi érték is megmarad");
+});
+
+test("precedencia: azonos időpontban a klinikus, frissebb beteg- és egyszeri adatnál is", () => {
+  const s = blank();
+  const t = "2026-09-01T10:00:00Z", kesobb = "2026-09-01T11:00:00Z";
+  s.values["lab.plt"] = [v(78, { provenance: "clinician", t }), v(210, { provenance: "imported", t })];
+  assert.equal(resolve(REG, s, "lab.plt").value, 78, "azonos időpont: a klinikus javítása");
+  s.values["vitals.bp.systolic"] = [v(118, { provenance: "clinician", t }),
+    v(170, { provenance: "patient", t: kesobb })];
+  assert.equal(resolve(REG, s, "vitals.bp.systolic").value, 118, "a beteg értéke megerősítésre vár");
+  assert.ok(needsConfirmation(REG, s).some((c) => c.id === "vitals.bp.systolic" && c.value === 170),
+    "de a frissebb betegmérés átnézendőként látszik");
+  s.values["anthro.height"] = [v(170, { provenance: "clinician", t }),
+    v(150, { provenance: "imported", t: kesobb })];
+  assert.equal(resolve(REG, s, "anthro.height").value, 170, "egyszeri adatnál az eredet dönt");
 });
 
 test("frissesség: vajúdás alatt a 6 óránál régebbi thrombocyta lejárt", () => {

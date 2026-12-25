@@ -110,6 +110,9 @@ export interface NeedsConfirmation {
  * precedencia legalja, tehát bármely klinikusi bejegyzés felülírja. De amíg
  * senki nem erősítette meg, **döntés nem épülhet rá**: egy hard-stop kaput a
  * beteg saját bejelölése önmagában nem húzhat meg.
+ *
+ * Sorozatként mért adatnál a klinikus RÉGEBBI mérése nem erősíti meg a beteg
+ * frissebbjét: az otthon mért mai vérnyomás átnézésre vár.
  */
 export function needsConfirmation(
   reg: Registry, state: CaseState, lang: Lang = "hu",
@@ -119,10 +122,11 @@ export function needsConfirmation(
     if (d.aliasOf) continue;
     const vals = state.values[d.id] ?? [];
     if (!vals.length) continue;
-    const hasClinician = vals.some((v) => v.provenance === "clinician");
     const fromPatient = vals.filter((v) => v.provenance === "patient");
-    if (!fromPatient.length || hasClinician) continue;
+    if (!fromPatient.length) continue;
     const latest = [...fromPatient].sort((a, b) => Date.parse(b.t) - Date.parse(a.t))[0];
+    if (vals.some((v) => v.provenance === "clinician"
+      && (d.cardinality !== "series" || Date.parse(v.t) >= Date.parse(latest.t)))) continue;
     out.push({
       id: d.id,
       label: L(d.label, lang) ?? d.id,

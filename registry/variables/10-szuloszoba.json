@@ -1122,7 +1122,7 @@
         "hu": "A tartományon kívüli vitális paraméterek száma."
       },
       "whyItMatters": {
-        "hu": "Kettő vagy több kiváltó paraméter sürgős orvosi értékelést jelent."
+        "hu": "Kettő vagy több kiváltó paraméter, vagy egyetlen súlyos eltérés azonnali orvosi értékelést jelent. Az egyetlen súlyos eltérést ismételt méréssel is ellenőrizni kell."
       }
     }
   },

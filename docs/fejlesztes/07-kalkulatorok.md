@@ -732,7 +732,7 @@ MAP = (SBP + 2 × DBP) / 3
 **Képlet**
 
 ```
-a tartományon kívüli („kiváltó”) paraméterek SZÁMA: RR sys < 90 vagy > 150 · RR dia > 100 · pulzus < 50 vagy > 120 · légzésszám < 10 vagy > 30 · hőmérséklet < 35 vagy > 38 · SpO₂ < 95%
+a tartományon kívüli („kiváltó”) paraméterek SZÁMA: RR sys < 90 vagy > 150 · RR dia > 100 · pulzus < 50 vagy > 120 · légzésszám < 10 vagy > 30 · hőmérséklet < 35 vagy > 38 · SpO₂ < 95%. EGYETLEN SÚLYOS eltérés is azonnali orvosi értékelést és ismételt mérést kér; súlyos minden kiváltó, kivéve a 151–160-as szisztolét és a 40–49-es pulzust
 ```
 
 **Bemenetek**
@@ -754,7 +754,7 @@ a tartományon kívüli („kiváltó”) paraméterek SZÁMA: RR sys < 90 vagy 
 | 1 ≤ x < 2 | egy sárga kiváltó — ismételt mérés | watch |
 | 2 ≤ x | kettő vagy több kiváltó — sürgős orvosi értékelés | redflag |
 
-**Forrás** — Singh S, McGlennan A, England A, Simons R. A validation study of the CEMACH recommended modified early obstetric warning system (MEOWS). Anaesthesia 2012;67(1):12-18 · PMID 22050279
+**Forrás** — Singh S, McGlennan A, England A, Simons R. A validation study of the CEMACH recommended modified early obstetric warning system (MEOWS). Anaesthesia 2012;67(1):12-18 · PMID 22066604
 
 **Ellenőrzés** — KÜSZÖBSZÁMLÁLÁS, nem illesztett modell: a paraméterek tartományon kívülre esését számolja. A küszöbök a CEMACH-ajánlásból származnak, és a helyi protokoll felülírhatja őket — ezért a tábla a képletben, nem elrejtve.
 

@@ -488,6 +488,13 @@ pre { white-space: pre-wrap; font: .8rem/1.5 var(--mono); margin: 0; max-height:
 .peldany > input, .peldany > select { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
 
 /* ── Idősor ─────────────────────────────────────────────────────────── */
+/* Trend és mérési gyanú a mező és a munkalista-tétel alatt */
+.trend { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .5rem;
+  font-size: .75rem; color: var(--tinta-2); }
+.kis-trend { width: 72px; height: 18px; flex: none; }
+.kis-trend polyline { fill: none; stroke: var(--kek); stroke-width: 1.5; stroke-linejoin: round; }
+.kis-trend circle { fill: var(--kek); }
+.gyanu { color: var(--watch); }
 .idosor-abra { display: block; width: 100%; height: auto; margin: .3rem 0; }
 .idosor-abra .sav { fill: var(--lap-3); }
 .idosor-abra .vonal { fill: none; stroke: var(--kek); stroke-width: 2; stroke-linejoin: round; }

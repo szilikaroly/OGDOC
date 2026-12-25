@@ -56,7 +56,10 @@ export function lenyeg(c: CalcDef): string {
   const savok = (c.output.bands ?? [])
     .map((b) => `${b.min ?? "-inf"}..${b.max ?? "+inf"}:${b.severity ?? ""}`)
     .join(";");
-  return `${c.id}|${be}|${c.output.unit ?? ""}|${savok}|${normalizal(String(c.fn))}`;
+  // A bemenetből döntő sáv küszöböket hordoz: az aláírás arra is szól.
+  const bemenetSav = c.output.bandByInputs
+    ? `|${normalizal(String(c.output.bandByInputs))}` : "";
+  return `${c.id}|${be}|${c.output.unit ?? ""}|${savok}|${normalizal(String(c.fn))}${bemenetSav}`;
 }
 
 export function lenyomat(mag: string): string {

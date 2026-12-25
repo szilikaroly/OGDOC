@@ -39,7 +39,18 @@ export function durationMs(iso: string): number | null {
 }
 
 /**
- * A legjobb érvényes érték: előbb a származás rangja, azonos rangnál a frissebb.
+ * Sorozatként mért adatnál a klinikus, az eszköz és a lelet egy sorban áll:
+ * köztük az IDŐ dönt (tulajdonosi döntés, 2026-12-25). Egy tegnapelőtt beírt
+ * thrombocytaszám nem takarhatja el a mai leletet.
+ *
+ * A beteg által megadott és az átvett érték hátrébb marad: megerősítésig arra
+ * döntés nem épülhet (`needsConfirmation`).
+ */
+const MERT: ReadonlySet<Provenance> = new Set(["clinician", "device", "imported"]);
+
+/**
+ * A legjobb érvényes érték. Sorozatnál a legfrissebb mérés, egyszeri adatnál
+ * előbb a származás rangja, azonos rangnál a frissebb.
  * Ha a kontextushoz tartozik érvényességi ablak és az érték kilóg belőle,
  * az eredmény `stale` — amit a fogyasztók hiányzóként kezelnek.
  */
@@ -62,17 +73,22 @@ export function resolve(
   if (vals.length === 0) return { id: primary, value: null, state: "missing" };
 
   // Precedencia: eredet rangja → az érték IDEJE → a rögzítés SORRENDJE.
+  // Sorozatnál a mért eredetek egy rangon állnak, és csak azonos időpontban
+  // dönt köztük az eredet.
   //
-  // A harmadik lépcső nem formalitás: ha a klinikus ugyanarra a vizsgálati
+  // Az utolsó lépcső nem formalitás: ha a klinikus ugyanarra a vizsgálati
   // időpontra javít egy értéket, `t` és `recordedAt` is azonos, és a javítás
   // enélkül nem érvényesülne. A `values[id]` append-only napló, tehát a
   // KÉSŐBB BEKERÜLT elem a frissebb — ezt a megfordítás és a stabil rendezés
   // adja, óra nélkül, determinisztikusan.
-  const best = [...vals].reverse().sort((a, b) => {
-    const rank = PROVENANCE_RANK[b.provenance] - PROVENANCE_RANK[a.provenance];
-    if (rank !== 0) return rank;
-    return Date.parse(b.t) - Date.parse(a.t);
-  })[0];
+  const rang = (p: Provenance) =>
+    PROVENANCE_RANK[def.cardinality === "series" && MERT.has(p) ? "clinician" : p];
+  // Régi bejegyzésnél az idő üres lehet: az a legrégebbinek számít.
+  const ido = (t: string) => Date.parse(t) || 0;
+  const best = [...vals].reverse().sort((a, b) =>
+    rang(b.provenance) - rang(a.provenance)
+    || ido(b.t) - ido(a.t)
+    || PROVENANCE_RANK[b.provenance] - PROVENANCE_RANK[a.provenance])[0];
 
   const out: Resolved = {
     id: primary, value: best.value as unknown, state: "ok",

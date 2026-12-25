@@ -138,6 +138,22 @@ test("MEOWS: a kiváltó paramétereket számolja, nem súlyoz", () => {
   assert.equal(kritikus.status === "ok" && kritikus.band?.severity, "redflag");
 });
 
+test("MEOWS: EGYETLEN súlyos eltérés is azonnali értékelést ÉS ismételt mérést kér", () => {
+  const sav = (x: Record<string, number>) => {
+    const r = runCalc(REG, vitals(labour(), x), "calc.meows");
+    return r.status === "ok" ? [r.value, r.band?.severity, r.band?.label] : r.reason;
+  };
+  for (const x of [{ sys: 210 }, { sys: 72 }, { spo2: 80 }]) {
+    const [n, fok, cim] = sav(x) as [number, string, string];
+    assert.deepEqual([n, fok], [1, "redflag"], JSON.stringify(x));
+    assert.match(cim, /azonnali orvosi értékelés és ismételt mérés/);
+  }
+  // A sárga tartomány egyedül marad ismételt mérés.
+  for (const x of [{ sys: 155 }, { sys: 160 }, { pulse: 45 }, { pulse: 40 }]) {
+    assert.deepEqual((sav(x) as unknown[]).slice(0, 2), [1, "watch"], JSON.stringify(x));
+  }
+});
+
 test("omqSOFA: két kritérium felett szepszisgyanú", () => {
   const r = runCalc(REG, vitals(labour(), { pulse: 112, rr: 26, temp: 38.6 }), "calc.omqsofa");
   assert.equal(r.status === "ok" && r.value, 3);
