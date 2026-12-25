@@ -3,7 +3,7 @@
   "label": {
     "hu": "Delta-check határok"
   },
-  "note": "SZAKORVOSI (LABORSZAKORVOSI) JÓVÁHAGYÁSRA VÁRÓ JAVASLAT. A határok egyetlen spanyol kórház fekvőbetegeinek egymást követő eredményeiből számolt 5. és 95. percentilisek, az előző érték százalékában. Ezért ott az eredménypárok nagyjából tizede definíció szerint a határon kívül esett: a jelzés gyakori lesz, és önmagában nem kóros. Terhesekre és gyermekágyasokra külön határt nem adnak. A saját labor adataiból újra kell számolni.",
+  "note": "SZAKORVOSI (LABORSZAKORVOSI) JÓVÁHAGYÁSRA VÁRÓ JAVASLAT. A százalékokat a tulajdonos adta meg 2026-12-25-én: a fő bioparaméterek és a labor 10%, a speciális labor 20% feletti változásnál jelez, mindkét irányban. Hogy melyik labor rutin és melyik speciális, az fejlesztői javaslat. A `kozolt` egyetlen spanyol kórház fekvőbetegeinek egymást követő eredményeiből számolt 5. és 95. percentilis. Ahol ez szűkebb a csoport határánál (nátrium, MCV), ott a szűkebb érvényes, hogy az új szabály egyetlen korábbi jelzést se vegyen el. Terhesekre és gyermekágyasokra külön határt nem adnak.",
   "forras": {
     "elsodleges": "Castro-Castro MJ, Sánchez-Navarro L. Estimation of change limits (deltacheck) in clinical laboratory. Adv Lab Med 2021;2(3):417-423. doi:10.1515/almed-2020-0114",
     "megnezve": "A cikk táblázatai a kiadó oldalán, gépi kivonatban olvasva; aláírás előtt az eredetivel össze kell vetni."
@@ -12,81 +12,317 @@
   "alairas": null,
   "maxNap": 7,
   "maxNapOka": "Az alapul vett adatokban két eredmény között a medián 3 nap volt. A laborok többsége 5–7 napos felső határt használ (CAP Q-Probes, idézi: CAP TODAY, 2015. szeptember).",
+  "csoportok": {
+    "vitalis": 10,
+    "rutin": 10,
+    "specialis": 20
+  },
   "hatarok": [
     {
+      "valtozo": "vitals.bp.systolic",
+      "csoport": "vitalis"
+    },
+    {
+      "valtozo": "vitals.bp.diastolic",
+      "csoport": "vitalis"
+    },
+    {
+      "valtozo": "vitals.pulse",
+      "csoport": "vitalis"
+    },
+    {
+      "valtozo": "vitals.rr",
+      "csoport": "vitalis"
+    },
+    {
+      "valtozo": "vitals.spo2",
+      "csoport": "vitalis"
+    },
+    {
+      "valtozo": "vitals.temp",
+      "csoport": "vitalis"
+    },
+    {
       "valtozo": "lab.k",
-      "alsoSzazalek": -19,
-      "felsoSzazalek": 22
+      "csoport": "rutin",
+      "kozolt": [
+        -19,
+        22
+      ]
     },
     {
       "valtozo": "lab.na",
-      "alsoSzazalek": -4,
-      "felsoSzazalek": 4
+      "csoport": "rutin",
+      "kozolt": [
+        -4,
+        4
+      ]
     },
     {
       "valtozo": "lab.ca.total",
-      "alsoSzazalek": -10,
-      "felsoSzazalek": 10
+      "csoport": "rutin",
+      "kozolt": [
+        -10,
+        10
+      ]
+    },
+    {
+      "valtozo": "lab.mg",
+      "csoport": "rutin"
     },
     {
       "valtozo": "lab.cr",
-      "alsoSzazalek": -25,
-      "felsoSzazalek": 40
+      "csoport": "rutin",
+      "kozolt": [
+        -25,
+        40
+      ]
     },
     {
       "valtozo": "lab.urea",
-      "alsoSzazalek": -44,
-      "felsoSzazalek": 77
+      "csoport": "rutin",
+      "kozolt": [
+        -44,
+        77
+      ]
+    },
+    {
+      "valtozo": "lab.ua",
+      "csoport": "rutin"
     },
     {
       "valtozo": "lab.alt",
-      "alsoSzazalek": -57,
-      "felsoSzazalek": 109
+      "csoport": "rutin",
+      "kozolt": [
+        -57,
+        109
+      ]
     },
     {
       "valtozo": "lab.ast",
-      "alsoSzazalek": -54,
-      "felsoSzazalek": 144
+      "csoport": "rutin",
+      "kozolt": [
+        -54,
+        144
+      ]
     },
     {
       "valtozo": "lab.alp",
-      "alsoSzazalek": -39,
-      "felsoSzazalek": 38
+      "csoport": "rutin",
+      "kozolt": [
+        -39,
+        38
+      ]
+    },
+    {
+      "valtozo": "lab.ldh",
+      "csoport": "rutin"
     },
     {
       "valtozo": "lab.bili.total",
-      "alsoSzazalek": -46,
-      "felsoSzazalek": 101
+      "csoport": "rutin",
+      "kozolt": [
+        -46,
+        101
+      ]
     },
     {
       "valtozo": "lab.hgb",
-      "alsoSzazalek": -18,
-      "felsoSzazalek": 20
+      "csoport": "rutin",
+      "kozolt": [
+        -18,
+        20
+      ]
     },
     {
       "valtozo": "lab.htc",
-      "alsoSzazalek": -18,
-      "felsoSzazalek": 20
+      "csoport": "rutin",
+      "kozolt": [
+        -18,
+        20
+      ]
     },
     {
       "valtozo": "lab.rbc",
-      "alsoSzazalek": -18,
-      "felsoSzazalek": 20
+      "csoport": "rutin",
+      "kozolt": [
+        -18,
+        20
+      ]
     },
     {
       "valtozo": "lab.mcv",
-      "alsoSzazalek": -4,
-      "felsoSzazalek": 4
+      "csoport": "rutin",
+      "kozolt": [
+        -4,
+        4
+      ]
     },
     {
       "valtozo": "lab.wbc",
-      "alsoSzazalek": -43,
-      "felsoSzazalek": 77
+      "csoport": "rutin",
+      "kozolt": [
+        -43,
+        77
+      ]
+    },
+    {
+      "valtozo": "lab.wbc.diff.neut",
+      "csoport": "rutin"
     },
     {
       "valtozo": "lab.plt",
-      "alsoSzazalek": -43,
-      "felsoSzazalek": 60
+      "csoport": "rutin",
+      "kozolt": [
+        -43,
+        60
+      ]
+    },
+    {
+      "valtozo": "lab.crp",
+      "csoport": "rutin"
+    },
+    {
+      "valtozo": "lab.glucose.fasting",
+      "csoport": "rutin"
+    },
+    {
+      "valtozo": "lab.inr",
+      "csoport": "rutin"
+    },
+    {
+      "valtozo": "lab.aptt",
+      "csoport": "rutin"
+    },
+    {
+      "valtozo": "lab.fibrinogen",
+      "csoport": "rutin"
+    },
+    {
+      "valtozo": "lab.17ohp",
+      "csoport": "specialis"
+    },
+    {
+      "valtozo": "lab.amh",
+      "csoport": "specialis"
+    },
+    {
+      "valtozo": "lab.antithrombin",
+      "csoport": "specialis"
+    },
+    {
+      "valtozo": "lab.antitpo",
+      "csoport": "specialis"
+    },
+    {
+      "valtozo": "lab.bileAcids",
+      "csoport": "specialis"
+    },
+    {
+      "valtozo": "lab.cortisol.am",
+      "csoport": "specialis"
+    },
+    {
+      "valtozo": "lab.dheas",
+      "csoport": "specialis"
+    },
+    {
+      "valtozo": "lab.dimer",
+      "csoport": "specialis"
+    },
+    {
+      "valtozo": "lab.e2",
+      "csoport": "specialis"
+    },
+    {
+      "valtozo": "lab.ferritin",
+      "csoport": "specialis"
+    },
+    {
+      "valtozo": "lab.fsh",
+      "csoport": "specialis"
+    },
+    {
+      "valtozo": "lab.ft3",
+      "csoport": "specialis"
+    },
+    {
+      "valtozo": "lab.ft4",
+      "csoport": "specialis"
+    },
+    {
+      "valtozo": "lab.hba1c",
+      "csoport": "specialis"
+    },
+    {
+      "valtozo": "lab.lactate",
+      "csoport": "specialis"
+    },
+    {
+      "valtozo": "lab.lh",
+      "csoport": "specialis"
+    },
+    {
+      "valtozo": "lab.ntprobnp",
+      "csoport": "specialis"
+    },
+    {
+      "valtozo": "lab.plgf",
+      "csoport": "specialis"
+    },
+    {
+      "valtozo": "lab.prl",
+      "csoport": "specialis"
+    },
+    {
+      "valtozo": "lab.procalcitonin",
+      "csoport": "specialis"
+    },
+    {
+      "valtozo": "lab.sflt.ratio",
+      "csoport": "specialis"
+    },
+    {
+      "valtozo": "lab.sflt1",
+      "csoport": "specialis"
+    },
+    {
+      "valtozo": "lab.testosterone.total",
+      "csoport": "specialis"
+    },
+    {
+      "valtozo": "lab.trak",
+      "csoport": "specialis"
+    },
+    {
+      "valtozo": "lab.troponin.hs",
+      "csoport": "specialis"
+    },
+    {
+      "valtozo": "lab.tsh",
+      "csoport": "specialis"
+    }
+  ],
+  "kimarad": [
+    {
+      "valtozo": "lab.hcg",
+      "ok": "Korai terhességben két nap alatt rendesen is jóval 20% fölött emelkedik: a jelzés az élettani emelkedést nevezné gyanúsnak."
+    },
+    {
+      "valtozo": "lab.ogtt.0",
+      "ok": "Egyetlen terheléses vizsgálat része, nem ismételt mérés."
+    },
+    {
+      "valtozo": "lab.ogtt.60",
+      "ok": "Egyetlen terheléses vizsgálat része, nem ismételt mérés."
+    },
+    {
+      "valtozo": "lab.ogtt.120",
+      "ok": "Egyetlen terheléses vizsgálat része, nem ismételt mérés."
+    },
+    {
+      "valtozo": "vitals.pain",
+      "ok": "Tízfokú skála: egyetlen pont is legalább 10%."
     }
   ],
   "valtozatlan": [
