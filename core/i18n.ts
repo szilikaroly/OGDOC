@@ -343,6 +343,166 @@ export const UI: Record<string, I18n> = {
     en: "“Seen” is recorded with your name and the time. It does not mean the action was taken, and it notifies no one.",
   },
   "munka.acked":          { hu: "Már látták ({n})", en: "Already seen ({n})" },
+  "beteg.title": {
+    hu: "Betegek",
+    en: "Patients",
+  },
+  "beteg.search": {
+    hu: "Keresés név, születési dátum, TAJ vagy hely szerint",
+    en: "Search by name, date of birth, insurance number or location",
+  },
+  "beteg.admit": {
+    hu: "Új felvétel",
+    en: "New admission",
+  },
+  "beteg.synthetic": {
+    hu: "Csak kitalált adatot írjon be: a rendszer valódi betegadaton nem futhat.",
+    en: "Enter fictitious data only: the system must not run on real patient data.",
+  },
+  "beteg.name": {
+    hu: "Név",
+    en: "Name",
+  },
+  "beteg.birth": {
+    hu: "Születési dátum",
+    en: "Date of birth",
+  },
+  "beteg.taj": {
+    hu: "TAJ",
+    en: "Insurance no.",
+  },
+  "beteg.place": {
+    hu: "Hely",
+    en: "Location",
+  },
+  "beteg.admitButton": {
+    hu: "Felvétel",
+    en: "Admit",
+  },
+  "beteg.cancel": {
+    hu: "Mégse",
+    en: "Cancel",
+  },
+  "beteg.patient": {
+    hu: "Beteg",
+    en: "Patient",
+  },
+  "beteg.status": {
+    hu: "Állapot",
+    en: "Status",
+  },
+  "beteg.waiting": {
+    hu: "Ami vár",
+    en: "Waiting",
+  },
+  "beteg.count": {
+    hu: "{m} nyitott eset, amelyhez hozzáférése van.",
+    en: "{m} open cases you have access to.",
+  },
+  "beteg.countFiltered": {
+    hu: "{n} találat a(z) {m} nyitott esetből.",
+    en: "{n} matches out of {m} open cases.",
+  },
+  "beteg.none": {
+    hu: "Nincs olyan nyitott eset, amelyhez most hozzáférése van.",
+    en: "There is no open case you currently have access to.",
+  },
+  "beteg.noMatch": {
+    hu: "Nincs találat. A keresés csak azokra az esetekre terjed ki, amelyekhez hozzáférése van.",
+    en: "No match. The search only covers cases you have access to.",
+  },
+  "beteg.noName": {
+    hu: "Név nélkül",
+    en: "No name",
+  },
+  "beteg.noBirth": {
+    hu: "születési dátum nincs",
+    en: "no date of birth",
+  },
+  "beteg.years": {
+    hu: "{n} éves",
+    en: "aged {n}",
+  },
+  "beteg.since": {
+    hu: "felvéve: {t}",
+    en: "admitted: {t}",
+  },
+  "beteg.nothing": {
+    hu: "nincs nyitott tétel",
+    en: "no open items",
+  },
+  "beteg.unreadable": {
+    hu: "Az eset nem olvasható",
+    en: "The case cannot be read",
+  },
+  "beteg.multiple": {
+    hu: "Másik nyitott esete is van",
+    en: "Has another open case",
+  },
+  "beteg.decide.ugyanaz": {
+    hu: "Ugyanaz a beteg: új eset hozzá",
+    en: "Same patient: add a new case",
+  },
+  "beteg.decide.masik": {
+    hu: "Másik beteg: külön felvétel",
+    en: "Different patient: admit separately",
+  },
+  "beteg.back": {
+    hu: "← Betegek",
+    en: "← Patients",
+  },
+  "beteg.move": {
+    hu: "Áthelyezés, elbocsátás",
+    en: "Transfer, discharge",
+  },
+  "beteg.orderedBy": {
+    hu: "Elrendelte",
+    en: "Ordered by",
+  },
+  "beteg.newPlace": {
+    hu: "Új hely",
+    en: "New location",
+  },
+  "beteg.transfer": {
+    hu: "Áthelyezés",
+    en: "Transfer",
+  },
+  "beteg.discharge": {
+    hu: "Elbocsátás",
+    en: "Discharge",
+  },
+  "beteg.dischargeOpen": {
+    hu: "Még {n} nyitott tétel van a munkalistán.",
+    en: "There are still {n} open items on the worklist.",
+  },
+  "beteg.dischargeNote": {
+    hu: "Elbocsátás után az eset lezárul, és a hozzáférés megszűnik: a felületről nem nyitható meg újra.",
+    en: "After discharge the case is closed and access ends: it cannot be reopened from this interface.",
+  },
+  "beteg.dischargeSure": {
+    hu: "Értem, az eset lezárható",
+    en: "I understand, the case can be closed",
+  },
+  "beteg.pickPlace": {
+    hu: "Válassza ki az új helyet.",
+    en: "Choose the new location.",
+  },
+  "beteg.pickSure": {
+    hu: "Az elbocsátáshoz jelölje be, hogy az eset lezárható.",
+    en: "To discharge, tick that the case can be closed.",
+  },
+  "munka.all": {
+    hu: "Minden beteg munkalistája",
+    en: "Worklist for all patients",
+  },
+  "munka.allNote": {
+    hu: "A legrégebben váró van elöl. A „Láttam” jelzés az eset megnyitása után adható.",
+    en: "Longest waiting first. “Seen” can be given after opening the case.",
+  },
+  "munka.unreadable": {
+    hu: "{n} eset nem olvasható, a tételei hiányoznak a listáról.",
+    en: "{n} cases cannot be read; their items are missing from this list.",
+  },
   "idosor.title":         { hu: "Idősor", en: "Trends" },
   "idosor.note": {
     hu: "A halvány sáv a mérés idejéhez tartozó referencia. Ahol nincs sáv, az akkori tartomány nem ismert.",

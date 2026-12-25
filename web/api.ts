@@ -89,6 +89,17 @@ export interface CaseView {
     "id" | "allapot" | "value" | "unit" | "sav" | "kontextus" | "verification" | "miert">>;
 }
 
+/** Az esetek közötti lista ennyit kér egy esetből; a teljes nézet is ebből épül. */
+export function esetMunka(reg: Registry, state: CaseState, lang: "hu" | "en", panasz: PanaszKeszlet | null) {
+  const jelzesek = panasz ? panaszJelzesek(reg, panasz.dict, panasz.szabalyok, state, lang) : [];
+  const sorok = idosorok(reg, state, panasz?.delta ?? null, lang);
+  const ellentmondok = panasz?.delta ? ellentmondoEredmenyek(reg, state, panasz.delta, lang) : [];
+  return {
+    jelzesek, ellentmondok, idosorok: sorok, gyanuk: meresiGyanuk(reg, state, sorok),
+    munkalista: munkalista(reg, state, { jelzesek, ellentmondok }, lang),
+  };
+}
+
 /** A teljes eset nézete — ezt kapja a felület minden változás után. */
 export function caseView(
   reg: Registry, state: CaseState, lang: "hu" | "en" = "hu", panasz: PanaszKeszlet | null = null,
@@ -123,18 +134,10 @@ export function caseView(
           missing: r.missing, reason: r.reason };
   });
 
-  const jelzesek = panasz ? panaszJelzesek(reg, panasz.dict, panasz.szabalyok, state, lang) : [];
-  const sorok = idosorok(reg, state, panasz?.delta ?? null, lang);
-  const ellentmondok = panasz?.delta ? ellentmondoEredmenyek(reg, state, panasz.delta, lang) : [];
-
   return {
     ctx: state.ctx,
     scoped,
-    jelzesek,
-    munkalista: munkalista(reg, state, { jelzesek, ellentmondok }, lang),
-    idosorok: sorok,
-    gyanuk: meresiGyanuk(reg, state, sorok),
-    ellentmondok,
+    ...esetMunka(reg, state, lang, panasz),
     visible: [...visibleFields(reg, state)].sort(),
     effort: interactionCount(reg, state),
     patient: patientSummary(reg, state, lang).map((p) => ({ id: p.id, text: p.text, tone: p.tone })),

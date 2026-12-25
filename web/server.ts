@@ -55,9 +55,14 @@ import { loadFunkciok } from "../core/ui/funkciok.ts";
 import { alapProfil, feladatNezet, loadFeladatok } from "../core/ui/feladat.ts";
 import { loadCsoportok } from "../core/auth/csoport.ts";
 import {
-  archiveHealth, readCase, torlesElonezet, torlesVegrehajtas,
-  visszavonasElonezet, writeValue, nyugtaz,
+  archiveHealth, torlesElonezet, torlesVegrehajtas,
+  visszavonasElonezet, nyugtaz,
 } from "./tarolo-api.ts";
+import {
+  betegTorles, esetIr, esetLista, esetOlvas, FajlNyilvantartas, felvetel, helyLista, mozgat,
+  type EsetKornyezet,
+} from "./esetek-api.ts";
+import { Nyilvantartas } from "../core/nyilvantartas/nyilvantartas.ts";
 import {
   adminAttekintes, azonosit, belepes, betolt, en as enVegpont, felhasznaloAllapot,
   jelszocsere, jelszoVisszaallitas, kapuAllapot, kilepes, megbizasAd,
@@ -95,14 +100,8 @@ if (issues.length) {
   process.exit(1);
 }
 
-/**
- * A BEMUTATÓ ESET.
- *
- * Egyetlen esetazonosító, mert a csontváz nem esetkezelő. Az ELKÜLÖNÍTÉS
- * viszont valódi: az ellátási kapcsolatok erre az egy esetre szólnak, és egy
- * másik azonosítóra ugyanazok a cselekvők már nem kapnak jogot.
- */
-const CASE_ID = process.env.OGDOC_CASE ?? "eset-demo";
+/** Az első indításkor létrejövő bemutató eset. Csak akkor, ha még nincs nyilvántartás. */
+const DEMO_ESET = process.env.OGDOC_CASE ?? "eset-demo";
 
 /** A panaszszótár és az (aláíratlan) jelzési szabályok — l. core/complaints/jelzesek.ts. */
 const PANASZ = {
@@ -123,7 +122,7 @@ const csoportKeszlet = loadCsoportok(join(ROOT, "registry", "auth", "csoportok.j
 /* ── HITELESÍTÉS ────────────────────────────────────────────────────── */
 
 const MOST = () => new Date().toISOString();
-const AUTH = betolt(DATA, join(ROOT, "registry"), MOST(), CASE_ID);
+const AUTH = betolt(DATA, join(ROOT, "registry"), MOST());
 
 /**
  * A HITELESÍTÉSI RÉTEG ELUTASÍTÁSAI IS AZ AUDITNAPLÓBA MENNEK.
@@ -137,7 +136,7 @@ const AUTH = betolt(DATA, join(ROOT, "registry"), MOST(), CASE_ID);
 AUTH.naplo = (e) => {
   sink.audit({
     kind: "audit", at: MOST(), actor: e.actor, action: "denied",
-    caseId: e.caseId ?? CASE_ID,
+    caseId: e.caseId ?? "(nincs)",
     basis: "hitelesítési réteg — a kérés a tárolóig el sem jutott",
     denyReason: e.why,
   });
@@ -152,14 +151,25 @@ AUTH.naplo = (e) => {
  */
 function kapcsolatok(): CareRelation[] {
   const ki: CareRelation[] = [];
+  const fekvesek = AUTH.fekvesek();
   for (const f of AUTH.tar.felhasznalok) {
     ki.push(...beosztasbolKapcsolat(
-      AUTH.helyek, AUTH.csoportok, AUTH.megbizasok, AUTH.fekvesek, f.nev, f.id));
+      AUTH.helyek, AUTH.csoportok, AUTH.megbizasok, fekvesek, f.nev, f.id));
   }
   return ki;
 }
 const kulcsok = new FileKeyStore(join(DATA, "kulcsok", "dev-keys.json"));
 const sink = fileSink(join(DATA, "naplo"));
+
+/* ── NYILVÁNTARTÁS ──────────────────────────────────────────────────── */
+
+const nyil = new Nyilvantartas(
+  new FajlNyilvantartas(join(DATA, "nyilvantartas.json")), AUTH.helyek, kulcsok.dek("nyilvantartas").dek!);
+if (!nyil.esetek().length) {
+  nyil.rogzit({ tipus: "A01", eset: DEMO_ESET, beteg: "beteg-demo", hova: "hely.agy.szsz1",
+    mikor: "2026-09-01T00:00:00.000Z", elrendelte: "a rendszer első indítása", rogzitette: "a rendszer első indítása" });
+}
+AUTH.fekvesek = () => nyil.fekvesek();
 const store = new SecureCaseStore({
   archive: new FileArchive(join(DATA, "esetek")),
   keys: kulcsok,
@@ -170,6 +180,8 @@ const store = new SecureCaseStore({
   // Éles telepítésnél ez KÜLÖN KÖTET, jobb esetben külön gép.
   horgony: new FileHorgonyTar(join(DATA, "horgony")),
 });
+
+const KORNYEZET: EsetKornyezet = { reg, store, nyil, auth: AUTH, sink, panasz: PANASZ, kapcsolatok };
 
 const MIME: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -306,7 +318,8 @@ const server = createServer(async (req, res) => {
      * ép. Ez a végpont ezért nem kér cselekvőt, és nem ad vissza tartalmat.
      */
     if (path === "/api/archive") {
-      return json(res, 200, await archiveHealth(store, CASE_ID));
+      return json(res, 200, await archiveHealth(store,
+        [...new Set(nyil.esetek().flatMap((e) => [e.id, e.beteg]))]));
     }
 
     if (path === "/favicon.ico") {
@@ -350,9 +363,35 @@ const server = createServer(async (req, res) => {
       return json(res, v.status, v.body);
     }
 
+    /* ── BETEGEK ÉS ESETEK ──────────────────────────────────────────── */
+
+    if (path === "/api/esetek" || path === "/api/helyek") {
+      if (!z.ok || !s.ok) return json(res, s.ok ? 401 : s.status, { error: s.ok ? "" : s.error });
+      const v = path === "/api/helyek" ? helyLista(KORNYEZET, z, MOST())
+        : await esetLista(KORNYEZET, z, s.who, lang, MOST());
+      return json(res, v.status, v.body);
+    }
+
+    if (["/api/felvetel", "/api/athelyezes", "/api/elbocsatas"].includes(path) && req.method === "POST") {
+      if (!z.ok || !s.ok) return json(res, s.ok ? 401 : s.status, { error: s.ok ? "" : s.error });
+      if (!String(req.headers["content-type"] ?? "").includes("application/json")) {
+        return json(res, 415, { ok: false, error: "Az állapotot változtató kéréshez `application/json` törzs kell." });
+      }
+      const b = await body(req) as Record<string, unknown>;
+      const v = path === "/api/felvetel" ? await felvetel(KORNYEZET, z, s.who, b, MOST())
+        : mozgat(KORNYEZET, s.who, path === "/api/athelyezes" ? "A02" : "A03", b, MOST());
+      return json(res, v.status, v.body);
+    }
+
+    // MELYIK ESET: mindig a kérés mondja meg. Alapértelmezés nincs, mert egy
+    // elhagyott azonosítóval az adat némán más beteghez kerülne.
+    const NINCS_ESET = { ok: false, error: "Hiányzik, melyik esetről van szó (`eset`)." };
+
     if (path === "/api/case") {
       if (!s.ok) return json(res, s.status, { error: s.error });
-      const r = await readCase(reg, store, CASE_ID, s.who, lang, undefined, PANASZ);
+      const eset = url.searchParams.get("eset");
+      if (!eset) return json(res, 400, NINCS_ESET);
+      const r = await esetOlvas(KORNYEZET, eset, s.who, lang, MOST());
       return r.ok
         ? json(res, 200, { ...r.body, actor: s.actor.nev, roles: s.actor.roles })
         : json(res, r.status, { error: r.error, kind: r.kind });
@@ -361,13 +400,14 @@ const server = createServer(async (req, res) => {
     if (path === "/api/value" && req.method === "POST") {
       if (!s.ok) return json(res, s.status, { error: s.error });
       const b = await body(req) as
-        { id?: string; value?: unknown; provenance?: string; scope?: unknown; t?: unknown };
+        { eset?: unknown; id?: string; value?: unknown; provenance?: string; scope?: unknown; t?: unknown };
+      if (typeof b.eset !== "string" || !b.eset) return json(res, 400, NINCS_ESET);
       if (typeof b.id !== "string") return json(res, 400, { error: "hiányzó id" });
       if (b.scope != null && typeof b.scope !== "string") return json(res, 400, { error: "hibás scope" });
       if (b.t != null && typeof b.t !== "string") return json(res, 400, { error: "hibás időpont" });
-      const r = await writeValue(reg, store, CASE_ID, s.who,
+      const r = await esetIr(KORNYEZET, b.eset, s.who,
         { id: b.id, value: b.value, provenance: b.provenance, scope: b.scope, t: b.t },
-        lang, undefined, PANASZ);
+        lang, MOST());
       if (r.ok) return json(res, 200, { ok: true, ...r.body });
       // Az ÉRVÉNYESSÉGI elutasítás 200-as: a felületnek üzenetet kell mutatnia,
       // nem hibaoldalt. A JOGOSULTSÁGI elutasítás 403 — az más ügy.
@@ -376,9 +416,11 @@ const server = createServer(async (req, res) => {
 
     if (path === "/api/nyugta" && req.method === "POST") {
       if (!s.ok) return json(res, s.status, { error: s.error });
-      const b = await body(req) as { kulcs?: unknown };
+      const b = await body(req) as { eset?: unknown; kulcs?: unknown };
+      if (typeof b.eset !== "string" || !b.eset) return json(res, 400, NINCS_ESET);
       if (typeof b.kulcs !== "string") return json(res, 400, { error: "hiányzó kulcs" });
-      const r = await nyugtaz(reg, store, CASE_ID, s.who, b.kulcs, s.actor.nev, lang, undefined, PANASZ);
+      const r = await nyugtaz(reg, store, b.eset, s.who, b.kulcs, s.actor.nev, lang, MOST(), PANASZ,
+        nyil.eset(b.eset)?.beteg ?? null);
       if (r.ok) return json(res, 200, { ok: true, ...r.body });
       return json(res, r.status, { ok: false, error: r.error, ...("kind" in r ? { kind: r.kind } : {}) });
     }
@@ -432,7 +474,9 @@ const server = createServer(async (req, res) => {
       if (!s.ok) return json(res, s.status, { error: s.error });
       // A visszavonás HATÁSÁT bárki megnézheti, akinek joga van az esethez:
       // a betegnek magának is látnia kell, MIELŐTT dönt.
-      return json(res, 200, visszavonasElonezet(docs, CASE_ID));
+      const eset = url.searchParams.get("eset");
+      if (!eset) return json(res, 400, NINCS_ESET);
+      return json(res, 200, visszavonasElonezet(docs, eset));
     }
 
     if (path === "/api/torles" && req.method === "POST") {
@@ -442,7 +486,10 @@ const server = createServer(async (req, res) => {
         rendelkezes: (b.rendelkezes ?? {}) as never,
         kulcsMegsemmisitheto: typeof kulcsok.destroy === "function",
       });
-      if (r.ok) return json(res, 200, { ok: true, ...r.body });
+      if (r.ok) {
+        await betegTorles(KORNYEZET, (b.rendelkezes as { caseId: string }).caseId, s.who, "az utolsó eset törlése után");
+        return json(res, 200, { ok: true, ...r.body });
+      }
       if ("ertekeles" in r) {
         // 409: a kérés érvényes, az ÁLLAPOT nem engedi. Nem jogosultsági ügy.
         return json(res, 409, { ok: false, ertekeles: r.ertekeles });
@@ -471,7 +518,7 @@ const server = createServer(async (req, res) => {
 server.listen(PORT, () => {
   console.log(`OGDOC webes réteg  →  http://localhost:${PORT}`);
   console.log(`${reg.all().length} változó, ${formSpec(reg, "hu", modulcimek).length} szekció.`);
-  console.log(`Eset: ${CASE_ID} · adatkönyvtár: ${DATA}`);
+  console.log(`${nyil.esetek().filter((e) => !e.lezarva).length} nyitott eset · adatkönyvtár: ${DATA}`);
   console.log("");
   console.log("Perzisztencia, jogosultság és auditnapló: ÉLES (core/store).");
   console.log(`Hitelesítés: JELSZAVAS — ${AUTH.tar.felhasznalok.length} felhasználó, ` +
