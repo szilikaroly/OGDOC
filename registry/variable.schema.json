@@ -167,6 +167,7 @@
       }
     },
 
+    "belso": { "type": "boolean", "description": "A rendszer saját bejegyzése: űrlapon nem látszik, közvetlenül nem írható." },
     "phi": { "type": "boolean", "default": false },
     "audit": { "type": "boolean", "default": true },
 

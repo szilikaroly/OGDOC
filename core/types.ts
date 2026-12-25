@@ -396,6 +396,8 @@ export interface VariableDef {
   evidence?: Array<{ cite: string; doi?: string | null; pmid?: string | null }>;
   /** Beteg-azonosításra alkalmas. Az exportból és a lekérdezőből kimarad. */
   phi?: boolean;
+  /** A rendszer saját bejegyzése: űrlapon nem látszik, közvetlenül nem írható. */
+  belso?: boolean;
   audit?: boolean;
 }
 

@@ -14,6 +14,7 @@ import type { ComplaintDict } from "../core/complaints/registry.ts";
 import { panaszJelzesek, type PanaszJelzes, type PanaszSzabalyok } from "../core/complaints/jelzesek.ts";
 import { idosorok, idosoros, type Idosor } from "../core/idosor/idosor.ts";
 import { ellentmondoEredmenyek, type DeltaKeszlet, type EllentmondoEredmeny } from "../core/idosor/delta.ts";
+import { munkalista, type Munkalista } from "../core/munkalista/munkalista.ts";
 import { recompute, resolve, rosterOf, setValue, suggestPrefills } from "../core/derive/engine.ts";
 import { DerivationGraph } from "../core/derive/graph.ts";
 import { buildFormSpec, fieldDoc } from "../core/ui/formspec.ts";
@@ -54,6 +55,8 @@ export interface CaseView {
   idosorok: Idosor[];
   /** Egymásnak ellentmondó vércsoport-eredmények. */
   ellentmondok: EllentmondoEredmeny[];
+  /** Ami valakire vár: nyugta, eredmény vagy átnézés. */
+  munkalista: Munkalista;
   suggestions: Array<{ id: string; value: unknown; note: string; sourceRef: string }>;
   /** A most látható mezők — a click-open minta eredménye. */
   visible: string[];
@@ -90,7 +93,7 @@ export function caseView(
   const values: ValueView[] = [];
   const scoped: CaseView["scoped"] = [];
   for (const d of reg.all()) {
-    if (d.aliasOf) continue;
+    if (d.aliasOf || d.belso) continue;
     if (d.scopedBy) {
       for (const scope of rosterOf(reg, state, d.scopedBy.roster)) {
         const r = resolve(reg, state, d.id, scope);
@@ -117,12 +120,16 @@ export function caseView(
           missing: r.missing, reason: r.reason };
   });
 
+  const jelzesek = panasz ? panaszJelzesek(reg, panasz.dict, panasz.szabalyok, state, lang) : [];
+  const ellentmondok = panasz?.delta ? ellentmondoEredmenyek(reg, state, panasz.delta, lang) : [];
+
   return {
     ctx: state.ctx,
     scoped,
-    jelzesek: panasz ? panaszJelzesek(reg, panasz.dict, panasz.szabalyok, state, lang) : [],
+    jelzesek,
+    munkalista: munkalista(reg, state, { jelzesek, ellentmondok }, lang),
     idosorok: idosorok(reg, state, panasz?.delta ?? null, lang),
-    ellentmondok: panasz?.delta ? ellentmondoEredmenyek(reg, state, panasz.delta, lang) : [],
+    ellentmondok,
     visible: [...visibleFields(reg, state)].sort(),
     effort: interactionCount(reg, state),
     patient: patientSummary(reg, state, lang).map((p) => ({ id: p.id, text: p.text, tone: p.tone })),
@@ -171,6 +178,11 @@ export function meresIdeje(
   return new Date(ms).toISOString();
 }
 
+/** A belső mezőt csak a rendszer írja: a nyugtában az átvevő nevét a kiszolgáló adja. */
+export function kozvetlenulIrhato(reg: Registry, id: string): void {
+  if (reg.get(reg.resolvePrimary(id))?.belso) throw new Error(`${id}: belső bejegyzés, közvetlenül nem írható.`);
+}
+
 export interface WriteResponse {
   ok: boolean;
   /** Elutasításnál a felületnek MEGMUTATHATÓ ok, nem stack trace. */
@@ -192,6 +204,7 @@ export function write(
   reg: Registry, state: CaseState, req: WriteRequest, lang: "hu" | "en" = "hu",
 ): WriteResponse {
   try {
+    kozvetlenulIrhato(reg, req.id);
     const affected = new DerivationGraph(reg).impactOf(reg.resolvePrimary(req.id));
     const next = recompute(reg, setValue(reg, state, req.id, req.value, {
       provenance: (req.provenance ?? "clinician") as never,

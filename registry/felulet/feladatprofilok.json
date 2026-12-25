@@ -2,6 +2,7 @@
  "megnevezes": "Feladatprofilok — melyik feladathoz mely modulok nyílnak, milyen sorrendben",
  "note": "A FELÜLET FELADAT SZERINT ADAPTÍV, NEM SZEREP SZERINT SZŰKÍTETT. A jogosultság dönti el, mit LEHET látni (megbízás × hatókör × idő); a feladatprofil azt, mi legyen NYITVA és ELÖL. A kettő nem keverhető: egy szülésznő a labort is láthatja, ha a jogosultsága engedi — csak nem az van elöl.\n\nA PROFIL ADAT, NEM KÓD. Egy új feladat felvétele ide egy bejegyzés, a felülethez nem kell nyúlni. A csoport → profil hozzárendelés is itt van: a bejelentkezett felhasználó élő megbízásának csoportja választja az alapértelmezett profilt, de a felhasználó bármikor átválthat — a feladat nem a munkakör, hanem az, amit éppen csinál.\n\nA VALIDÁLÁS: minden hivatkozott modulkulcsnak léteznie kell; minden klinikai csoportnak legyen legalább egy profilja; minden modul szerepeljen legalább egy profilban (különben van olyan mező, amit egyetlen feladat sem hoz elő); és a profil sorrendje nem tartalmazhat ismétlést.",
  "seged_panelek": [
+  "munkaBox",
   "jelzesBox",
   "idosorBox",
   "suggestions",
@@ -44,6 +45,7 @@
     "diet"
    ],
    "seged": [
+    "munkaBox",
     "jelzesBox",
     "suggestions",
     "confirmBox"
@@ -76,6 +78,7 @@
     "epi"
    ],
    "seged": [
+    "munkaBox",
     "jelzesBox",
     "idosorBox",
     "adviceBox",
@@ -107,6 +110,7 @@
     "plan"
    ],
    "seged": [
+    "munkaBox",
     "jelzesBox",
     "idosorBox",
     "calcs",
@@ -139,6 +143,7 @@
     "plan"
    ],
    "seged": [
+    "munkaBox",
     "jelzesBox",
     "idosorBox",
     "adviceBox",
@@ -169,6 +174,7 @@
     "vitals"
    ],
    "seged": [
+    "munkaBox",
     "jelzesBox",
     "idosorBox",
     "calcs",
@@ -198,6 +204,7 @@
     "prom"
    ],
    "seged": [
+    "munkaBox",
     "jelzesBox",
     "idosorBox",
     "patientBox",
@@ -226,6 +233,7 @@
     "plan"
    ],
    "seged": [
+    "munkaBox",
     "adviceBox",
     "patientBox"
    ],
@@ -255,6 +263,7 @@
     "gyn"
    ],
    "seged": [
+    "munkaBox",
     "adviceBox",
     "docPanel"
    ],

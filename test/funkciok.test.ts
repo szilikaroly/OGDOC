@@ -25,7 +25,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const REG = loadRegistry(join(ROOT, "registry", "variables"));
 const CIMEK = loadModulcimek(join(ROOT, "registry", "felulet", "modulcimek.json"));
 const FUNKCIOK = loadFunkciok(join(ROOT, "registry", "felulet", "funkciok.json"));
-const MEZOK = REG.all().filter((v) => !v.aliasOf);
+// A `belso` változó (pl. munkalista.nyugta) nem űrlapmező: csak a kiszolgáló írja.
+const MEZOK = REG.all().filter((v) => !v.aliasOf && !v.belso);
 
 test("a funkciókészlet hibátlan", () => {
   assert.deepEqual(validateFunkciok(FUNKCIOK, MEZOK).filter((i) => i.severity === "error"), []);

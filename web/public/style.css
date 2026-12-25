@@ -500,3 +500,8 @@ pre { white-space: pre-wrap; font: .8rem/1.5 var(--mono); margin: 0; max-height:
 #idosorForm { display: grid; gap: .5rem; margin-top: .5rem; }
 #idosorForm label { display: grid; gap: .2rem; font-size: .85rem; }
 #idosorForm input, #idosorForm select { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+
+/* ── Munkalista ─────────────────────────────────────────────────────── */
+.munka-sor { font-size: .85rem; margin: .8rem 0 .2rem; }
+.munka-cim { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; text-align: left; color: var(--kek-tinta); cursor: pointer; }
+.munka-cim:hover { text-decoration: underline; }

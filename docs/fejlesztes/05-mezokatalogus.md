@@ -72,15 +72,15 @@ kizárja a valós beteget, adatvesztést okoz, mert a klinikus máshova írja be
 ## 5. A katalógus
 
 
-**907 változó**, 46 modulban.
+**909 változó**, 46 modulban.
 
 | Jellemző | Darab | Arány |
 |---|---:|---:|
 | levezetett (`computed`) | 48 | 5% |
 | előtöltött (`prefill`) | 6 | 1% |
 | tükör (`aliasOf`) | 12 | 1% |
-| beteg-azonosító (`phi`) | 2 | 0% |
-| szabad szöveg (`text`) | 46 | 5% |
+| beteg-azonosító (`phi`) | 3 | 0% |
+| szabad szöveg (`text`) | 47 | 5% |
 
 A szabad szöveges mezők aránya **5%** — a `docs/11-strukturalt-adat.md` célja legfeljebb 10%.
 
@@ -92,10 +92,11 @@ A szabad szöveges mezők aránya **5%** — a `docs/11-strukturalt-adat.md` cé
 | `addr.postcode` | Irányítószám | text | — | — | — | `addr.county` `addr.settlement` | — |
 | `addr.settlement` | Település | text | — | — | — | — | — |
 
-### `admin` — 3 mező
+### `admin` — 4 mező
 
 | Azonosító | Név | Típus | Egység | Tartomány | Levezetés | Feltölti ezeket | Jelölés |
 |---|---|---|---|---|---|---|---|
+| `munkalista.nyugta` | Munkalista-nyugta | text | — | — | — | — | `phi` sorozat |
 | `patient.age` | Életkor | quantity | a | 0–120 | `calc.age` | `diet.energyTarget` `lab.egfr` `rx.crcl` | — |
 | `patient.birthDate` | Születési dátum | date | — | — | — | `demog.birthYear` `patient.age` | `phi` |
 | `patient.taj` | TAJ-szám | text | — | — | — | — | `phi` `audit` |
@@ -598,7 +599,7 @@ A szabad szöveges mezők aránya **5%** — a `docs/11-strukturalt-adat.md` cé
 | `us.uta.pi.right` | Arteria uterina PI — jobb | quantity | 1 | 0–6 | — | — | sorozat |
 | `us.ys` | Szikzsák átmérője | quantity | mm | 1–20 | — | — | sorozat |
 
-### `lab` — 75 mező
+### `lab` — 76 mező
 
 | Azonosító | Név | Típus | Egység | Tartomány | Levezetés | Feltölti ezeket | Jelölés |
 |---|---|---|---|---|---|---|---|
@@ -653,6 +654,7 @@ A szabad szöveges mezők aránya **5%** — a `docs/11-strukturalt-adat.md` cé
 | `lab.ogtt.0` | OGTT — éhomi | quantity | mmol/L | 1–40 | — | — | sorozat |
 | `lab.ogtt.120` | OGTT — 120 perc | quantity | mmol/L | 1–40 | — | — | sorozat |
 | `lab.ogtt.60` | OGTT — 60 perc | quantity | mmol/L | 1–40 | — | — | sorozat |
+| `lab.ordered` | Megrendelt vizsgálatok | coded-multi | — | 55 kód | — | — | — |
 | `lab.plgf` | PlGF | quantity | ng/L | 0–10000 | — | — | sorozat |
 | `lab.plt` | Thrombocytaszám | quantity | 10*9/L | 0–1500 | — | `score.isth.dic` | sorozat |
 | `lab.prl` | Prolaktin | quantity | ug/L | 0–5000 | — | — | sorozat |
@@ -1225,7 +1227,7 @@ A szabad szöveges mezők aránya **5%** — a `docs/11-strukturalt-adat.md` cé
 
 ## 6. Lefedettség
 
-A tervezett **~4035** változóból **907** van meg (22.5%).
+A tervezett **~4035** változóból **909** van meg (22.5%).
 Ez szándékos: a mag **helyességét** bizonyítja, nem a lefedettséget. A hiányzó
 mezők felvétele mechanikus munka, amihez a `04-modul-csontvaz.md` adja az eljárást.
 

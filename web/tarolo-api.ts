@@ -27,8 +27,9 @@ import type { CaseState, Lang } from "../core/types.ts";
 import type { SecureCaseStore, Who } from "../core/store/biztonsagos.ts";
 import { recompute, setValue } from "../core/derive/engine.ts";
 import { DerivationGraph } from "../core/derive/graph.ts";
-import { caseView, meresIdeje } from "./api.ts";
+import { caseView, kozvetlenulIrhato, meresIdeje } from "./api.ts";
 import type { CaseView, PanaszKeszlet } from "./api.ts";
+import { NYUGTA } from "../core/munkalista/munkalista.ts";
 import type { DocumentRegistry } from "../core/docs/registry.ts";
 import {
   ertekelTorles, tanusitvany, visszavonasHatasa,
@@ -119,6 +120,7 @@ export async function writeValue(
   // 2. ÉRVÉNYESSÉG. A regiszter szabályai a naplózás ELŐTT futnak le.
   let proba: CaseState;
   try {
+    kozvetlenulIrhato(reg, req.id);
     proba = setValue(reg, before.state, req.id, req.value as never, {
       provenance: (req.provenance ?? "clinician") as never,
       scope: req.scope ?? null,
@@ -149,6 +151,31 @@ export async function writeValue(
       seq: w.seq,
     },
   };
+}
+
+/**
+ * ÁTVÉTEL — valaki látta a jelzést.
+ *
+ * Csak olyan tétel nyugtázható, ami ÉPP nyugtára vár: egy előre vagy találomra
+ * beküldött kulcs különben elnémítana egy jelzést, mielőtt megszólalna. Az
+ * átvevő nevét a kiszolgáló adja a bejelentkezésből, nem a kérés.
+ */
+export async function nyugtaz(
+  reg: Registry, store: SecureCaseStore, caseId: string, who: Who,
+  kulcs: string, nev: string,
+  lang: Lang = "hu", now = new Date().toISOString(), panasz: PanaszKeszlet | null = null,
+): Promise<StoreReply<CaseEnvelope> | { ok: false; status: 200; error: string }> {
+  const elotte = await readCase(reg, store, caseId, who, lang, now, panasz);
+  if (!elotte.ok) return elotte;
+  if (!elotte.body.munkalista.nyugtazatlan.some((x) => x.kulcs === kulcs)) {
+    return { ok: false, status: 200, error: "Ez a tétel már nem vár nyugtára. Frissítse az esetet." };
+  }
+  const w = await store.write(caseId, who, [{
+    op: "write", at: now, variableId: NYUGTA,
+    value: { value: kulcs, unit: null, t: now, recordedAt: now, provenance: "clinician", sourceRef: nev, scope: null },
+  }]);
+  if (!w.ok) return hiba(w.kind, w.why);
+  return readCase(reg, store, caseId, who, lang, now, panasz);
 }
 
 /**

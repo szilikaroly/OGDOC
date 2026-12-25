@@ -113,7 +113,7 @@ export function buildFormSpec(
   const virtualis = new Set(funkciok?.szakaszok.filter((x) => x.virtualis).map((x) => x.kulcs) ?? []);
   const byModule = new Map<string, FieldSpec[]>();
   for (const d of reg.all()) {
-    if (d.aliasOf) continue;                       // a mirror nem önálló mező
+    if (d.aliasOf || d.belso) continue;            // a mirror nem önálló mező, a belső nem űrlapmező
     const f = fieldOf(d, lang, reg);
     const cel = hozz?.mezo.get(d.id);
     if (cel) f.fn = cel.funkcio;

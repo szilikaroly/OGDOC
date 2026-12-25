@@ -8,12 +8,12 @@
 
 | | |
 |---|---:|
-| Regiszterbeli változó | **907** |
+| Regiszterbeli változó | **909** |
 | Kalkulátor | 48 |
 | ebből kapu mögött (`verified: false`) | **12** |
-| Teszt | **2025** |
-| Mag: fájl / sor | 170 / 45531 |
-| Teszt: fájl / sor | 90 / 22216 |
+| Teszt | **2041** |
+| Mag: fájl / sor | 171 / 45780 |
+| Teszt: fájl / sor | 91 / 22374 |
 | Dokumentum | 138 |
 | Regiszterfájl | 145 |
 
@@ -102,7 +102,7 @@ Ami az átvételt megállítja, tételenként:
 
 | Egység | Fájl | Sor |
 |---|---:|---:|
-| `core/ui/` | 10 | 2775 |
+| `core/ui/` | 10 | 2783 |
 | `core/calc/` | 4 | 2451 |
 | `core/interop/` | 6 | 2086 |
 | `core/us/` | 6 | 2060 |
@@ -150,7 +150,7 @@ Ami az átvételt megállítja, tételenként:
 | `core/eeszt/` | 1 | 317 |
 | `core/hianyzo/` | 2 | 314 |
 | `core/biobank/` | 1 | 303 |
-| `core/idosor/` | 2 | 294 |
+| `core/idosor/` | 2 | 301 |
 | `core/fedes/` | 1 | 279 |
 | `core/pacs/` | 1 | 268 |
 | `core/ocr/` | 1 | 265 |
@@ -159,6 +159,7 @@ Ami az átvételt megállítja, tételenként:
 | `core/endo/` | 1 | 221 |
 | `core/anamnezis/` | 1 | 220 |
 | `core/neo/` | 1 | 212 |
+| `core/munkalista/` | 1 | 210 |
 | `core/prom/` | 1 | 200 |
 | `core/mdr/` | 1 | 185 |
 | `core/jelentes/` | 1 | 167 |

@@ -67,6 +67,18 @@ export function egyIdopontraEgy(ertekek: Value[]): Value[] {
   return [...legjobb].sort((a, b) => a[0] - b[0]).map(([, v]) => v);
 }
 
+const terhessegAkkor = (state: CaseState, t: string) =>
+  (state.values["ctx.pregnant"] ?? []).filter((v) => Date.parse(v.t) <= Date.parse(t));
+
+/** Az eset, ahogy egy korábbi időpontban állt: a levezetett mezők akkorra számolva. */
+export function akkoriAllapot(reg: Registry, state: CaseState, t: string): CaseState {
+  const ismert = terhessegAkkor(state, t);
+  return recompute(reg, {
+    ...state, ctx: { ...state.ctx, now: t },
+    values: ismert.length ? { ...state.values, "ctx.pregnant": ismert } : state.values,
+  });
+}
+
 /**
  * Melyik referenciakontextus volt érvényes egy KORÁBBI időpontban.
  *
@@ -77,14 +89,9 @@ export function egyIdopontraEgy(ertekek: Value[]): Value[] {
 function akkoriKontextus(
   reg: Registry, state: CaseState, t: string,
 ): ReferenciaKontextus | null {
-  const mind = state.values["ctx.pregnant"] ?? [];
-  const ismert = mind.filter((v) => Date.parse(v.t) <= Date.parse(t));
-  const akkor = recompute(reg, {
-    ...state, ctx: { ...state.ctx, now: t },
-    values: { ...state.values, "ctx.pregnant": ismert.length ? ismert : mind },
-  });
+  const akkor = akkoriAllapot(reg, state, t);
   const k = referenciaKontextus(reg, akkor);
-  if (k === "nonpregnant") return ismert.length ? k : null;
+  if (k === "nonpregnant") return terhessegAkkor(state, t).length ? k : null;
   if (k?.startsWith("pregnancy.")) {
     const ga = resolve(reg, akkor, "ctx.ga");
     return typeof ga.value === "number" && ga.value >= 0 ? k : null;

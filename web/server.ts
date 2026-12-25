@@ -56,7 +56,7 @@ import { alapProfil, feladatNezet, loadFeladatok } from "../core/ui/feladat.ts";
 import { loadCsoportok } from "../core/auth/csoport.ts";
 import {
   archiveHealth, readCase, torlesElonezet, torlesVegrehajtas,
-  visszavonasElonezet, writeValue,
+  visszavonasElonezet, writeValue, nyugtaz,
 } from "./tarolo-api.ts";
 import {
   adminAttekintes, azonosit, belepes, betolt, en as enVegpont, felhasznaloAllapot,
@@ -371,6 +371,15 @@ const server = createServer(async (req, res) => {
       if (r.ok) return json(res, 200, { ok: true, ...r.body });
       // Az ÉRVÉNYESSÉGI elutasítás 200-as: a felületnek üzenetet kell mutatnia,
       // nem hibaoldalt. A JOGOSULTSÁGI elutasítás 403 — az más ügy.
+      return json(res, r.status, { ok: false, error: r.error, ...("kind" in r ? { kind: r.kind } : {}) });
+    }
+
+    if (path === "/api/nyugta" && req.method === "POST") {
+      if (!s.ok) return json(res, s.status, { error: s.error });
+      const b = await body(req) as { kulcs?: unknown };
+      if (typeof b.kulcs !== "string") return json(res, 400, { error: "hiányzó kulcs" });
+      const r = await nyugtaz(reg, store, CASE_ID, s.who, b.kulcs, s.actor.nev, lang, undefined, PANASZ);
+      if (r.ok) return json(res, 200, { ok: true, ...r.body });
       return json(res, r.status, { ok: false, error: r.error, ...("kind" in r ? { kind: r.kind } : {}) });
     }
 

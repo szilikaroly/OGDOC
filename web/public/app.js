@@ -818,6 +818,70 @@ function skalak(view) {
   }
 }
 
+/* ── MUNKALISTA — három sor, egy szerkezet; a sorrendet a mag adja ────── */
+function mezohozUgrik(id) {
+  const sor = document.querySelector(`.field[data-id="${CSS.escape(id)}"]`);
+  if (!sor) return;
+  const modul = sor.closest(".mod").dataset.modul;
+  modulNyit(modul, true);
+  funkcioValaszt(modul, sor.dataset.fn ?? "*", true);
+  sor.scrollIntoView({ block: "center" });
+  sor.querySelector("input, select, button")?.focus({ preventScroll: true });
+}
+
+function munkalistaKiir(m) {
+  const lista = $("#munkaList");
+  const nyitva = lista.querySelector("details")?.open ?? false;
+  lista.textContent = "";
+  const elem = (szulo, tag, cls, szoveg) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (szoveg != null) n.textContent = szoveg;
+    szulo.append(n);
+    return n;
+  };
+  const sorok = ["nyugtazatlan", "kintlevo", "atnezendo"];
+  if (sorok.every((s) => !m[s].length)) elem(lista, "p", "hint", T("munka.empty"));
+  for (const s of sorok) {
+    if (!m[s].length) continue;
+    elem(lista, "h3", "munka-sor", `${T("munka." + s)} (${m[s].length})`);
+    for (const x of m[s]) {
+      const d = elem(lista, "div", "adv munka");
+      d.dataset.kulcs = x.kulcs;
+      const cim = elem(d, "button", "munka-cim", x.cim);
+      cim.type = "button";
+      cim.addEventListener("click", () => mezohozUgrik(x.mezo));
+      if (x.ertek) elem(d, "div", "t", x.ertek);
+      elem(d, "div", "src", `${T("munka." + x.fajta)} · ` +
+        T("munka.age", { n: idokoz(Math.max(0, Date.now() - Date.parse(x.ota)) / 86_400_000) }));
+      if (s !== "nyugtazatlan") continue;
+      const b = elem(d, "button", "apro", T("munka.ack"));
+      b.type = "button";
+      b.setAttribute("aria-label", `${T("munka.ack")}: ${x.cim}`);
+      b.addEventListener("click", async () => {
+        b.disabled = true;
+        const r = await api(q("/api/nyugta"), {
+          method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ kulcs: x.kulcs }),
+        }).catch((e) => ({ ok: false, error: e.message }));
+        if (r.ok) return frissit(r);
+        b.disabled = false;
+        d.querySelector(".err")?.remove();
+        elem(d, "div", "err", r.error);
+      });
+    }
+    if (s === "nyugtazatlan") elem(lista, "p", "hint", T("munka.ackNote"));
+  }
+  if (m.nyugtazott.length) {
+    const d = elem(lista, "details", "idosor-uj");
+    d.open = nyitva;
+    elem(d, "summary", "", T("munka.acked", { n: m.nyugtazott.length }));
+    for (const x of m.nyugtazott) {
+      elem(d, "div", "src", `${x.cim}${x.ertek ? " " + x.ertek : ""} · ${x.ki} · ${mikor(x.mikor)}`);
+    }
+  }
+}
+
 /* ── IDŐSOR — egy mérés, egy kis ábra ────────────────────────────────────
    A pontokat, az akkori sávot, a pályát és a delta-checket a mag adja; itt
    csak rajzolunk. Minden ábrához tartozik táblázat, mert a pont helye
@@ -1193,6 +1257,7 @@ function paint(view) {
     return d;
   });
 
+  munkalistaKiir(view.munkalista);
   idosorKiir(view);
 
   fill("#suggestions", "#suggestionList", view.suggestions, (s) => {
