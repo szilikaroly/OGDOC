@@ -229,6 +229,16 @@
    "kulcs": "lab",
    "funkciok": [
     {
+     "kulcs": "rendeles",
+     "cim": {
+      "hu": "Megrendelés",
+      "en": "Orders"
+     },
+     "mezok": [
+      "lab.ordered"
+     ]
+    },
+    {
      "kulcs": "verkep",
      "cim": {
       "hu": "Vérkép",

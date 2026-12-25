@@ -42,6 +42,10 @@ rendszerre** a `provenance` + `confidence` burokkal (ld. `01-architektura.md`).
 | `SUPP` | 8 | `hx.supp.*` | szupplementáció, dózissal |
 | `EESZT_RISK` | 12 | `hx.eeszt.*` | hivatalos magyar várandós-rizikókódok |
 
+Négy `hx.eeszt.*` rizikókódot a rendszer a már felvett adatból **javasol**: korábbi koraszülés, többes
+terhesség, asszisztált reprodukció, szerhasználat. A javaslat elfogadásig nem adat, és a forrását kiírja.
+Szerhasználatnál csak az „igen” válaszból készül javaslat.
+
 ### 2.1 A háromállású válasz mint adattípus
 
 ```jsonc

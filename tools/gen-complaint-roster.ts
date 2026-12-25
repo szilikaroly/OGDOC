@@ -1,7 +1,7 @@
 /**
  * A panasz-névsor értékkészletének előállítása a panaszszótárból.
  *
- * A `compl.active` és a `compl.chief` értékkészlete NEM kézi lista: a szótár
+ * A `compl.active`, a `compl.chief` és a `compl.denied` értékkészlete NEM kézi lista: a szótár
  * (`registry/complaints/`) a forrás. Ez a generátor írja be a regiszterfájlba,
  * és a `--check` kapcsolóval ugyanez ellenőrzi, hogy nem csúszott-e szét.
  *
@@ -14,7 +14,7 @@ import { loadComplaints } from "../core/complaints/registry.ts";
 import type { VariableDef } from "../core/types.ts";
 
 const FILE = "registry/variables/01-panaszok.json";
-const ROSTERS = ["compl.active", "compl.chief"];
+const ROSTERS = ["compl.active", "compl.chief", "compl.denied"];
 
 const dict = loadComplaints("registry/complaints");
 const want = dict.valueSet();

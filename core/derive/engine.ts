@@ -4,7 +4,7 @@
  * A három mechanizmus klinikailag élesen különbözik, és a motor nem mossa össze
  * őket.  (ld. docs/02-valtozo-regiszter.md)
  */
-import type { CaseState, Value, VariableDef, Provenance } from "../types.ts";
+import type { CaseState, PrefillSource, Value, VariableDef, Provenance } from "../types.ts";
 import type { Registry } from "../registry.ts";
 import { DerivationGraph } from "./graph.ts";
 import { durationMs, resolve, rosterOf, scopesOf, usable } from "./resolve.ts";
@@ -40,6 +40,8 @@ export function suggestPrefills(reg: Registry, state: CaseState): Suggestion[] {
 
     for (const src of dv.from) {
       const s = fromSource(reg, state, def, src);
+      // Amit már ugyanezzel az értékkel elfogadtak, azt nem kínáljuk fel újra.
+      if (s && existing.state === "ok" && existing.value === s.value) break;
       if (s) { out.push(s); break; }        // az első találó forrás nyer (sorrend = precedencia)
     }
   }
@@ -48,7 +50,7 @@ export function suggestPrefills(reg: Registry, state: CaseState): Suggestion[] {
 
 function fromSource(
   reg: Registry, state: CaseState, def: VariableDef,
-  src: { source: string; policy: string; value?: unknown; maxAge?: string | null },
+  src: PrefillSource,
 ): Suggestion | null {
   if (src.source === "self.previousVisit") {
     const prev = state.previousVisit?.[def.id];
@@ -67,7 +69,12 @@ function fromSource(
 
   if (src.policy === "implies") {
     const trigger = usable(reg, state, src.source);
-    if (trigger === true || trigger === "pos") {
+    const all = src.when
+      ? src.when.op === "in"
+        ? Array.isArray(src.when.value) && src.when.value.includes(trigger)
+        : trigger === src.when.value
+      : trigger === true || trigger === "pos";
+    if (all) {
       return {
         id: def.id, value: src.value, sourceRef: src.source,
         policy: src.policy, note: `következik ebből: ${src.source}`,

@@ -47,13 +47,16 @@ import { loadDocuments } from "../core/docs/registry.ts";
 import { coverage, LANGS, SOURCE_LANG, UI } from "../core/i18n.ts";
 import type { Lang } from "../core/types.ts";
 import { docFor, formSpec } from "./api.ts";
+import { loadComplaints } from "../core/complaints/registry.ts";
+import { loadPanaszSzabalyok } from "../core/complaints/jelzesek.ts";
+import { loadDeltaKeszlet } from "../core/idosor/delta.ts";
 import { loadModulcimek } from "../core/ui/modulcimek.ts";
 import { loadFunkciok } from "../core/ui/funkciok.ts";
 import { alapProfil, feladatNezet, loadFeladatok } from "../core/ui/feladat.ts";
 import { loadCsoportok } from "../core/auth/csoport.ts";
 import {
   archiveHealth, readCase, torlesElonezet, torlesVegrehajtas,
-  visszavonasElonezet, writeValue,
+  visszavonasElonezet, writeValue, nyugtaz,
 } from "./tarolo-api.ts";
 import {
   adminAttekintes, azonosit, belepes, betolt, en as enVegpont, felhasznaloAllapot,
@@ -100,6 +103,13 @@ if (issues.length) {
  * másik azonosítóra ugyanazok a cselekvők már nem kapnak jogot.
  */
 const CASE_ID = process.env.OGDOC_CASE ?? "eset-demo";
+
+/** A panaszszótár és az (aláíratlan) jelzési szabályok — l. core/complaints/jelzesek.ts. */
+const PANASZ = {
+  dict: loadComplaints(join(ROOT, "registry", "complaints")),
+  szabalyok: loadPanaszSzabalyok(join(ROOT, "registry", "panaszjelzes", "szabalyok.json")),
+  delta: loadDeltaKeszlet(join(ROOT, "registry", "labor", "delta-check.json")),
+};
 
 const docs = loadDocuments(join(ROOT, "registry", "documents", "core.json"));
 // A MODULCÍMEK ADATBÓL JÖNNEK. A felület eddig a nyers kulcsot írta ki.
@@ -342,7 +352,7 @@ const server = createServer(async (req, res) => {
 
     if (path === "/api/case") {
       if (!s.ok) return json(res, s.status, { error: s.error });
-      const r = await readCase(reg, store, CASE_ID, s.who, lang);
+      const r = await readCase(reg, store, CASE_ID, s.who, lang, undefined, PANASZ);
       return r.ok
         ? json(res, 200, { ...r.body, actor: s.actor.nev, roles: s.actor.roles })
         : json(res, r.status, { error: r.error, kind: r.kind });
@@ -350,13 +360,26 @@ const server = createServer(async (req, res) => {
 
     if (path === "/api/value" && req.method === "POST") {
       if (!s.ok) return json(res, s.status, { error: s.error });
-      const b = await body(req) as { id?: string; value?: unknown; provenance?: string };
+      const b = await body(req) as
+        { id?: string; value?: unknown; provenance?: string; scope?: unknown; t?: unknown };
       if (typeof b.id !== "string") return json(res, 400, { error: "hiányzó id" });
+      if (b.scope != null && typeof b.scope !== "string") return json(res, 400, { error: "hibás scope" });
+      if (b.t != null && typeof b.t !== "string") return json(res, 400, { error: "hibás időpont" });
       const r = await writeValue(reg, store, CASE_ID, s.who,
-        { id: b.id, value: b.value, provenance: b.provenance }, lang);
+        { id: b.id, value: b.value, provenance: b.provenance, scope: b.scope, t: b.t },
+        lang, undefined, PANASZ);
       if (r.ok) return json(res, 200, { ok: true, ...r.body });
       // Az ÉRVÉNYESSÉGI elutasítás 200-as: a felületnek üzenetet kell mutatnia,
       // nem hibaoldalt. A JOGOSULTSÁGI elutasítás 403 — az más ügy.
+      return json(res, r.status, { ok: false, error: r.error, ...("kind" in r ? { kind: r.kind } : {}) });
+    }
+
+    if (path === "/api/nyugta" && req.method === "POST") {
+      if (!s.ok) return json(res, s.status, { error: s.error });
+      const b = await body(req) as { kulcs?: unknown };
+      if (typeof b.kulcs !== "string") return json(res, 400, { error: "hiányzó kulcs" });
+      const r = await nyugtaz(reg, store, CASE_ID, s.who, b.kulcs, s.actor.nev, lang, undefined, PANASZ);
+      if (r.ok) return json(res, 200, { ok: true, ...r.body });
       return json(res, r.status, { ok: false, error: r.error, ...("kind" in r ? { kind: r.kind } : {}) });
     }
 
