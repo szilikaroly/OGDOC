@@ -14,7 +14,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomBytes } from "node:crypto";
@@ -30,6 +30,7 @@ import {
   type CareRelation,
 } from "../core/store/hozzaferes.ts";
 import type { KeyRef } from "../core/crypto/types.ts";
+import { FileHorgonyTar } from "../core/pilot/horgony.ts";
 
 const NOW = "2026-09-04T10:00:00.000Z";
 const now = () => NOW;
@@ -492,4 +493,70 @@ test("az üres archívum ÉRVÉNYES állapot, de a hiányt kimondja", () => {
   const r = verifySealedChain([]);
   assert.equal(r.ok, true);
   assert.match(r.why, /a szállítmány veszett el, nem az eset volt üres/);
+});
+
+/* ══ 5. EGYIDEJŰ ÉS FÉLBESZAKADT MENTÉS ════════════════════════════════ */
+
+function fajlosTarolo() {
+  const dir = mkdtempSync(join(tmpdir(), "ogdoc-tarolo-"));
+  const s = new SecureCaseStore({
+    archive: new FileArchive(join(dir, "esetek")), keys: keyStore(), sink: memorySink(),
+    relations: REL, now, horgony: new FileHorgonyTar(join(dir, "horgony")) });
+  return { s, fajl: join(dir, "esetek", "eset-1.jsonl") };
+}
+const pulzus = (v: number) =>
+  [{ op: "write" as const, at: NOW, variableId: "vitals.pulse", value: val(v) }];
+
+test("az EGYIDEJŰ mentések mind megmaradnak, és az eset olvasható", async () => {
+  const { s } = fajlosTarolo();
+  const olvasasok: Array<Promise<{ ok: boolean }>> = [];
+  const irasok = Array.from({ length: 12 }, (_, i) => {
+    olvasasok.push(s.read("eset-1", ANNA));
+    return s.write("eset-1", ANNA, pulzus(60 + i));
+  });
+  const w = await Promise.all(irasok);
+  assert.deepEqual(w.map((x) => x.ok && x.seq), Array.from({ length: 12 }, (_, i) => i + 1));
+  assert.ok((await Promise.all(olvasasok)).every((r) => r.ok),
+    "a mentés közbeni olvasás nem jelezhet adatvesztést");
+  const r = await s.read("eset-1", ANNA);
+  assert.equal(r.ok && r.entries, 12);
+});
+
+test("egy elbukott mentés nem akasztja meg a sorban utána állót", async () => {
+  let elso = true;
+  const jo = memorySink();
+  const { s } = mk({ sink: { op: (e) => jo.op(e), audit(e) {
+    if (elso) { elso = false; throw new Error("az auditnapló nem elérhető"); }
+    jo.audit(e);
+  } } });
+  const [a, b] = await Promise.allSettled([
+    s.write("eset-1", ANNA, pulzus(80)), s.write("eset-1", ANNA, pulzus(81))]);
+  assert.equal(a.status, "rejected");
+  assert.equal(b.status === "fulfilled" && b.value.ok, true);
+});
+
+test("CSONKA UTOLSÓ SOR után a következő mentés megmarad", async () => {
+  const { s, fajl } = fajlosTarolo();
+  await s.write("eset-1", ANNA, pulzus(80));
+  const ep = readFileSync(fajl, "utf8");
+  const toredek = ep.slice(0, 60);
+  writeFileSync(fajl, ep + toredek);
+
+  for (const v of [81, 82]) {
+    assert.equal((await s.write("eset-1", ANNA, pulzus(v))).ok, true);
+  }
+  const r = await s.read("eset-1", ANNA);
+  assert.deepEqual(r.ok && r.state.values["vitals.pulse"].map((v) => v.value), [80, 81, 82]);
+  assert.equal(readFileSync(`${fajl}.csonka`, "utf8"), toredek + "\n",
+    "a félbeszakadás nyoma megmarad");
+});
+
+test("ha csak a SORVÉGE hiányzik, a bejegyzés teljes, és megmarad", async () => {
+  const { s, fajl } = fajlosTarolo();
+  await s.write("eset-1", ANNA, pulzus(80));
+  writeFileSync(fajl, readFileSync(fajl, "utf8").trimEnd());
+  assert.equal((await s.write("eset-1", ANNA, pulzus(81))).ok, true);
+  const r = await s.read("eset-1", ANNA);
+  assert.equal(r.ok && r.entries, 2);
+  assert.equal(existsSync(`${fajl}.csonka`), false);
 });

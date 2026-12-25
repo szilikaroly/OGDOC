@@ -190,7 +190,7 @@ export function setValue(
     );
   }
 
-  const bad = violates(target, value);
+  const bad = violates(target, value, state.ctx.now);
   if (bad) throw new Error(`${primary}: ${bad}`);
 
   // KI MONDHATJA. A `provenanceAllowed` eddig díszítés volt: a típusban ott
@@ -274,13 +274,23 @@ export function setValue(
   };
 }
 
+const DATUM = /^\d{4}-\d{2}-\d{2}$/;
+const IDOPONT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})?$/;
+
+/** A `Date.parse` a február 30-át némán március 2-ára görgeti — ezt itt elkapjuk. */
+function letezoNap(s: string): boolean {
+  const nap = new Date(`${s.slice(0, 10)}T00:00:00Z`);
+  return Number.isFinite(Date.parse(s)) && Number.isFinite(nap.getTime())
+    && nap.toISOString().slice(0, 10) === s.slice(0, 10);
+}
+
 /**
  * Tartomány- és kódszótár-ellenőrzés. A `domain.min/max` és a `valueSet` a
  * regiszterben van — a motor itt kényszeríti ki, hogy ne kelljen minden
  * felületnek külön megtennie.  A `plausible` sáv NEM itt dől el: az csak
  * megerősítést kérő figyelmeztetés, nem elutasítás.
  */
-function violates(def: VariableDef, value: unknown): string | null {
+function violates(def: VariableDef, value: unknown, now: string): string | null {
   if (value == null) return "üres érték nem rögzíthető — a hiányzó adat nem érték";
 
   if (def.datatype === "quantity") {
@@ -290,6 +300,19 @@ function violates(def: VariableDef, value: unknown): string | null {
     const d = def.domain;
     if (d?.min != null && value < d.min) return `${value} < megengedett minimum (${d.min})`;
     if (d?.max != null && value > d.max) return `${value} > megengedett maximum (${d.max})`;
+  }
+
+  if (def.datatype === "date" || def.datatype === "datetime") {
+    const minta = def.datatype === "date" ? DATUM : IDOPONT;
+    if (typeof value !== "string" || !minta.test(value) || !letezoNap(value)) {
+      return `${def.datatype === "date" ? "dátumot (ÉÉÉÉ-HH-NN)" : "időpontot (ÉÉÉÉ-HH-NNTóó:pp)"} ` +
+             `vár, ez érkezett: ${JSON.stringify(value)}`;
+    }
+    // EGY NAP TŰRÉS: a „most” UTC-ben áll, a dátum viszont helyi naptári nap,
+    // és éjfél után az már holnapinak látszana.
+    if (def.domain?.past && Date.parse(value) > Date.parse(now) + 86_400_000) {
+      return `${value} a jövőben van — ez a mező csak megtörtént eseményt rögzít`;
+    }
   }
 
   // A kódkészlet a regiszterből jön, nem a motorból. A háromállapotú mező is

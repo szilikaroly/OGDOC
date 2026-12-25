@@ -117,9 +117,12 @@ export async function writeValue(
   if (!before.ok) return hiba(before.kind, before.why);
 
   // 2. ÉRVÉNYESSÉG. A regiszter szabályai a naplózás ELŐTT futnak le.
+  //    A „most” a KÉRÉS ideje. A visszajátszott állapoté az előző bejegyzésé
+  //    (első írásnál üres), és az értékre az kerülne mérési időként.
+  const most: CaseState = { ...before.state, ctx: { ...before.state.ctx, now } };
   let proba: CaseState;
   try {
-    proba = setValue(reg, before.state, req.id, req.value as never, {
+    proba = setValue(reg, most, req.id, req.value as never, {
       provenance: (req.provenance ?? "clinician") as never,
     });
   } catch (e) {

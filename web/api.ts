@@ -19,7 +19,7 @@ import { CALCULATORS, CALC_BY_ID } from "../core/calc/defs.ts";
 import { runCalc } from "../core/calc/run.ts";
 import { interactionCount, visibleFields } from "../core/ui/disclosure.ts";
 import { needsConfirmation, patientSummary, recommendations } from "../core/ui/output.ts";
-import { meresek, type MeresErtekeles } from "../core/ui/meres.ts";
+import { meresek, meresTeendok, type MeresErtekeles } from "../core/ui/meres.ts";
 
 export interface ValueView {
   id: string;
@@ -88,14 +88,23 @@ export function caseView(reg: Registry, state: CaseState, lang: "hu" | "en" = "h
           missing: r.missing, reason: r.reason };
   });
 
+  const mertek = meresek(reg, state, lang);
+
   return {
     ctx: state.ctx,
     visible: [...visibleFields(reg, state)].sort(),
     effort: interactionCount(reg, state),
     patient: patientSummary(reg, state, lang).map((p) => ({ id: p.id, text: p.text, tone: p.tone })),
-    advice: recommendations(reg, state, lang).map((r) => ({
-      kind: r.kind, text: r.text, urgency: r.urgency, from: r.from, fromLabel: r.fromLabel,
-    })),
+    // A KRITIKUS MÉRÉS IS TEENDŐ, és elöl áll. A `recommendations` csak a
+    // kódolt leletekből dolgozik: egy 172/114-es vérnyomásról hallgatna.
+    advice: [
+      ...meresTeendok(reg, state, mertek.map((m) => m.id), lang).map((t) => ({
+        kind: "advice", text: t.text, urgency: t.urgency, from: t.id, fromLabel: t.label,
+      })),
+      ...recommendations(reg, state, lang).map((r) => ({
+        kind: r.kind, text: r.text, urgency: r.urgency, from: r.from, fromLabel: r.fromLabel,
+      })),
+    ],
     confirm: needsConfirmation(reg, state, lang).map((c) => ({
       id: c.id, label: c.label, value: c.value, wouldAffect: c.wouldAffect,
     })),
@@ -104,7 +113,7 @@ export function caseView(reg: Registry, state: CaseState, lang: "hu" | "en" = "h
       id: s.id, value: s.value, note: s.note, sourceRef: s.sourceRef,
     })),
     calc,
-    meresek: meresek(reg, state, lang).map((m) => ({
+    meresek: mertek.map((m) => ({
       id: m.id, allapot: m.allapot, value: m.value, unit: m.unit, sav: m.sav,
       kontextus: m.kontextus, verification: m.verification, miert: m.miert,
     })),

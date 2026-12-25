@@ -38,7 +38,9 @@
         "plausible": { "type": ["array", "null"], "items": { "type": ["number", "null"] }, "minItems": 2, "maxItems": 2,
                        "description": "Ezen kívül: visszakérdezés, de elfogadható." },
         "critical": { "type": ["array", "null"], "items": { "type": ["number", "null"] }, "minItems": 2, "maxItems": 2,
-                      "description": "Ezen túl: azonnali klinikai jelzés." }
+                      "description": "Ezen túl: azonnali klinikai jelzés." },
+        "past": { "type": "boolean",
+                  "description": "Csak megtörtént eseményt rögzít: jövőbeli dátum nem írható be." }
       }
     },
     "valueSet": {
