@@ -1049,9 +1049,9 @@ function idosorKiir(view) {
     if (dc?.allapot === "kivul") {
       resz("t", T("delta.detail", { v: (dc.valtozas > 0 ? "+" : "−") + szam(Math.abs(dc.valtozas), 0),
         i: idokoz(dc.nap), a: "−" + Math.abs(dc.hatar[0]), f: dc.hatar[1] }));
-      resz("t", T("delta.action"));
+      resz("t", T(dc.csoport === "vitalis" ? "delta.actionVital" : "delta.action"));
       if (dc.szulesKozben) resz("t", T("delta.birth"));
-      if (dc.alairatlan) resz("src", `${T("jelzes.alairatlan")} · ${T("jelzes.osszevetendo")} ${dc.forras}`);
+      if (dc.alairatlan) resz("src", T("jelzes.alairatlan") + (dc.forras ? ` · ${T("jelzes.osszevetendo")} ${dc.forras}` : ""));
     } else if (dc && dc.nap > dc.maxNap) resz("src", T("delta.old", { n: dc.maxNap }));
     if (s.verification && s.verification !== "primary") resz("src", T("idosor.unchecked"));
     if (s.kihagyva) resz("src", T("idosor.skipped", { n: s.kihagyva }));

@@ -14,9 +14,6 @@
  *   · ugras       a delta-check (ALÁÍRATLAN) határán kívüli változás;
  *   · azonosIdo   ugyanarra az időpontra más forrás más értéket ad, és a
  *                 később érkezett nem váltotta a korábbit.
- *
- * AMIT EZ NEM FOG MEG: a vitális értékek hirtelen ugrását. Arra nincs felvett
- * határ, és azt klinikus dönti el.
  */
 import type { CaseState } from "../types.ts";
 import type { Registry } from "../registry.ts";
