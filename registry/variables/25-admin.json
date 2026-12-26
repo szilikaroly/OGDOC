@@ -57,6 +57,34 @@
     }
   },
   {
+    "id": "patient.name",
+    "version": 1,
+    "status": "active",
+    "label": {
+      "hu": "A beteg neve",
+      "en": "Patient name"
+    },
+    "module": "admin",
+    "datatype": "text",
+    "phi": true,
+    "audit": true,
+    "provenanceAllowed": [
+      "clinician",
+      "imported"
+    ],
+    "documentation": {
+      "definition": {
+        "hu": "A beteg viselt neve. Közvetlen azonosító: az exportból és a lekérdezőből kimarad."
+      },
+      "whyItMatters": {
+        "hu": "A beteget a neve és a születési dátuma együtt azonosítja a képernyőn. A név önmagában nem elég."
+      },
+      "pitfalls": {
+        "hu": "A betegé, nem az eseté: javítása a beteg minden esetében egyszerre látszik."
+      }
+    }
+  },
+  {
     "id": "patient.taj",
     "version": 1,
     "status": "active",

@@ -83,9 +83,24 @@ async function api(path, init = {}) {
     const err = new Error(body.error || `${path}: ${r.status}`);
     err.status = r.status;
     err.kind = body.kind;
+    err.body = body;
     throw err;
   }
   return body;
+}
+
+const postJson = (path, adat) => api(q(path), {
+  method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(adat) });
+
+/** Melyik eset van nyitva. Az oldal életében NEM változik: másik eset másik oldalbetöltés. */
+const ESET = new URLSearchParams(location.search).get("eset");
+/** Minden írás kimondja, melyik esetre szól. */
+const esetPost = (path, adat) => postJson(path, { eset: ESET, ...adat });
+function esetUrl(eset, mezo) {
+  const u = new URL("/", location.href);
+  u.searchParams.set("eset", eset);
+  if (mezo) u.searchParams.set("mezo", mezo);
+  return u.pathname + u.search;
 }
 
 function showDenied(e) { const b = $("#denied"); if (b) { b.textContent = e.message; b.hidden = false; } }
@@ -706,10 +721,7 @@ function keres(q) {
 /** Mentés. Igaz, ha a rendszer elfogadta; ha nem, az ok a mező alatt látszik. */
 async function ment(f, value, row, scope = null, t = null) {
   row.querySelectorAll(".err").forEach((n) => n.remove());
-  const r = await api(q("/api/value"), {
-    method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ id: f.id, value, ...(scope ? { scope } : {}), ...(t ? { t } : {}) }),
-  });
+  const r = await esetPost("/api/value", { id: f.id, value, ...(scope ? { scope } : {}), ...(t ? { t } : {}) });
   if (!r.ok) {
     // Az ok látszódjon, ÉS a mező ne mutasson olyan értéket, amit a rendszer
     // nem tárol: az elutasított szám a mezőben hagyva rögzültnek látszik.
@@ -872,8 +884,30 @@ function mezohozUgrik(id) {
   const modul = sor.closest(".mod").dataset.modul;
   modulNyit(modul, true);
   funkcioValaszt(modul, sor.dataset.fn ?? "*", true);
+  // Behozott értéknél a szülő kérdés megválaszolatlan lehet, és a sor rejtve marad: aki ide ugrik, lássa.
+  sor.hidden = false;
   sor.scrollIntoView({ block: "center" });
   sor.querySelector("input, select, button")?.focus({ preventScroll: true });
+}
+
+const MUNKA_SOROK = ["nyugtazatlan", "kintlevo", "atnezendo"];
+
+function elem(szulo, tag, cls, szoveg) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (szoveg != null) n.textContent = szoveg;
+  szulo.append(n);
+  return n;
+}
+
+/** Egy tétel törzse: érték, trend és mérési gyanú, kor. Az eset és a közös lista is ezt írja ki. */
+function munkaTetel(d, x, forras) {
+  d.dataset.kulcs = x.kulcs;
+  if (x.ertek) elem(d, "div", "t", x.ertek);
+  const trend = x.fajta === "kritikus" || x.fajta === "beteg" ? trendSor(forras, x.mezo, x.ota) : null;
+  if (trend) d.append(trend);
+  elem(d, "div", "src", `${T("munka." + x.fajta)} · ` +
+    T("munka.age", { n: idokoz(Math.max(0, Date.now() - Date.parse(x.ota)) / 86_400_000) }));
 }
 
 function munkalistaKiir(view) {
@@ -881,39 +915,24 @@ function munkalistaKiir(view) {
   const lista = $("#munkaList");
   const nyitva = lista.querySelector("details")?.open ?? false;
   lista.textContent = "";
-  const elem = (szulo, tag, cls, szoveg) => {
-    const n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (szoveg != null) n.textContent = szoveg;
-    szulo.append(n);
-    return n;
-  };
-  const sorok = ["nyugtazatlan", "kintlevo", "atnezendo"];
+  const sorok = MUNKA_SOROK;
   if (sorok.every((s) => !m[s].length)) elem(lista, "p", "hint", T("munka.empty"));
   for (const s of sorok) {
     if (!m[s].length) continue;
     elem(lista, "h3", "munka-sor", `${T("munka." + s)} (${m[s].length})`);
     for (const x of m[s]) {
       const d = elem(lista, "div", "adv munka");
-      d.dataset.kulcs = x.kulcs;
       const cim = elem(d, "button", "munka-cim", x.cim);
       cim.type = "button";
       cim.addEventListener("click", () => mezohozUgrik(x.mezo));
-      if (x.ertek) elem(d, "div", "t", x.ertek);
-      const trend = x.fajta === "kritikus" || x.fajta === "beteg" ? trendSor(view, x.mezo, x.ota) : null;
-      if (trend) d.append(trend);
-      elem(d, "div", "src", `${T("munka." + x.fajta)} · ` +
-        T("munka.age", { n: idokoz(Math.max(0, Date.now() - Date.parse(x.ota)) / 86_400_000) }));
+      munkaTetel(d, x, view);
       if (s !== "nyugtazatlan") continue;
       const b = elem(d, "button", "apro", T("munka.ack"));
       b.type = "button";
       b.setAttribute("aria-label", `${T("munka.ack")}: ${x.cim}`);
       b.addEventListener("click", async () => {
         b.disabled = true;
-        const r = await api(q("/api/nyugta"), {
-          method: "POST", headers: { "content-type": "application/json" },
-          body: JSON.stringify({ kulcs: x.kulcs }),
-        }).catch((e) => ({ ok: false, error: e.message }));
+        const r = await esetPost("/api/nyugta", { kulcs: x.kulcs }).catch((e) => ({ ok: false, error: e.message }));
         if (r.ok) return frissit(r);
         b.disabled = false;
         d.querySelector(".err")?.remove();
@@ -1073,6 +1092,10 @@ $("#idosorForm").addEventListener("submit", async (ev) => {
    Terhes-e, hányadik hét, terminus, többes — mindig látszik, mert minden
    más ezen múlik. A címkék a regiszterből (FIELD_BY_ID), az értékek a
    nézetből; a felület csak formáz. Ha nincs kontextus, azt mondja ki. */
+function terhessegiKor(het) {
+  const w = Math.floor(het), d = Math.round((het - w) * 7);
+  return T("ctx.weeksDays", { w, d: d === 7 ? 6 : d });
+}
 const KONTEXTUS_MEZOK = ["ctx.pregnant", "ctx.ga", "ctx.edd", "ctx.lmp", "ctx.multiple", "ctx.encounter"];
 function kontextusKiir(view) {
   const csik = $("#kontextusCsik");
@@ -1087,8 +1110,7 @@ function kontextusKiir(view) {
     if (!f || !v || v.value == null || v.value === "") continue;
     let ertek;
     if (id === "ctx.ga" && typeof v.value === "number") {
-      const w = Math.floor(v.value), d = Math.round((v.value - w) * 7);
-      ertek = T("ctx.weeksDays", { w, d: d === 7 ? 6 : d });
+      ertek = terhessegiKor(v.value);
     } else if (f.options) {
       ertek = f.options.find((o) => String(o.code) === String(v.value))?.label ?? String(v.value);
     } else ertek = String(v.value).slice(0, 16).replace("T", " ");
@@ -1208,6 +1230,7 @@ function paint(view) {
   skalak(view);
   trendek(view);
   kontextusKiir(view);
+  betegSavKiir(view);
 
   const e = view.effort;
   fillNodes($("#effort"), T("effort.summary"),
@@ -1253,12 +1276,9 @@ function paint(view) {
     btn.className = "apro";
     btn.textContent = T("form.confirm");
     btn.addEventListener("click", async () => {
-      const r = await api(q("/api/value"), {
-        method: "POST", headers: { "content-type": "application/json" },
-        // A megerősített mérés ideje a mérésé, nem a gombnyomásé.
-        body: JSON.stringify({ id: c.id, value: c.value, provenance: "clinician",
-          ...(FIELD_BY_ID.get(c.id)?.idosoros ? { t: c.t } : {}) }),
-      });
+      // A megerősített mérés ideje a mérésé, nem a gombnyomásé.
+      const r = await esetPost("/api/value", { id: c.id, value: c.value, provenance: "clinician",
+        ...(FIELD_BY_ID.get(c.id)?.idosoros ? { t: c.t } : {}) });
       if (r.ok) frissit(r);
     });
     d.append(btn);
@@ -1330,10 +1350,7 @@ function paint(view) {
     btn.className = "apro";
     btn.textContent = T("form.accept");
     btn.addEventListener("click", async () => {
-      const r = await api(q("/api/value"), {
-        method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ id: s.id, value: s.value, provenance: "prefilled" }),
-      });
+      const r = await esetPost("/api/value", { id: s.id, value: s.value, provenance: "prefilled" });
       if (r.ok) frissit(r);
     });
     d.append(btn);
@@ -1354,6 +1371,7 @@ async function belepoMutat(kapu) {
   $("#csereUrlap").hidden = true;
   $("#belepoUrlap").hidden = false;
   document.querySelector("main").hidden = true;
+  $("#betegLap").hidden = true;
   if (kapu) {
     $("#belepoKapu").textContent = `${kapu.osszefoglalo}. ` +
       (kapu.feltetelek.find((f) => f.id === "alapertelmezettJelszo")?.allapot === "hianyzik"
@@ -1594,11 +1612,191 @@ async function adminRajzol() {
   for (const b of $$("[data-old]")) b.addEventListener("click", hibaval(() => adminPost("/api/admin/felhasznalo/allapot", { id: b.dataset.old, allapot: "aktiv" })));
 }
 
+/* ── BETEGEK LAPJA ────────────────────────────────────────────────────
+   A lista csak azt mutatja, amit a bejelentkezett felhasználó meg is nyithat;
+   ezt a kiszolgáló dönti el. A szűrés itt történik, hogy a keresett név vagy
+   TAJ-szám ne kerüljön kérésbe és naplóba. */
+let LISTA = null;
+
+const tajAlak = (t) => String(t).replace(/^(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3");
+const betegNev = (e) => e.mezok?.["patient.name"] ?? T("beteg.noName");
+const opcioNev = (id, kod) => { const f = FIELD_BY_ID.get(id); return f ? opcioCim(f, kod) : String(kod); };
+function szuletesKor(ertek) {
+  const kor = ertek("patient.age"), szul = ertek("patient.birthDate");
+  return szul ? `${szul}${kor != null ? ` (${T("beteg.years", { n: kor })})` : ""}` : T("beteg.noBirth");
+}
+
+function listaKiir() {
+  const kell = norm($("#betegKeres").value).split(/\s+/).filter(Boolean);
+  const szamjegy = $("#betegKeres").value.replace(/[\s-]/g, "");
+  const jo = LISTA.esetek.filter((e) => {
+    const m = e.mezok ?? {};
+    if (/^\d{3,}$/.test(szamjegy) && String(m["patient.taj"] ?? "").includes(szamjegy)) return true;
+    const hol = norm([betegNev(e), m["patient.birthDate"], e.hely, e.eset].join(" "));
+    // Egy-két számjegy csak önálló számként talál: a „Szülőágy 3” ne hozza a márciusi születésűeket.
+    const szavak = hol.split(/[^\p{L}\p{N}]+/u);
+    return kell.every((k) => (/^\d{1,2}$/.test(k) ? szavak.includes(k) : hol.includes(k)));
+  });
+  $("#betegDb").textContent = T(kell.length ? "beteg.countFiltered" : "beteg.count", { n: jo.length, m: LISTA.esetek.length });
+  const doboz = $("#betegTabla");
+  doboz.textContent = "";
+  if (!jo.length) elem(doboz, "p", "ures", T(kell.length ? "beteg.noMatch" : "beteg.none"));
+  else {
+    const t = elem(doboz, "table", "beteg-tabla");
+    const fej = t.createTHead().insertRow();
+    for (const k of ["beteg.patient", "beteg.place", "beteg.status", "beteg.waiting"]) elem(fej, "th", "", T(k)).scope = "col";
+    const torzs = t.createTBody();
+    for (const e of jo) {
+      const m = e.mezok ?? {}, tr = torzs.insertRow();
+      tr.dataset.eset = e.eset;
+      const nev = tr.insertCell();
+      elem(nev, "a", "beteg-nev", betegNev(e)).href = esetUrl(e.eset);
+      elem(nev, "div", "src", szuletesKor((id) => m[id]) + (m["patient.taj"] ? ` · ${T("beteg.taj")} ${tajAlak(m["patient.taj"])}` : ""));
+      if (e.tobbNyitott) elem(nev, "span", "jel nyitott", T("beteg.multiple"));
+      const hely = tr.insertCell();
+      hely.append(e.hely);
+      elem(hely, "div", "src", T("beteg.since", { t: mikor(e.felvetel) }));
+      const all = tr.insertCell();
+      if (m["ctx.ga"] != null) elem(all, "div", "", terhessegiKor(m["ctx.ga"]));
+      if (m["ctx.encounter"]) elem(all, "div", "src", opcioNev("ctx.encounter", m["ctx.encounter"]));
+      const var_ = tr.insertCell();
+      if (e.hiba) { elem(var_, "div", "err", `${T("beteg.unreadable")}: ${e.hiba}`); continue; }
+      let van = false;
+      for (const s of MUNKA_SOROK) {
+        const n = LISTA.munka[s].filter((x) => x.eset === e.eset).length;
+        if (!n) continue;
+        van = true;
+        elem(var_, "div", s === "nyugtazatlan" ? "var-surgos" : "", `${T("munka." + s)}: ${n}`);
+      }
+      if (!van) elem(var_, "span", "src", T("beteg.nothing"));
+    }
+  }
+}
+
+function kozosMunkaKiir() {
+  const doboz = $("#kozosMunka");
+  doboz.textContent = "";
+  const hibas = LISTA.esetek.filter((e) => e.hiba).length;
+  if (hibas) elem(doboz, "p", "err", T("munka.unreadable", { n: hibas }));
+  if (MUNKA_SOROK.every((s) => !LISTA.munka[s].length)) elem(doboz, "p", "hint", T("munka.empty"));
+  for (const s of MUNKA_SOROK) {
+    if (!LISTA.munka[s].length) continue;
+    elem(doboz, "h3", "munka-sor", `${T("munka." + s)} (${LISTA.munka[s].length})`);
+    for (const x of LISTA.munka[s]) {
+      const e = LISTA.esetek.find((y) => y.eset === x.eset);
+      const d = elem(doboz, "div", "adv munka");
+      elem(d, "a", "munka-cim", `${betegNev(e)}: ${x.cim}`).href = esetUrl(x.eset, x.mezo);
+      elem(d, "div", "src", [e.mezok["patient.birthDate"] ?? T("beteg.noBirth"), e.hely].join(" · "));
+      munkaTetel(d, x, e);
+    }
+  }
+}
+
+async function betegLapMutat() {
+  clearDenied();
+  document.querySelector("main").hidden = true;
+  $(".sav-kozep").hidden = true;
+  $("#navToggle").hidden = true;
+  try { LISTA = await api(q("/api/esetek")); }
+  catch (e) { $("#betegLap").hidden = true; showDenied(e); return; }
+  listaKiir();
+  kozosMunkaKiir();
+  $("#betegLap").hidden = false;
+  await helyekBetolt().then((h) => {
+    const jo = h.filter((x) => x.felveheto);
+    $("#ujBeteg").hidden = !jo.length;
+    helyOpciok($("#felvetelUrlap").hely, jo);
+  }).catch(() => { $("#ujBeteg").hidden = true; });
+  const f = FIELD_BY_ID.get("ctx.encounter"), ellatas = $("#felvetelEllatas");
+  ellatas.hidden = !f;
+  if (f && !$("#felvetelUrlap").ellatas.options.length) {
+    ellatas.querySelector("span").textContent = f.label;
+    $("#felvetelUrlap").ellatas.append(new Option("—", ""), ...f.options.map((o) => new Option(o.label, o.code)));
+  }
+}
+
+const helyekBetolt = async () => (await api("/api/helyek")).helyek;
+function helyOpciok(sel, helyek) {
+  const volt = sel.value;
+  sel.replaceChildren(new Option("—", ""), ...helyek.map((h) => new Option(h.nev, h.id)));
+  sel.value = volt;
+}
+
+function felvetelNyit(nyit) {
+  $("#felvetelUrlap").hidden = !nyit;
+  $("#ujBeteg").setAttribute("aria-expanded", String(nyit));
+  if (nyit) $("#felvetelUrlap").nev.focus();
+  else { $("#felvetelUrlap").reset(); $("#felvetelValasz").textContent = ""; $("#ujBeteg").focus(); }
+}
+
+async function felveszi(dontes) {
+  const urlap = $("#felvetelUrlap"), valasz = $("#felvetelValasz");
+  valasz.textContent = "";
+  const gombok = urlap.querySelectorAll("button");
+  for (const b of gombok) b.disabled = true;           // dupla kattintás nem vesz fel két esetet
+  try {
+    const r = await postJson("/api/felvetel", { ...urlapAdat(urlap), ...(dontes ? { dontes } : {}) });
+    location.assign(esetUrl(r.eset));
+    return;
+  } catch (e) {
+    elem(valasz, "p", "uzenet uzenet-tilt", e.message);
+    for (const d of e.body?.dontesek ?? []) {
+      const b = elem(valasz, "button", "", T("beteg.decide." + d));
+      b.type = "button";
+      b.addEventListener("click", () => felveszi(d));
+    }
+  }
+  for (const b of gombok) b.disabled = false;
+}
+
+$("#betegKeres").addEventListener("input", listaKiir);
+$("#ujBeteg").addEventListener("click", () => felvetelNyit($("#felvetelUrlap").hidden));
+$("#felvetelMegse").addEventListener("click", () => felvetelNyit(false));
+$("#felvetelUrlap").addEventListener("submit", (ev) => { ev.preventDefault(); felveszi(); });
+// A kérdés az akkor beírt adatokról szólt: javítás után újra kell kérdezni.
+$("#felvetelUrlap").addEventListener("input", () => { $("#felvetelValasz").textContent = ""; });
+
+/* ── KINÉL VAGYUNK — az eset feje, áthelyezés és elbocsátás ───────────── */
+let HELYZET = null;
+function betegSavKiir(view) {
+  const ertek = (id) => view.values.find((v) => v.id === id)?.value;
+  const nev = ertek("patient.name") ?? T("beteg.noName");
+  $("#savNev").textContent = nev;
+  $("#savAdat").textContent = szuletesKor(ertek) + (ertek("patient.taj") ? ` · ${T("beteg.taj")} ${tajAlak(ertek("patient.taj"))}` : "");
+  if (view.hely) HELYZET = view;                       // a nyugta válaszában nincs hely, az attól nem változik
+  $("#savHely").textContent = HELYZET?.hely.nev ?? "";
+  $("#savTobb").hidden = !HELYZET?.tobbNyitott;
+  $("#mozgatas").hidden = !HELYZET;
+  const nyitott = MUNKA_SOROK.reduce((n, s) => n + view.munkalista[s].length, 0);
+  $("#elbocsatasNote").textContent = (nyitott ? T("beteg.dischargeOpen", { n: nyitott }) + " " : "") + T("beteg.dischargeNote");
+}
+
+$("#mozgatas").addEventListener("toggle", async (ev) => {
+  if (!ev.target.open) return;
+  const u = $("#mozgatUrlap");
+  if (!u.elrendelte.value) u.elrendelte.value = EN?.nev ?? "";
+  await helyekBetolt().then((h) => helyOpciok(u.hova, h)).catch((e) => { $("#mozgatHiba").textContent = e.message; });
+});
+$("#mozgatUrlap").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const u = ev.target, mit = ev.submitter?.value, hiba = $("#mozgatHiba");
+  hiba.textContent = "";
+  // Az Enter az első gombot nyomná meg; csak a kimondott választás számít.
+  if (mit === "athelyezes" && !u.hova.value) { hiba.textContent = T("beteg.pickPlace"); return; }
+  if (mit === "elbocsatas" && !u.biztos.checked) { hiba.textContent = T("beteg.pickSure"); return; }
+  try {
+    await esetPost("/api/" + mit, { honnan: HELYZET.hely.id, hova: u.hova.value, elrendelte: u.elrendelte.value });
+    // Áthelyezés után a beteg kikerülhet a felhasználó hatóköréből, ezért a lista jön.
+    location.assign("/");
+  } catch (e) { hiba.textContent = e.message; }
+});
+
 /* ── ESET ─────────────────────────────────────────────────────────────── */
 async function loadCase() {
+  if (!ESET) return betegLapMutat();
   try {
     clearDenied();
-    const view = await api(q("/api/case"));
+    const view = await api(q("/api/case?eset=" + encodeURIComponent(ESET)));
     paint(view);
     $("#basis").textContent = view.basis || "";
     $("#caseId").textContent = view.caseId || "—";
@@ -1606,6 +1804,13 @@ async function loadCase() {
     dpoPanel(view.roles);
     document.querySelector("main").hidden = false;
     feladatAlap();
+    // A közös munkalistáról egy konkrét mezőhöz érkezünk; frissítéskor már nem ugrunk oda.
+    const u = new URL(location.href), mezo = u.searchParams.get("mezo");
+    if (mezo) {
+      u.searchParams.delete("mezo");
+      history.replaceState(null, "", u);
+      mezohozUgrik(mezo);
+    }
   } catch (e) {
     document.querySelector("main").hidden = true;
     showDenied(e);
@@ -1659,6 +1864,11 @@ new ResizeObserver(([e]) => {
   document.documentElement.style.setProperty("--sav-h", `${Math.ceil(h)}px`);
 }).observe($(".sav"));
 
+// A betegsáv is több sorba törhet; alatta tapad meg a klinikai kontextus.
+new ResizeObserver(([e]) => {
+  document.documentElement.style.setProperty("--beteg-h", `${Math.ceil(e.borderBoxSize[0].blockSize)}px`);
+}).observe($("#betegSav"));
+
 /* ── SŰRŰSÉG — tömör az alap: helyet spórol, a vizit gyorsabb ─────────── */
 function surusegAllit(tomor, ment) {
   document.documentElement.dataset.suruseg = tomor ? "tomor" : "tagas";
@@ -1710,7 +1920,7 @@ function sor(cim, szoveg, osztaly) {
 }
 $("#dpoPreview")?.addEventListener("click", async () => {
   const rendelkezes = {
-    caseId: $("#caseId").textContent, fajta: "kriptografiai", jogalap: "GDPR 17. cikk (1) b)",
+    caseId: ESET ?? "", fajta: "kriptografiai", jogalap: "GDPR 17. cikk (1) b)",
     indoklas: T("dpo.title"), rendelte: { nev: "—", szerep: "dpo", at: new Date().toISOString() },
   };
   const e = await api("/api/torles/elonezet", {
@@ -1723,7 +1933,7 @@ $("#dpoPreview")?.addEventListener("click", async () => {
   dpoRender(nodes);
 });
 $("#dpoRevoke")?.addEventListener("click", async () => {
-  const v = await api("/api/torles/visszavonas");
+  const v = await api("/api/torles/visszavonas?eset=" + encodeURIComponent(ESET ?? ""));
   const nodes = [sor("", v.osszefoglalo, "warn")];
   for (const m of v.megszunik) nodes.push(sor(T("dpo.ends") + ":", m));
   for (const m of v.marad) nodes.push(sor(T("dpo.stays") + ":", m.mi + " — " + m.miert, "hint"));

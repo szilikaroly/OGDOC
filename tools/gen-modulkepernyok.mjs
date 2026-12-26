@@ -79,7 +79,8 @@ const szam = (n) => n.toLocaleString("hu-HU").replace(/ /gu, " ");
 
 const b = await chromium.launch(BONGESZO ? { executablePath: BONGESZO } : {});
 const p = await b.newPage({ viewport: { width: SZEL, height: MAG } });
-await p.goto(CIM, { waitUntil: "networkidle" });
+// Az űrlap esethez tartozik; a kezdőlap a betegek listája.
+await p.goto(`${CIM}/?eset=${ARG("eset", "eset-demo")}`, { waitUntil: "networkidle" });
 
 // BELÉPÉS. Az első belépésnél a rendszer jelszócserét KÖVETEL — ez nem
 // megkerülhető, és nem is akarjuk megkerülni: a galéria attól hiteles, hogy

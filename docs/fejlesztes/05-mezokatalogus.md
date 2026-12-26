@@ -72,15 +72,15 @@ kizárja a valós beteget, adatvesztést okoz, mert a klinikus máshova írja be
 ## 5. A katalógus
 
 
-**909 változó**, 46 modulban.
+**910 változó**, 46 modulban.
 
 | Jellemző | Darab | Arány |
 |---|---:|---:|
 | levezetett (`computed`) | 48 | 5% |
 | előtöltött (`prefill`) | 6 | 1% |
 | tükör (`aliasOf`) | 12 | 1% |
-| beteg-azonosító (`phi`) | 3 | 0% |
-| szabad szöveg (`text`) | 47 | 5% |
+| beteg-azonosító (`phi`) | 4 | 0% |
+| szabad szöveg (`text`) | 48 | 5% |
 
 A szabad szöveges mezők aránya **5%** — a `docs/11-strukturalt-adat.md` célja legfeljebb 10%.
 
@@ -92,13 +92,14 @@ A szabad szöveges mezők aránya **5%** — a `docs/11-strukturalt-adat.md` cé
 | `addr.postcode` | Irányítószám | text | — | — | — | `addr.county` `addr.settlement` | — |
 | `addr.settlement` | Település | text | — | — | — | — | — |
 
-### `admin` — 4 mező
+### `admin` — 5 mező
 
 | Azonosító | Név | Típus | Egység | Tartomány | Levezetés | Feltölti ezeket | Jelölés |
 |---|---|---|---|---|---|---|---|
 | `munkalista.nyugta` | Munkalista-nyugta | text | — | — | — | — | `phi` sorozat |
 | `patient.age` | Életkor | quantity | a | 0–120 | `calc.age` | `diet.energyTarget` `lab.egfr` `rx.crcl` | — |
 | `patient.birthDate` | Születési dátum | date | — | — | — | `demog.birthYear` `patient.age` | `phi` |
+| `patient.name` | A beteg neve | text | — | — | — | — | `phi` `audit` |
 | `patient.taj` | TAJ-szám | text | — | — | — | — | `phi` `audit` |
 
 ### `allergy` — 5 mező
@@ -1227,7 +1228,7 @@ A szabad szöveges mezők aránya **5%** — a `docs/11-strukturalt-adat.md` cé
 
 ## 6. Lefedettség
 
-A tervezett **~4035** változóból **909** van meg (22.5%).
+A tervezett **~4035** változóból **910** van meg (22.6%).
 Ez szándékos: a mag **helyességét** bizonyítja, nem a lefedettséget. A hiányzó
 mezők felvétele mechanikus munka, amihez a `04-modul-csontvaz.md` adja az eljárást.
 

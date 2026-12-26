@@ -165,12 +165,41 @@ kell, ami a cselekvőt HITELESÍTI, mielőtt a jogosultsági réteg dönt róla.
 éles rendszerben pontosan az, amit nem szabad. A csere egyetlen `KeyStore`
 implementáció; a tároló és a webes réteg egyetlen sora sem változik tőle.
 
-**A többesetes kezelés.** A kiszolgáló egyetlen esetazonosítóval dolgozik
-(`OGDOC_CASE`). Az ELKÜLÖNÍTÉS viszont már valódi: az ellátási kapcsolatok erre
-az egy esetre szólnak, és egy másik azonosítóra ugyanazok a cselekvők nem
-kapnak jogot.
+**A többesetes kezelés.** **MEGVAN**, lásd a következő szakaszt.
 
 **A törlés útja.** ~~Végpont még nem tartozik hozzá.~~ **MEGVAN:** a DPO
 törlési felülete a `deletable` / `survivesRevocation` szabályokra épül, kétágú
 visszavonással és tanúsítvánnyal —
 [`41-torles.md`](41-torles.md).
+
+---
+
+## Több beteg, több eset
+
+**A nyilvántartás** (`nyilvantartas.json`) felvételi, áthelyezési és
+elbocsátási eseményeket tart álnevesített azonosítókkal, hellyel és időponttal.
+Név, születési dátum és TAJ nincs benne: azok a beteg saját titkosított
+láncában állnak, és olvasáskor kerülnek az eset fölé. Így a beteg minden
+esetében ugyanaz a név látszik.
+
+**Kettős felvétel.** Az egyezést kulcsolt lenyomat (HMAC) keresi. Azonos TAJ
+esetén csak új eset nyitható ugyanahhoz a beteghez; azonos névnél és születési
+dátumnál a felvevő dönt. A rendszer nem von össze magától.
+
+**Hozzáférés.** A lista ugyanazt a szabályt használja, mint az eset
+megnyitása: beosztás és fekvés együtt ad jogot. Áthelyezéskor a jog a hellyel
+mozog, elbocsátáskor azonnal megszűnik.
+
+**Ami szándékosan nincs:**
+
+- a klinikai adat (vércsoport, allergia, kórelőzmény) nem megy át a beteg egyik
+  esetéből a másikba: hogy mi vehető át és ki erősíti meg, klinikai döntés;
+- az elbocsátott eset a felületről nem nyitható újra;
+- a TAJ ellenőrző számjegyének szabálya nincs a jogszabály szövegével
+  összevetve (`core/nyilvantartas/nyilvantartas.ts` → `tajSzam`).
+
+| | |
+|---|---|
+| nyilvántartás | `core/nyilvantartas/nyilvantartas.ts` |
+| lista, felvétel, áthelyezés, elbocsátás | `web/esetek-api.ts` |
+| tesztek | `test/esetek.test.ts`, `test/web.test.ts` |

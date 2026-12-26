@@ -57,7 +57,8 @@ export interface AuthAllapot {
   csoportok: CsoportKeszlet;
   helyek: HelyKeszlet;
   szolgaltatokPath: string;
-  fekvesek: Fekves[];
+  /** A nyilvántartásból, minden kérésnél frissen. */
+  fekvesek: () => Fekves[];
   munkamenetPath: string;
   /** Az elutasítások NAPLÓZÁSA — a hitelesítési réteg is auditköteles. */
   naplo?: (e: { actor: string; action: string; why: string; caseId?: string }) => void;
@@ -66,7 +67,7 @@ export interface AuthAllapot {
 /* ── BETÖLTÉS ÉS ELSŐ INDÍTÁS ────────────────────────────────────────── */
 
 export function betolt(
-  adatDir: string, registryDir: string, most: string, demoCaseId: string,
+  adatDir: string, registryDir: string, most: string,
 ): AuthAllapot {
   const tarPath = `${adatDir}/felhasznalok.json`;
   const megbizasPath = `${adatDir}/megbizasok.json`;
@@ -89,8 +90,7 @@ export function betolt(
     tar, tarPath, megbizasok, megbizasPath, munkamenetPath,
     munkamenetek: toltMunkamenetek(munkamenetPath, most), csoportok, helyek,
     szolgaltatokPath: `${registryDir}/auth/szolgaltatok.json`,
-    // A BEMUTATÓ FEKVÉSE. Egy fekvés = egy eset egy helyen, időablakkal.
-    fekvesek: [{ caseId: demoCaseId, hely: "hely.agy.szsz1", tol: "2026-09-01T00:00:00.000Z", ig: null }],
+    fekvesek: () => [],          // a kiszolgáló köti a nyilvántartáshoz
   };
 }
 
@@ -236,7 +236,7 @@ export function azonosit(
     ok: true, munkamenet: m.munkamenet!, felhasznalo: f,
     szerepek: h.szerepek, hatokorok: h.hatokorok,
     kapcsolatok: beosztasbolKapcsolat(
-      a.helyek, a.csoportok, a.megbizasok, a.fekvesek, f.nev, f.id),
+      a.helyek, a.csoportok, a.megbizasok, a.fekvesek(), f.nev, f.id),
   };
 }
 
@@ -379,6 +379,12 @@ export function ujFelhasznalo(
   }
   if (keres(a.tar, felhasznalonev)) {
     return { status: 409, body: { ok: false, error: `Van már ilyen felhasználónév: ${felhasznalonev}` } };
+  }
+  // Az ellátási kapcsolat és az auditnapló NÉVVEL hivatkozik a dolgozóra: két
+  // azonos nevű felhasználó egymás betegeit is látná.
+  if (a.tar.felhasznalok.some((x) => x.nev === nev)) {
+    return { status: 409, body: { ok: false, error:
+      `Van már „${nev}” nevű felhasználó. Tegyen a névhez megkülönböztető jelölést, például pecsétszámot.` } };
   }
   const f: Felhasznalo = {
     id: ujAzonosito(), felhasznalonev, nev, jelszo: "", allapot: "aktiv",

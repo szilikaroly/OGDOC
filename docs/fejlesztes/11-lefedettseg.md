@@ -3,7 +3,7 @@
 > **Ez a fájl generált.** Forrása a `registry/variables/`; a
 > `node tools/gen-coverage.ts` állítja elő, és a CI ellenőrzi.
 
-**909 változó** a tervezett **~4035**-ból — **22.5%**.
+**910 változó** a tervezett **~4035**-ból — **22.6%**.
 
 A tervezett szám a `docs/modulok/` becslése: **nagyságrend, nem előrejelzés**. Arra jó,
 hogy lássuk, hol van a munka tömege — és hogy egy modul ne látsszon késznek, amíg a
@@ -35,7 +35,7 @@ felét sem tartalmazza.
 | 22 | Biobank | 0 | 180 | 0% | `░░░░░░░░░░` |
 | 23 | Genetika | 0 | 220 | 0% | `░░░░░░░░░░` |
 | 24 | IVF | 0 | 300 | 0% | `░░░░░░░░░░` |
-| 25 | Admin | 4 | 120 | 3% | `░░░░░░░░░░` |
+| 25 | Admin | 5 | 120 | 4% | `░░░░░░░░░░` |
 
 ## Amit a szám nem mond meg
 
@@ -47,11 +47,11 @@ Két dolog, amit érdemes külön nézni:
 
 | Jellemző | Darab | Arány | Cél |
 |---|---:|---:|---|
-| Szabad szöveg (`text`) | 47 | 5.2% | ≤ 10% |
+| Szabad szöveg (`text`) | 48 | 5.3% | ≤ 10% |
 | Háromállású kérdés | 103 | 11.3% | anamnézisben mind |
 | Click-open lelet | 23 | — | a fizikális státusz egésze |
 | Beteg tölti ki | 173 | 19.0% | az anamnézis egésze |
-| Beteg-azonosító (`phi`) | 3 | — | jelölve |
+| Beteg-azonosító (`phi`) | 4 | — | jelölve |
 
 **14 dokumentumtípus** definiálva, mind ellátási dokumentáció.
 
