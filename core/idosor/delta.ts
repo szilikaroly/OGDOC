@@ -19,6 +19,8 @@ export type DeltaCsoport = "vitalis" | "rutin" | "specialis";
 export interface DeltaHatar {
   valtozo: string;
   csoport: DeltaCsoport;
+  /** A csoport százaléka helyett ez érvényes. */
+  egyedi?: number;
   /** Közölt 5. és 95. percentilis, az előző érték százalékában. */
   kozolt?: [number, number];
 }
@@ -61,13 +63,13 @@ export interface DeltaEredmeny {
   /** A két mérés között szülés volt: a vérkép és a máj-vese értékek ettől is elmozdulnak. */
   szulesKozben: boolean;
   alairatlan: boolean;
-  /** A közölt határ forrása; `null`, ha a csoport százaléka a határ. */
+  /** A közölt határ forrása; `null`, ha az egyedi vagy a csoportos százalék a határ. */
   forras: string | null;
 }
 
-/** A csoport százaléka, vagy a közölt határ, ha az szűkebb. */
+/** Az egyedi vagy a csoportos százalék, vagy a közölt határ, ha az szűkebb. */
 export function deltaHatar(k: DeltaKeszlet, h: DeltaHatar): [number, number] {
-  const sz = k.csoportok[h.csoport];
+  const sz = h.egyedi ?? k.csoportok[h.csoport];
   return [Math.max(-sz, h.kozolt?.[0] ?? -sz), Math.min(sz, h.kozolt?.[1] ?? sz)];
 }
 
@@ -85,7 +87,8 @@ export function deltaCheck(
   const nap = (tb - ta) / 86_400_000;
   const valtozas = a.value === 0 ? null : ((b.value - a.value) / a.value) * 100;
   const hatar = deltaHatar(k, h);
-  const szukebb = hatar[0] > -k.csoportok[h.csoport] || hatar[1] < k.csoportok[h.csoport];
+  const sz = h.egyedi ?? k.csoportok[h.csoport];
+  const szukebb = hatar[0] > -sz || hatar[1] < sz;
   const szules = resolve(reg, state, "nb.birth.at");
   const tsz = szules.state === "missing" ? NaN : Date.parse(String(szules.value));
   return {
@@ -154,7 +157,7 @@ export function validateDeltaKeszlet(k: DeltaKeszlet, reg: Registry): RegistryIs
     if (d.datatype !== "quantity" || d.cardinality !== "series" || d.derivation || d.scopedBy) {
       hiba(h.valtozo, "delta-határ csak sorozatként mért, nem levezetett mennyiségre adható");
     }
-    if (!(k.csoportok[h.csoport] > 0)) hiba(h.valtozo, "a delta-határ csoportjának nincs pozitív százaléka");
+    if (!((h.egyedi ?? k.csoportok[h.csoport]) > 0)) hiba(h.valtozo, "a delta-határnak nincs pozitív százaléka");
     if (h.kozolt && !(h.kozolt[0] < 0 && h.kozolt[1] > 0)) {
       hiba(h.valtozo, "az alsó határnak negatívnak, a felsőnek pozitívnak kell lennie");
     }

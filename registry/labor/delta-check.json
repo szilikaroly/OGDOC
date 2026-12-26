@@ -3,7 +3,7 @@
   "label": {
     "hu": "Delta-check határok"
   },
-  "note": "SZAKORVOSI (LABORSZAKORVOSI) JÓVÁHAGYÁSRA VÁRÓ JAVASLAT. A százalékokat a tulajdonos adta meg 2026-12-25-én: a fő bioparaméterek és a labor 10%, a speciális labor 20% feletti változásnál jelez, mindkét irányban. Hogy melyik labor rutin és melyik speciális, az fejlesztői javaslat. A `kozolt` egyetlen spanyol kórház fekvőbetegeinek egymást követő eredményeiből számolt 5. és 95. percentilis. Ahol ez szűkebb a csoport határánál (nátrium, MCV), ott a szűkebb érvényes, hogy az új szabály egyetlen korábbi jelzést se vegyen el. Terhesekre és gyermekágyasokra külön határt nem adnak.",
+  "note": "SZAKORVOSI (LABORSZAKORVOSI) JÓVÁHAGYÁSRA VÁRÓ JAVASLAT. A százalékokat a tulajdonos adta meg 2026-12-25-én: a fő bioparaméterek és a labor 10%, a speciális labor 20% feletti változásnál jelez, mindkét irányban. A vérnyomásnál, a pulzusnál és a légzésszámnál 2026-12-26-án lazább, egyedi határt választott: ennyit tér el két mérő eredménye ugyanannál a betegnél (Edmonds ZV et al. Ann Emerg Med 2002;39:233-7, doi:10.1067/mem.2002.122017). Hogy melyik labor rutin és melyik speciális, az fejlesztői javaslat. A `kozolt` egyetlen spanyol kórház fekvőbetegeinek egymást követő eredményeiből számolt 5. és 95. percentilis. Ahol ez szűkebb a csoport határánál (nátrium, MCV), ott a szűkebb érvényes, hogy az új szabály egyetlen korábbi jelzést se vegyen el. Terhesekre és gyermekágyasokra külön határt nem adnak.",
   "forras": {
     "elsodleges": "Castro-Castro MJ, Sánchez-Navarro L. Estimation of change limits (deltacheck) in clinical laboratory. Adv Lab Med 2021;2(3):417-423. doi:10.1515/almed-2020-0114",
     "megnezve": "A cikk táblázatai a kiadó oldalán, gépi kivonatban olvasva; aláírás előtt az eredetivel össze kell vetni."
@@ -20,19 +20,23 @@
   "hatarok": [
     {
       "valtozo": "vitals.bp.systolic",
-      "csoport": "vitalis"
+      "csoport": "vitalis",
+      "egyedi": 19
     },
     {
       "valtozo": "vitals.bp.diastolic",
-      "csoport": "vitalis"
+      "csoport": "vitalis",
+      "egyedi": 26
     },
     {
       "valtozo": "vitals.pulse",
-      "csoport": "vitalis"
+      "csoport": "vitalis",
+      "egyedi": 14
     },
     {
       "valtozo": "vitals.rr",
-      "csoport": "vitalis"
+      "csoport": "vitalis",
+      "egyedi": 36
     },
     {
       "valtozo": "vitals.spo2",

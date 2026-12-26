@@ -86,11 +86,16 @@ test("delta-check: a határon belül, pontosan rajta és kívül", () => {
   assert.equal(d(100, 81).alairatlan, true);
 });
 
-test("delta-határ csoportonként: vitális és rutin 10%, speciális 20%, a szűkebb közölt marad", () => {
+test("delta-határ csoportonként: rutin 10%, speciális 20%, a vitálisoké egyedi, a szűkebb közölt marad", () => {
   const d = (id: string, a: number, b: number) => sor(eset([id, a, "2026-06-28T08:00:00Z"],
     [id, b, "2026-06-29T08:00:00Z"]), id)!.delta!;
-  assert.equal(d("vitals.bp.systolic", 120, 132).allapot, "belul");
-  assert.equal(d("vitals.bp.systolic", 120, 133).allapot, "kivul");
+  // [mező, előző, pontosan a határon, épp azon túl]
+  for (const [id, elozo, hataron, tul] of [["vitals.pulse", 100, 114, 115], ["vitals.pulse", 100, 86, 85],
+    ["vitals.bp.systolic", 100, 119, 120], ["vitals.bp.diastolic", 100, 126, 127],
+    ["vitals.rr", 25, 34, 35], ["vitals.spo2", 100, 90, 89], ["vitals.temp", 40, 36, 35.9]] as const) {
+    assert.equal(d(id, elozo, hataron).allapot, "belul", id);
+    assert.equal(d(id, elozo, tul).allapot, "kivul", id);
+  }
   assert.equal(d("lab.k", 4, 4.4).allapot, "belul", "pontosan 10%, kerekítési hibával együtt is");
   assert.equal(d("lab.ferritin", 50, 60).allapot, "belul");
   assert.equal(d("lab.ferritin", 50, 61).allapot, "kivul");
