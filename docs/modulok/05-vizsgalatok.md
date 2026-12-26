@@ -74,11 +74,33 @@ legalább két időpont van. Azonos időpontra írt új érték javítás, nem m
 tartozó trimeszteré; ahol az akkori helyzet nem állapítható meg, nincs sáv. Három egymást követő, egy irányba mozgó
 értéktől a felület kiírja a pályát; ez leírás, nem ítélet.
 
-A **delta-check** a két utolsó eredményt hasonlítja össze, legfeljebb 7 napos különbségnél. A 15 határ a
-`registry/labor/delta-check.json` fájlban áll, **mind aláíratlan**: egyetlen spanyol kórház fekvőbetegeinek 5. és 95.
-percentilisei, tehát ott az eredménypárok nagyjából tizede definíció szerint kívül esett. Terhesekre és
-gyermekágyasokra külön határ nincs. A jelzés valódi romlást és mintahibát egyaránt felvet, a beteggel kezdi, és kiírja,
-ha a két mérés között szülés volt. Értéket nem utasít el, riasztást nem indít.
+A **delta-check** a két utolsó eredményt hasonlítja össze, legfeljebb 7 napos különbségnél. A határok a
+`registry/labor/delta-check.json` fájlban állnak (2026-12-25-i és 26-i döntés): a rutin labornál, az SpO₂-nél és
+a testhőmérsékletnél 10%, a speciális labornál 20% feletti változás jelez, mindkét irányban. A pulzus határa 14%, a
+szisztolés vérnyomásé 19%, a diasztolésé 26%, a légzésszámé 36%: nagyjából ennyit tér el két mérő eredménye ugyanannál a
+betegnél. A rutin és a speciális labor listája fejlesztői
+javaslat, és minden határ **aláíratlan**. A nátriumnál és az MCV-nél a korábbi, közölt ±4% maradt, mert szűkebb. A hCG, az
+OGTT és a fájdalomskála indokkal kimarad. A jelzés valódi romlást és mérési hibát egyaránt felvet, a beteggel kezdi, és
+kiírja, ha a két mérés között szülés volt. Értéket nem utasít el, riasztást nem indít.
+
+**Hány jelzést ad?** (`node tools/delta-szimulacio.ts`, közölt szórásokból húzott szintetikus párokon)
+
+| Érték | Változatlan állapotban is jelez | Fekvőbetegnél jelezne |
+|---|---|---|
+| Pulzus | 4% | nincs adat |
+| Szisztolés / diasztolés vérnyomás | 5% / 5% | nincs adat |
+| Légzésszám | 6% | nincs adat |
+| Hemoglobin | 1% | 38% |
+| Kreatinin | 16% | 60% |
+| Thrombocyta | 33% | 75% |
+| Fehérvérsejt | 57% | 77% |
+| Kálium | nincs adat | 42% |
+
+A változatlan állapot a vitálisoknál két megfigyelő különbsége ugyanannál a betegnél (Edmonds 2002, PMID 11867974), a
+labornál a személyen belüli biológiai szórás (doi:10.1515/cclm-2017-1155, PMC9583397). A pulzusból, légzésszámból és a két
+vérnyomásértékből álló sorozatnál a mérések 19%-ában legalább egy érték jelez, ha a hibák függetlenek
+(egységes 10%-os határral 87% volt). A testhőmérsékletnél
+és az SpO₂-nél viszont a 10% ritkán szól: 37,0 °C-ról csak 40,7 °C fölött, 97%-ról csak 87,3% alatt.
 
 Két különböző AB0- vagy Rh(D)-eredmény határ nélkül is ellentmondás: a panel új mintát kér.
 
@@ -89,7 +111,6 @@ elfedne.
 orvos, akár készülék, akár import rögzítette. A régebbi is megmarad, és a trendben látszik. Azonos időpontnál az orvos
 értéke áll elöl. A beteg által beküldött frissebb érték megerősítésre vár. A `core/idosor/gyanu.ts` jelöli, ha a vezető
 érték szokatlan, hirtelen ugrott, vagy azonos időpontra eltérő érték is érkezett. A jelölés nem vonja vissza az értéket.
-A vitális paraméterek hirtelen változására nincs határ, ez klinikai döntés.
 
 ### Keresztfeltöltés
 

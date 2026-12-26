@@ -540,6 +540,10 @@ export const UI: Record<string, I18n> = {
     hu: "Lehet valódi romlás és hibás vagy elcserélt minta is. Előbb a beteget nézze meg, azután ellenőrizze a mintát.",
     en: "It may be real deterioration or a faulty or swapped sample. Check the patient first, then the sample.",
   },
+  "delta.actionVital": {
+    hu: "Lehet valódi változás és mérési hiba is. Előbb a beteget nézze meg, azután ismételje meg a mérést.",
+    en: "It may be a real change or a measurement error. Check the patient first, then repeat the measurement.",
+  },
   "delta.birth":          { hu: "A két mérés között szülés volt, ez önmagában is okozhat változást.",
                             en: "A birth took place between the two, which can itself cause a change." },
   "delta.old":            { hu: "Delta-check nem készült: a két mérés között több mint {n} nap telt el.",

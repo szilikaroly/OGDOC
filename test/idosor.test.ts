@@ -80,11 +80,30 @@ test("delta-check: a határon belül, pontosan rajta és kívül", () => {
   const d = (a: number, b: number, t = "2026-06-29T08:00:00Z") =>
     sor(eset(["lab.hgb", a, "2026-06-28T08:00:00Z"], ["lab.hgb", b, t]), "lab.hgb")!.delta!;
   assert.equal(d(100, 90).allapot, "belul");
-  assert.equal(d(100, 82).allapot, "belul");
-  assert.equal(d(100, 81).allapot, "kivul");
-  assert.equal(d(100, 120).allapot, "belul");
-  assert.equal(d(100, 121).allapot, "kivul");
+  assert.equal(d(100, 89).allapot, "kivul");
+  assert.equal(d(100, 110).allapot, "belul");
+  assert.equal(d(100, 111).allapot, "kivul");
   assert.equal(d(100, 81).alairatlan, true);
+});
+
+test("delta-határ csoportonként: rutin 10%, speciális 20%, a vitálisoké egyedi, a szűkebb közölt marad", () => {
+  const d = (id: string, a: number, b: number) => sor(eset([id, a, "2026-06-28T08:00:00Z"],
+    [id, b, "2026-06-29T08:00:00Z"]), id)!.delta!;
+  // [mező, előző, pontosan a határon, épp azon túl]
+  for (const [id, elozo, hataron, tul] of [["vitals.pulse", 100, 114, 115], ["vitals.pulse", 100, 86, 85],
+    ["vitals.bp.systolic", 100, 119, 120], ["vitals.bp.diastolic", 100, 126, 127],
+    ["vitals.rr", 25, 34, 35], ["vitals.spo2", 100, 90, 89], ["vitals.temp", 40, 36, 35.9]] as const) {
+    assert.equal(d(id, elozo, hataron).allapot, "belul", id);
+    assert.equal(d(id, elozo, tul).allapot, "kivul", id);
+  }
+  assert.equal(d("lab.k", 4, 4.4).allapot, "belul", "pontosan 10%, kerekítési hibával együtt is");
+  assert.equal(d("lab.ferritin", 50, 60).allapot, "belul");
+  assert.equal(d("lab.ferritin", 50, 61).allapot, "kivul");
+  // A 10% a nátriumnál lazítás volna: a 140 → 133 korábban is jelzett.
+  assert.deepEqual(d("lab.na", 140, 133).hatar, [-4, 4]);
+  assert.equal(d("lab.na", 140, 133).allapot, "kivul");
+  assert.ok(d("lab.na", 140, 133).forras);
+  assert.equal(d("lab.k", 4, 5).forras, null);
 });
 
 test("hét napnál régebbi előzményhez nem hasonlít, és ezt kimondja", () => {
@@ -101,9 +120,9 @@ test("a két mérés közti szülés megjelenik a jelzésen", () => {
 });
 
 test("határ nélküli mérésnél nincs delta, és a delta-jelzéses sor kerül előre", () => {
-  const s = eset(["vitals.pulse", 80, "2026-06-28T08:00:00Z"], ["vitals.pulse", 82, "2026-06-29T08:00:00Z"],
+  const s = eset(["vitals.pain", 2, "2026-06-28T08:00:00Z"], ["vitals.pain", 5, "2026-06-29T08:00:00Z"],
     ["lab.k", 4, "2026-06-28T08:00:00Z"], ["lab.k", 6, "2026-06-29T08:00:00Z"]);
-  assert.equal(sor(s, "vitals.pulse")!.delta, null);
+  assert.equal(sor(s, "vitals.pain")!.delta, null);
   assert.equal(idosorok(reg, s, delta)[0].id, "lab.k");
 });
 
@@ -145,9 +164,11 @@ test("a határkészlet érvényes, aláíratlan, és kézzel nem írható alá",
   assert.equal(g.length, 1);
   assert.ok(delta.hatarok.every((h) => idosoros(reg.get(h.valtozo)!)));
   const rossz = { ...delta, alairas: "Dr. X" as never,
-    hatarok: [{ valtozo: "lab.nincs", alsoSzazalek: -1, felsoSzazalek: 1 },
-      { valtozo: "lab.k", alsoSzazalek: 5, felsoSzazalek: 1 }] };
-  assert.equal(validateDeltaKeszlet(rossz, reg).filter((x) => x.severity === "error").length, 3);
+    hatarok: [...delta.hatarok.filter((h) => h.valtozo !== "lab.k" && h.valtozo !== "lab.mg"),
+      { valtozo: "lab.nincs", csoport: "rutin" as const },
+      { valtozo: "lab.k", csoport: "rutin" as const, kozolt: [5, 1] as [number, number] }] };
+  assert.deepEqual(validateDeltaKeszlet(rossz, reg).filter((x) => x.severity === "error").map((x) => x.id).sort(),
+    ["deltacheck", "lab.k", "lab.mg", "lab.nincs"]);
 });
 
 /* ── Mérési hiba gyanúja ─────────────────────────────────────────────── */
