@@ -12,6 +12,7 @@
  * helye. Most van: a regiszterben.
  */
 
+import { elozmenyAblak } from "/elozmeny.js";
 import { laborAdmin } from "./labor-admin.js";
 
 const $ = (s) => document.querySelector(s);
@@ -1874,6 +1875,7 @@ async function loadCase() {
     $("#caseId").textContent = view.caseId || "—";
     $("#entries").textContent = String(view.entries ?? 0);
     dpoPanel(view.roles);
+    ELOZMENY.elokeszit(view.roles);
     document.querySelector("main").hidden = false;
     feladatAlap();
     // A közös munkalistáról egy konkrét mezőhöz érkezünk; frissítéskor már nem ugrunk oda.
@@ -1890,6 +1892,11 @@ async function loadCase() {
     dpoPanel(EN?.szerepek || []);
   }
 }
+
+const ELOZMENY = elozmenyAblak({ $, T, api, q, esetPost, elem, frissit, urlapAdat,
+  tajAlak, nyelv: () => I18N.lang, beteg: () => $("#savNev").textContent + " · " + $("#savAdat").textContent,
+  mezoNev: (id) => FIELD_BY_ID.get(id)?.label ?? id,
+  ertekNev: (id, v) => (Array.isArray(v) ? v : [v]).map((x) => opcioNev(id, x)).join(", ") });
 
 /** A nyelv minden kérésben ott van — a megosztott hivatkozás ugyanazt mutatja. */
 function q(path) {

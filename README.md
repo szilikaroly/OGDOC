@@ -18,7 +18,7 @@ adapter-írás legyen, ne adatmodell-átírás.
 > jogosultság- és auditnapló-védett tárolón megy.
 >
 > <!-- generált: allapot — `npm run docs` írja -->
-> A regiszterben **912 változó** áll, és **2110 teszt** fut, 0 hiba.
+> A regiszterben **912 változó** áll, és **2130 teszt** fut, 0 hiba.
 > A [tizennyolc lépésből](docs/13-18-lepes.md) **3 kész**,
 > **15-nél a gépi fele áll, az emberi nem** — aláírás, illetve klinikai olvasat.
 > <!-- /generált: allapot -->
