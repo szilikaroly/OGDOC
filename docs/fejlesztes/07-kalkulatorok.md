@@ -6,7 +6,7 @@
 
 ## Áttekintés
 
-**48 kalkulátor**, ebből **36 használható** és **12 kapu mögött** áll.
+**50 kalkulátor**, ebből **36 használható** és **14 kapu mögött** áll.
 
 | Azonosító | Név | Típus | Modul | Eredmény | Állapot |
 |---|---|---|---|---|---|
@@ -22,7 +22,9 @@
 | `calc.cmqcc.stage` | CMQCC vérzési stádium | classification | labour | {stádium} | **kapu mögött** |
 | `calc.cpr` | Cerebro-placentáris arány | formula | imaging | 1 | használható |
 | `calc.crcl` | Kreatinin-clearance (Cockcroft–Gault) | formula | rx | mL/min | **kapu mögött** |
-| `calc.edd.naegele` | Várható szülési időpont (Naegele) | formula | ctx | — | használható |
+| `calc.datalas.forras` | A terhességi kor forrása | classification | ctx | — | **kapu mögött** |
+| `calc.datalas.kezdet` | A terhesség számítási kezdőnapja | formula | ctx | — | **kapu mögött** |
+| `calc.edd.naegele` | Várható szülési időpont | formula | ctx | — | használható |
 | `calc.efw.hadlock` | Becsült magzati súly (Hadlock) | formula | vizsgalatok | g | **kapu mögött** |
 | `calc.efw.ig21` | Becsült magzati súly (INTERGROWTH-21st) | formula | vizsgalatok | g | **kapu mögött** |
 | `calc.egfr.ckdepi2021` | eGFR (CKD-EPI 2021) | formula | lab | mL/min/{1.73_m2} | **kapu mögött** |
@@ -33,7 +35,7 @@
 | `calc.ga.crl.ig21` | Gesztációs kor CRL-ből (INTERGROWTH-21st) | formula | vizsgalatok | wk | **kapu mögött** |
 | `calc.ga.hc.ig21` | Gesztációs kor fejkörfogatból (INTERGROWTH-21st) — csak FL hiányában | formula | vizsgalatok | wk | **kapu mögött** |
 | `calc.ga.hcfl.ig21` | Gesztációs kor fejkörfogatból és combcsonthosszból (INTERGROWTH-21st) | formula | vizsgalatok | wk | **kapu mögött** |
-| `calc.ga.lmp` | Gesztációs kor az utolsó menstruációból | formula | ctx | wk | használható |
+| `calc.ga.lmp` | Gesztációs kor | formula | ctx | wk | használható |
 | `calc.isth.dic.pregnancy` | ISTH terhességi DIC-pontszám | score | labour | {pont} | **kapu mögött** |
 | `calc.labour.hours` | Vajúdás óta eltelt idő | formula | labour | h | használható |
 | `calc.latch.total` | LATCH összpontszám | score | neo | {pont} | használható |
@@ -405,7 +407,7 @@ CPR = a. cerebri media PI / a. umbilicalis PI
 
 ---
 
-### `calc.edd.naegele` — Várható szülési időpont (Naegele)
+### `calc.edd.naegele` — Várható szülési időpont
 
 | | |
 |---|---|
@@ -418,20 +420,20 @@ CPR = a. cerebri media PI / a. umbilicalis PI
 **Képlet**
 
 ```
-EDD = utolsó menstruáció első napja + 280 nap
+EDD = a terhesség számítási kezdőnapja + 280 nap
 ```
 
 **Bemenetek**
 
 | Változó | Egység | Kötelező | Megjegyzés |
 |---|---|---|---|
-| `ctx.lmp` | — | igen | Az utolsó menstruációs vérzés első napja. |
+| `ctx.gaStart` | — | igen | Az a nap, amelyre 28 napos ciklusnál az utolsó menstruáció első napja esne a választott forrás szerint. |
 
 **Forrás** — Naegele-szabály; ACOG Committee Opinion 700 (2017)
 
 **Ellenőrzés** — 280 nap, 28 napos ciklust és 14. napi ovulációt feltételezve.
 
-> **Amit tudni kell** — A 280 nap 28 napos ciklust feltételez. Eltérő ciklushossznál a különbséget hozzá kell adni — a rendszer ezt csak akkor teszi meg, ha a ciklushossz rögzítve van, és a korrekciót külön megjeleníti.
+> **Amit tudni kell** — Ha a forrás az utolsó menstruáció, a 280 nap 28 napos ciklust feltételez. Eltérő ciklushossznál a rendszer nem korrigál.
 
 ---
 
@@ -521,7 +523,7 @@ profil = a mozgékonyság, önellátás, tevékenységek, fájdalom és szorong�
 **Képlet**
 
 ```
-kilenc androgénfüggő testtájék szőrzete, egyenként 0–3 pont, összegezve (0–36)
+kilenc androgénfüggő testtájék szőrzete, egyenként 0–4 pont, összegezve (0–36)
 ```
 
 **Bemenetek**
@@ -554,7 +556,7 @@ kilenc androgénfüggő testtájék szőrzete, egyenként 0–3 pont, összegezv
 
 ---
 
-### `calc.ga.lmp` — Gesztációs kor az utolsó menstruációból
+### `calc.ga.lmp` — Gesztációs kor
 
 | | |
 |---|---|
@@ -567,21 +569,21 @@ kilenc androgénfüggő testtájék szőrzete, egyenként 0–3 pont, összegezv
 **Képlet**
 
 ```
-GA[hét] = (most − utolsó menstruáció első napja) / 7 nap
+GA[hét] = (most − a terhesség számítási kezdőnapja) / 7 nap
 ```
 
 **Bemenetek**
 
 | Változó | Egység | Kötelező | Megjegyzés |
 |---|---|---|---|
-| `ctx.lmp` | — | igen | epoch-ezredmásodpercre konvertálva |
+| `ctx.gaStart` | — | igen | epoch-ezredmásodpercre konvertálva |
 | `ctx.now` | — | igen | A számítások vonatkoztatási időpontja. |
 
 **Forrás** — Naegele-konvenció; ACOG Committee Opinion 700 (2017)
 
 **Ellenőrzés** — Napkülönbség osztva héttel. Nincs illesztett paraméter.
 
-> **Amit tudni kell** — A PRECEDENCIA a lényeg, nem a képlet: IVF-nél a transzferdátum, egyébként a korai (11–14. hét) CRL pontosabb az LMP-nél. Ha van korai UH, az felülírja. A rendszer nem választ helyetted — a 02. modul precedenciaszabálya dönt, és a döntés láthatóan meg van jelölve.
+> **Amit tudni kell** — A kezdőnap forrása dönti el, mennyire pontos: IVF-transzfer, korai CRL vagy utolsó menstruáció. A forrás a `ctx.gaSource` mezőben látszik.
 
 ---
 
@@ -1488,6 +1490,72 @@ CrCl = ((140 − kor) × testsúly[kg] × 1,04) / szérum kreatinin[µmol/L]   (
 
 ---
 
+### `calc.datalas.forras` — A terhességi kor forrása
+
+| | |
+|---|---|
+| **Típus** | classification |
+| **Modul** | ctx |
+| **Eredmény** | —, 0 tizedes |
+| **Állapot** | ⛔ **kapu mögött — nem ad eredményt** |
+| **Melyik változót tölti** | `ctx.gaSource` |
+
+**Képlet**
+
+```
+az első, ami teljes: IVF-transzfer napja és embriókor → első trimeszteri CRL (15–84 mm) és a vizsgálat napja → utolsó menstruáció
+```
+
+**Bemenetek**
+
+| Változó | Egység | Kötelező | Megjegyzés |
+|---|---|---|---|
+| `ctx.ivfTransferDate` | — | nem | Az a nap, amikor a terhességet eredményező embriót beültették. |
+| `ctx.ivfEmbryoAge` | d | nem | Hány napos volt az embrió a transzferkor (blasztocisztánál jellemzően 5). |
+| `us.crl.first` | mm | nem | A terminus megállapításához használt, első trimeszterben mért ülőmagasság. |
+| `us.crl.first.date` | — | nem | Az a nap, amikor a terminust adó CRL-t mérték. |
+| `ctx.lmp` | — | nem | Az utolsó menstruációs vérzés első napja. |
+
+**Forrás** — ACOG Committee Opinion 700 (2017): Methods for Estimating the Due Date · PMID 28426621 · doi:10.1097/AOG.0000000000002046
+
+**Miért áll kapu mögött** — A sorrend tulajdonosi döntés (2026-12-27). A 84 mm felső határ az ACOG 700-ból való, a 15 mm a CRL-képlet alsó határa. Az aláírás hiányzik.
+
+> **Amit tudni kell** — A sorrend akkor is ez, ha a CRL és az utolsó menstruáció alig tér el. Az ACOG ilyenkor az utolsó menstruációt tartja meg, és csak a küszöb fölötti eltérésnél vált; a rendszer a korai CRL-t mindig előbbre veszi.
+
+---
+
+### `calc.datalas.kezdet` — A terhesség számítási kezdőnapja
+
+| | |
+|---|---|
+| **Típus** | formula |
+| **Modul** | ctx |
+| **Eredmény** | —, 0 tizedes |
+| **Állapot** | ⛔ **kapu mögött — nem ad eredményt** |
+| **Melyik változót tölti** | `ctx.gaStart` |
+
+**Képlet**
+
+```
+IVF: transzfer napja − 14 nap − embriókor · CRL: a vizsgálat napja − a CRL-ből számolt kor egész napra kerekítve (15–84 mm) · egyébként az utolsó menstruáció első napja
+```
+
+**Bemenetek**
+
+| Változó | Egység | Kötelező | Megjegyzés |
+|---|---|---|---|
+| `ctx.ivfTransferDate` | — | nem | Az a nap, amikor a terhességet eredményező embriót beültették. |
+| `ctx.ivfEmbryoAge` | d | nem | Hány napos volt az embrió a transzferkor (blasztocisztánál jellemzően 5). |
+| `us.crl.first` | mm | nem | A terminus megállapításához használt, első trimeszterben mért ülőmagasság. |
+| `us.crl.first.date` | — | nem | Az a nap, amikor a terminust adó CRL-t mérték. |
+| `ctx.lmp` | — | nem | Az utolsó menstruációs vérzés első napja. |
+
+**Forrás** — ACOG Committee Opinion 700 (2017): Methods for Estimating the Due Date · PMID 28426621 · doi:10.1097/AOG.0000000000002046
+
+**Miért áll kapu mögött** — Az ACOG 700 példáival egyezik: 5 napos embriónál a várható szülés a transzfer + 261 nap, 3 naposnál + 263 nap. A CRL képlete külön kalkulátor, a saját aláírásával. Az aláírás hiányzik.
+
+---
+
 ### `calc.efw.hadlock` — Becsült magzati súly (Hadlock)
 
 | | |
@@ -1640,7 +1708,7 @@ GA[nap] = 40,9041 + 3,21585·√CRL + 0,348956·CRL   (CRL mm-ben, 15–95 mm k�
 
 **Forrás** — Papageorghiou AT, Kennedy SH, Salomon LJ et al. International standards for early fetal size and pregnancy dating based on ultrasound measurement of crown–rump length in the first trimester of pregnancy. Ultrasound Obstet Gynecol 2014;44:641–8. © University of Oxford. · PMID 25044000
 
-**Miért áll kapu mögött** — A képlet a hivatalos INTERGROWTH-21st datáló számolótáblából (v1.1) került át, de az együtthatókat még nem vetette össze senki az elsődleges közleménnyel. A DATÁLÁS A TERHESSÉG LEGNAGYOBB HATÁSÚ EGYETLEN SZÁMA: a gesztációs kor minden későbbi percentilist, minden ablakot és az indukció idejét is eltolja.
+**Miért áll kapu mögött** — A képlet a hivatalos INTERGROWTH-21st datáló számolótáblából (v1.1) került át. Az együtthatók gépi összevetésben egyeznek a közlemény kivonatában álló egyenlettel (PMID 25044000), a használatát a tulajdonos 2026-12-27-én jóváhagyta. A kijelölt aláíró tételes összevetése hiányzik. A DATÁLÁS A TERHESSÉG LEGNAGYOBB HATÁSÚ EGYETLEN SZÁMA: a gesztációs kor minden későbbi percentilist, minden ablakot és az indukció idejét is eltolja.
 
 > **Amit tudni kell** — 15 mm ALATT és 95 mm FÖLÖTT a képlet nem érvényes, és a kalkulátor nem ad eredményt. 95 mm fölött a fejkörfogat–combcsonthossz módszer való. A datálás sorrendje ettől függetlenül áll: IVF-transzfer → korai CRL → utolsó menstruáció → késői biometria (`ctx.gaSource`), és egy késői biometriai datálás NEM írhatja felül a korai CRL-t.
 
@@ -1721,7 +1789,7 @@ GA[nap] = exp(0,03243·(ln HC)² + 0,001644·FL·ln HC + 3,813)   (HC és FL mm-
 **Képlet**
 
 ```
-thrombocyta (>185→0 · 100–185→1 · 50–100→2 · <50→1) + fibrinogén (>4,0→0 · 3,0–4,0→5 · 2,0–3,0→12 · <2,0→25) + protrombin-idő különbség (<0,5→0 · 0,5–1,0→5 · 1,0–1,5→12 · >1,5→25); vágóérték 26
+thrombocyta (>185→0 · 100–185→1 · 50–100→2 · <50→1) + fibrinogén (>4,5→0 · 4,0–4,5→1 · 3,0–4,0→6 · <3,0→25) + protrombin-idő különbség (<0,5→0 · 0,5–1,0→5 · 1,0–1,5→12 · >1,5→25); vágóérték 26
 ```
 
 **Bemenetek**
@@ -1741,7 +1809,7 @@ thrombocyta (>185→0 · 100–185→1 · 50–100→2 · <50→1) + fibrinogén
 
 **Forrás** — Erez O, Novack L, Beer-Weisel R et al. DIC score in pregnant women — a population based modification of the ISTH score. PLoS One 2014;9(4):e93240 · PMID 24728139
 
-**Miért áll kapu mögött** — A PONTHATÁROK ÉS A PONTÉRTÉKEK nincsenek visszaellenőrizve az elsődleges közleménnyel. A szerkezet (három paraméter, sávos pontozás, 26-os vágóérték) biztos, a konkrét sávhatárok nem — és itt a sávhatár a lényeg: a fibrinogén 25 pontot ér 2 g/L alatt, tehát egyetlen rosszul megválasztott határ a teljes pontszámot átbillenti.
+**Miért áll kapu mögött** — A sávok és a pontok 2026-12-27-én a közlemény 3. táblázatából (PMC3984105) kerültek át; a fibrinogén 3 g/L alatti 25 pontját a tulajdonos jóváhagyta. NYITOTT: a protrombin-idő különbségét a rendszer az INR-ből becsüli, ezt a közlemény nem támasztja alá. A kaput hematológus aláírása nyitja.
 
 > **Amit tudni kell** — A TERHESSÉGI VÁLTOZAT AZÉRT KELL, mert a terhességben élettanilag emelkedett fibrinogén és a megváltozott alvadási paraméterek mellett az eredeti ISTH-pontszám későn jelez. A protrombin-idő KÜLÖNBSÉGE kell hozzá (beteg mínusz kontroll), amit a rendszer ma az INR-ből közelít — ez a közelítés maga is ellenőrzésre vár.
 

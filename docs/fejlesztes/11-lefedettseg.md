@@ -3,7 +3,7 @@
 > **Ez a fájl generált.** Forrása a `registry/variables/`; a
 > `node tools/gen-coverage.ts` állítja elő, és a CI ellenőrzi.
 
-**912 változó** a tervezett **~4035**-ból — **22.6%**.
+**916 változó** a tervezett **~4035**-ból — **22.7%**.
 
 A tervezett szám a `docs/modulok/` becslése: **nagyságrend, nem előrejelzés**. Arra jó,
 hogy lássuk, hol van a munka tömege — és hogy egy modul ne látsszon késznek, amíg a
@@ -12,10 +12,10 @@ felét sem tartalmazza.
 | # | Modul | Megvan | Tervezett | Haladás | |
 |---|---|---:|---:|---:|---|
 | 01 | Panaszok | 16 | 120 | 13% | `█░░░░░░░░░` |
-| 02 | Orvoshoz fordulás oka | 21 | 25 | 84% | `████████░░` |
+| 02 | Orvoshoz fordulás oka | 24 | 25 | 96% | `██████████` |
 | 03 | Anamnézis | 103 | 230 | 45% | `████░░░░░░` |
 | 04 | Státusz | 129 | 280 | 46% | `█████░░░░░` |
-| 05 | Vizsgálatok | 224 | 520 | 43% | `████░░░░░░` |
+| 05 | Vizsgálatok | 225 | 520 | 43% | `████░░░░░░` |
 | 06 | Gyógyszerelés | 17 | 90 | 19% | `██░░░░░░░░` |
 | 07 | Diéta | 31 | 35 | 89% | `█████████░` |
 | 08 | Pszichológia | 44 | 60 | 73% | `███████░░░` |
@@ -47,10 +47,10 @@ Két dolog, amit érdemes külön nézni:
 
 | Jellemző | Darab | Arány | Cél |
 |---|---:|---:|---|
-| Szabad szöveg (`text`) | 49 | 5.4% | ≤ 10% |
-| Háromállású kérdés | 103 | 11.3% | anamnézisben mind |
+| Szabad szöveg (`text`) | 49 | 5.3% | ≤ 10% |
+| Háromállású kérdés | 103 | 11.2% | anamnézisben mind |
 | Click-open lelet | 23 | — | a fizikális státusz egésze |
-| Beteg tölti ki | 173 | 19.0% | az anamnézis egésze |
+| Beteg tölti ki | 173 | 18.9% | az anamnézis egésze |
 | Beteg-azonosító (`phi`) | 5 | — | jelölve |
 
 **14 dokumentumtípus** definiálva, mind ellátási dokumentáció.
@@ -126,18 +126,13 @@ ezért az első; az anamnézis (`03`) a státusz és a gyógyszerelés kapuit t�
 A `19` CRM és a `21` foglalkozás-egészségügy **meglévő rendszerek átvétele**, nem új
 katalógus — ezek a séma-egyesítéskor kerülnek be, nem kézi felvétellel.
 
-## Egy magbeli feladat, amit a feltöltés hozott elő
+## A terhességi kor forrása
 
-A `ctx.gaSource` most **rögzített tény**, de a gesztációs kort még mindig a
-`calc.ga.lmp` számolja, kizárólag az utolsó menstruációból. A `02` modul szerinti
-**precedencia** — IVF-transzfer → korai CRL → LMP → késői biometria — még nincs
-megvalósítva, és ehhez a kalkulátor-rétegnek is bővülnie kell:
+A **precedencia** — IVF-transzfer → korai CRL → utolsó menstruáció → késői biometria —
+számítása elkészült (`calc.datalas.forras`, `calc.datalas.kezdet`), de aláírásra vár, a
+CRL képletével együtt. **Addig a kor az utolsó menstruációból jön**, és ha van
+pontosabb adat, a felület ki is mondja, hogy még nem abból számol.
 
-- kellenek a bemenetek: `us.crl.first` (a `05` modulból) és `ctx.ivfTransferDate`;
-- a `runCalc` ma **minden** bemenetet megkövetel — a precedencia viszont épp azt
-  jelenti, hogy az elsőt használjuk, ami elérhető. Ez a futtató szándékos
-  szigorúságának egyetlen indokolt kivétele, és külön kalkulátor-fajtát kíván.
+A késői biometria az aláírás után sem számol, amíg a saját képlete
+(`calc.ga.hcfl.ig21`) kapu mögött áll.
 
-Amíg ez nincs meg, a `gaSource` a **terhesgondozási lapon jelenik meg** rögzített
-tényként — a doksi szerint a forrásnak mindig látszania kell —, de a számítást nem
-vezérli. Ezt ki kell mondani, nehogy valaki azt higgye, hogy már működik.

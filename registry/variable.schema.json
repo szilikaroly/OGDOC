@@ -77,6 +77,7 @@
           "required": ["kind", "inputs", "fn"],
           "properties": {
             "kind": { "const": "computed" },
+            "kapuig": { "type": "string", "description": "Aláírásig ennek a változónak az értéke áll itt." },
             "inputs": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
             "fn": { "type": "string", "description": "Függvénynév a core/derive/fns-ben" },
             "requiresAll": { "type": "boolean", "default": true,

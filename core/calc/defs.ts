@@ -180,44 +180,122 @@ const shockIndex: CalcDef = {
 
 /* ── Terhességi kor ───────────────────────────────────────────────────── */
 
+/*
+ * A DATÁLÁS SORRENDJE (tulajdonosi döntés, 2026-12-27):
+ *
+ *   IVF-transzfer → korai CRL → utolsó menstruáció → késői biometria
+ *
+ * Mindegyik forrás UGYANAZT adja: a számítás kezdőnapját, vagyis azt a napot,
+ * amelyre 28 napos ciklusnál az utolsó menstruáció első napja esne. A
+ * terhességi kor és a várható szülési időpont ebből az EGY napból számol, így
+ * nem mondhatnak ellent egymásnak.
+ *
+ * ALÁÍRÁSIG AZ UTOLSÓ MENSTRUÁCIÓ SZÁMOL. A sorrend jóváhagyott, de a
+ * számítását (`calc.datalas.*`) és a CRL képletét kijelölt aláíró nyitja ki.
+ * Addig a kezdőnap az utolsó menstruáció (`derivation.kapuig`), ahogy eddig.
+ *
+ * A KÉSŐI BIOMETRIA AZUTÁN SEM SZÁMOL, amíg a saját képlete
+ * (`calc.ga.hcfl.ig21`) nincs aláírva.
+ *
+ * A CRL csak a vizsgálat NAPJÁVAL együtt datál: dátum nélkül egy egy hónapos
+ * lelet a mai napra mutatna, és a terhesség egy hónappal fiatalabbnak látszana.
+ */
+const KORAI_CRL = "15–84 mm";
+
+const datalasForras: CalcDef = {
+  id: "calc.datalas.forras",
+  label: { hu: "A terhességi kor forrása", en: "Source of gestational age" },
+  kind: "classification",
+  module: "ctx",
+  inputs: [
+    { id: "ctx.ivfTransferDate", required: false },
+    { id: "ctx.ivfEmbryoAge", unit: "d", required: false },
+    { id: "us.crl.first", unit: "mm", required: false },
+    { id: "us.crl.first.date", required: false },
+    { id: "ctx.lmp", required: false },
+  ],
+  output: { unit: null, digits: 0, codes: ["ivf.transfer", "crl", "lmp"] },
+  formula:
+    "az első, ami teljes: IVF-transzfer napja és embriókor → első trimeszteri CRL " +
+    `(${KORAI_CRL}) és a vizsgálat napja → utolsó menstruáció`,
+  source: { cite: "ACOG Committee Opinion 700 (2017): Methods for Estimating the Due Date",
+            doi: "10.1097/AOG.0000000000002046", pmid: "28426621", standard: "ACOG" },
+  verified: false,
+  verifiedNote: "A sorrend tulajdonosi döntés (2026-12-27). A 84 mm felső határ az ACOG 700-ból való, " +
+    "a 15 mm a CRL-képlet alsó határa. Az aláírás hiányzik.",
+  caveats: {
+    hu: "A sorrend akkor is ez, ha a CRL és az utolsó menstruáció alig tér el. Az ACOG " +
+        "ilyenkor az utolsó menstruációt tartja meg, és csak a küszöb fölötti eltérésnél " +
+        "vált; a rendszer a korai CRL-t mindig előbbre veszi.",
+  },
+  fn: (transzfer, embrionap, crl, crlNap, lmp) => {
+    if (Number.isFinite(transzfer) && Number.isFinite(embrionap)) return 0;
+    if (gaCrlIg21.verified && Number.isFinite(crlNap) && crl >= 15 && crl <= 84) return 1;
+    return Number.isFinite(lmp) ? 2 : null;
+  },
+};
+
+const datalasKezdet: CalcDef = {
+  id: "calc.datalas.kezdet",
+  label: { hu: "A terhesség számítási kezdőnapja", en: "Dating start day" },
+  kind: "formula",
+  module: "ctx",
+  inputs: datalasForras.inputs,
+  output: { unit: null, digits: 0, isDate: true },
+  formula:
+    "IVF: transzfer napja − 14 nap − embriókor · CRL: a vizsgálat napja − a CRL-ből " +
+    `számolt kor egész napra kerekítve (${KORAI_CRL}) · egyébként az utolsó menstruáció első napja`,
+  source: { cite: "ACOG Committee Opinion 700 (2017): Methods for Estimating the Due Date",
+            doi: "10.1097/AOG.0000000000002046", pmid: "28426621", standard: "ACOG" },
+  verified: false,
+  verifiedNote:
+    "Az ACOG 700 példáival egyezik: 5 napos embriónál a várható szülés a transzfer + 261 nap, " +
+    "3 naposnál + 263 nap. A CRL képlete külön kalkulátor, a saját aláírásával. Az aláírás hiányzik.",
+  fn: (transzfer, embrionap, crl, crlNap, lmp) => {
+    const nap = 86_400_000;
+    if (Number.isFinite(transzfer) && Number.isFinite(embrionap)) return transzfer - (14 + embrionap) * nap;
+    if (gaCrlIg21.verified && Number.isFinite(crlNap) && crl >= 15 && crl <= 84) {
+      return crlNap - Math.round(gaCrlIg21.fn(crl)! * 7) * nap;
+    }
+    return Number.isFinite(lmp) ? lmp : null;
+  },
+};
+
 const gaLmp: CalcDef = {
   id: "calc.ga.lmp",
-  label: { hu: "Gesztációs kor az utolsó menstruációból", en: "Gestational age from LMP" },
+  label: { hu: "Gesztációs kor", en: "Gestational age" },
   kind: "formula",
   module: "ctx",
   inputs: [
-    { id: "ctx.lmp", required: true, note: { hu: "epoch-ezredmásodpercre konvertálva" } },
+    { id: "ctx.gaStart", required: true, note: { hu: "epoch-ezredmásodpercre konvertálva" } },
     { id: "ctx.now", required: true },
   ],
   output: { unit: "wk", digits: 2 },
-  formula: "GA[hét] = (most − utolsó menstruáció első napja) / 7 nap",
+  formula: "GA[hét] = (most − a terhesség számítási kezdőnapja) / 7 nap",
   source: { cite: "Naegele-konvenció; ACOG Committee Opinion 700 (2017)", standard: "ACOG" },
   verified: true,
   verifiedNote: "Napkülönbség osztva héttel. Nincs illesztett paraméter.",
   caveats: {
-    hu: "A PRECEDENCIA a lényeg, nem a képlet: IVF-nél a transzferdátum, egyébként a " +
-        "korai (11–14. hét) CRL pontosabb az LMP-nél. Ha van korai UH, az felülírja. " +
-        "A rendszer nem választ helyetted — a 02. modul precedenciaszabálya dönt, és " +
-        "a döntés láthatóan meg van jelölve.",
+    hu: "A kezdőnap forrása dönti el, mennyire pontos: IVF-transzfer, korai CRL vagy " +
+        "utolsó menstruáció. A forrás a `ctx.gaSource` mezőben látszik.",
   },
   fn: (lmpMs, nowMs) => (nowMs >= lmpMs ? (nowMs - lmpMs) / 86_400_000 / 7 : null),
 };
 
 const eddNaegele: CalcDef = {
   id: "calc.edd.naegele",
-  label: { hu: "Várható szülési időpont (Naegele)", en: "Estimated due date (Naegele)" },
+  label: { hu: "Várható szülési időpont", en: "Estimated due date" },
   kind: "formula",
   module: "ctx",
-  inputs: [{ id: "ctx.lmp", required: true }],
+  inputs: [{ id: "ctx.gaStart", required: true }],
   output: { unit: null, digits: 0, isDate: true },
-  formula: "EDD = utolsó menstruáció első napja + 280 nap",
+  formula: "EDD = a terhesség számítási kezdőnapja + 280 nap",
   source: { cite: "Naegele-szabály; ACOG Committee Opinion 700 (2017)", standard: "ACOG" },
   verified: true,
   verifiedNote: "280 nap, 28 napos ciklust és 14. napi ovulációt feltételezve.",
   caveats: {
-    hu: "A 280 nap 28 napos ciklust feltételez. Eltérő ciklushossznál a különbséget " +
-        "hozzá kell adni — a rendszer ezt csak akkor teszi meg, ha a ciklushossz " +
-        "rögzítve van, és a korrekciót külön megjeleníti.",
+    hu: "Ha a forrás az utolsó menstruáció, a 280 nap 28 napos ciklust feltételez. " +
+        "Eltérő ciklushossznál a rendszer nem korrigál.",
   },
   fn: (lmpMs) => lmpMs + 280 * 86_400_000,
 };
@@ -515,7 +593,7 @@ const ferrimanGallwey: CalcDef = {
       { min: 8, label: { hu: "hirsutismus" }, severity: "watch" },
     ],
   },
-  formula: "kilenc androgénfüggő testtájék szőrzete, egyenként 0–3 pont, összegezve (0–36)",
+  formula: "kilenc androgénfüggő testtájék szőrzete, egyenként 0–4 pont, összegezve (0–36)",
   source: {
     cite: "Ferriman D, Gallwey JD. J Clin Endocrinol Metab 1961;21:1440-1447; " +
           "Escobar-Morreale HF et al. Hum Reprod Update 2012;18:146-170",
@@ -1184,7 +1262,7 @@ const isthDic: CalcDef = {
   },
   formula:
     "thrombocyta (>185→0 · 100–185→1 · 50–100→2 · <50→1) + " +
-    "fibrinogén (>4,0→0 · 3,0–4,0→5 · 2,0–3,0→12 · <2,0→25) + " +
+    "fibrinogén (>4,5→0 · 4,0–4,5→1 · 3,0–4,0→6 · <3,0→25) + " +
     "protrombin-idő különbség (<0,5→0 · 0,5–1,0→5 · 1,0–1,5→12 · >1,5→25); " +
     "vágóérték 26",
   source: {
@@ -1194,11 +1272,10 @@ const isthDic: CalcDef = {
   },
   verified: false,
   verifiedNote:
-    "A PONTHATÁROK ÉS A PONTÉRTÉKEK nincsenek visszaellenőrizve az elsődleges " +
-    "közleménnyel. A szerkezet (három paraméter, sávos pontozás, 26-os vágóérték) " +
-    "biztos, a konkrét sávhatárok nem — és itt a sávhatár a lényeg: a " +
-    "fibrinogén 25 pontot ér 2 g/L alatt, tehát egyetlen rosszul megválasztott " +
-    "határ a teljes pontszámot átbillenti.",
+    "A sávok és a pontok 2026-12-27-én a közlemény 3. táblázatából (PMC3984105) " +
+    "kerültek át; a fibrinogén 3 g/L alatti 25 pontját a tulajdonos jóváhagyta. NYITOTT: a " +
+    "protrombin-idő különbségét a rendszer az INR-ből becsüli, ezt a közlemény nem " +
+    "támasztja alá. A kaput hematológus aláírása nyitja.",
   caveats: {
     hu: "A TERHESSÉGI VÁLTOZAT AZÉRT KELL, mert a terhességben élettanilag " +
         "emelkedett fibrinogén és a megváltozott alvadási paraméterek mellett az " +
@@ -1208,7 +1285,7 @@ const isthDic: CalcDef = {
   },
   fn: (plt, fib, inr) => {
     const p = plt > 185 ? 0 : plt >= 100 ? 1 : plt >= 50 ? 2 : 1;
-    const f = fib > 4.0 ? 0 : fib >= 3.0 ? 5 : fib >= 2.0 ? 12 : 25;
+    const f = fib > 4.5 ? 0 : fib >= 4.0 ? 1 : fib >= 3.0 ? 6 : 25;
     const ptDiff = (inr - 1) * 12;      // közelítés: az INR-ből becsült másodperc-különbség
     const t = ptDiff < 0.5 ? 0 : ptDiff < 1.0 ? 5 : ptDiff <= 1.5 ? 12 : 25;
     return p + f + t;
@@ -1603,8 +1680,9 @@ const gaCrlIg21: CalcDef = {
   verified: false,
   verifiedNote:
     "A képlet a hivatalos INTERGROWTH-21st datáló számolótáblából (v1.1) került " +
-    "át, de az együtthatókat még nem vetette össze senki az elsődleges " +
-    "közleménnyel. A DATÁLÁS A TERHESSÉG LEGNAGYOBB HATÁSÚ EGYETLEN SZÁMA: a " +
+    "át. Az együtthatók gépi összevetésben egyeznek a közlemény kivonatában álló " +
+    "egyenlettel (PMID 25044000), a használatát a tulajdonos 2026-12-27-én jóváhagyta. " +
+    "A kijelölt aláíró tételes összevetése hiányzik. A DATÁLÁS A TERHESSÉG LEGNAGYOBB HATÁSÚ EGYETLEN SZÁMA: a " +
     "gesztációs kor minden későbbi percentilist, minden ablakot és az " +
     "indukció idejét is eltolja.",
   caveats: {
@@ -1734,7 +1812,7 @@ export const CALCULATORS: CalcDef[] = [
   gaLmp, eddNaegele, bishop, apgar,
   qtcBazett, qtcFridericia,
   egfr, efwHadlock, efwIg21, cpr,
-  gaCrlIg21, gaHcFlIg21, gaHcIg21,
+  datalasForras, datalasKezdet, gaCrlIg21, gaHcFlIg21, gaHcIg21,
   crcl, lmwh,
   proteinPregnancy, energyPregnancy,
   epdsTotal, whooleyTotal, phq9Total, mspssTotal, mibsTotal,

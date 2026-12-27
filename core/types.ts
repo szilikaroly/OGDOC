@@ -165,6 +165,12 @@ export interface ComputedDerivation {
    * egy fogalomhoz egy képlet és egy bemenetlista tartozzon.
    */
   calc: string;
+  /**
+   * Amíg a kalkulátor aláírásra vár, a mező ennek a változónak az értékét veszi
+   * át változatlanul. Csak ott való, ahol a régi forrás biztonságos: a kapu
+   * zárva marad, de ami eddig működött, nem áll le.
+   */
+  kapuig?: string;
   explain?: I18n;
 }
 

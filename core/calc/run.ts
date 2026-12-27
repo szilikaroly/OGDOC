@@ -52,6 +52,13 @@ function toNumber(reg: Registry, id: string, raw: unknown): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+/** A kódolt kimenet felirata annak a mezőnek az értékkészletéből, amelyik ebből él. */
+function kodFelirat(reg: Registry, calcId: string, kod: string, lang: "hu" | "en"): string {
+  const d = reg.all().find((x) => x.derivation?.kind === "computed" && x.derivation.calc === calcId);
+  const o = d?.valueSet?.find((x) => x.code === kod);
+  return (lang === "en" ? o?.label_en : undefined) ?? o?.label_hu ?? kod;
+}
+
 function bandFor(
   def: CalcDef, value: number, args: number[], lang: "hu" | "en",
 ): CalcOk["band"] {
@@ -156,11 +163,13 @@ export function runCalc(
   const value = Math.round(raw * 10 ** digits) / 10 ** digits;
 
   const isoDatum = def.output.isDate ? new Date(value).toISOString().slice(0, 10) : null;
+  const kod = def.output.codes?.[value] ?? null;
   return {
     status: "ok",
     value,
-    display: isoDatum ?? withUnit(value, def.output.unit, lang),
-    stored: isoDatum ?? value,
+    display: isoDatum ?? (kod !== null ? kodFelirat(reg, def.id, kod, lang)
+      : withUnit(value, def.output.unit, lang)),
+    stored: isoDatum ?? kod ?? value,
     unit: def.output.unit,
     band: bandFor(def, value, args, lang),
     interpretation: def.interpret?.(value, args)?.[lang],

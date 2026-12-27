@@ -1905,12 +1905,44 @@
       },
       {
         "code": 3,
-        "label_hu": "3 — kifejezett, férfias mintázat"
+        "label_hu": "3 — kifejezett"
+      },
+      {
+        "code": 4,
+        "label_hu": "4 — igen kifejezett, férfias mintázat"
+      }
+    ],
+    "valueSetVersions": [
+      {
+        "version": "1961/2012",
+        "validFrom": "1961-01-01",
+        "validTo": "2026-12-26",
+        "note": {
+          "hu": "A rendszer korábbi listája tévesen 3 pontig tartott. Az akkor rögzített 3 a mai skálán 3 vagy 4 is lehet."
+        },
+        "items": [
+          {
+            "code": 0,
+            "label_hu": "0 — nincs terminális szőrzet"
+          },
+          {
+            "code": 1,
+            "label_hu": "1 — kevés, szórt"
+          },
+          {
+            "code": 2,
+            "label_hu": "2 — mérsékelt"
+          },
+          {
+            "code": 3,
+            "label_hu": "3 — kifejezett, férfias mintázat"
+          }
+        ]
       }
     ],
     "codeSystem": {
       "id": "mfg",
-      "version": "1961/2012",
+      "version": "1961/2012 (0–4)",
       "source": "Ferriman & Gallwey 1961, módosított (mFG) kilenc tájékos változat"
     },
     "documentation": {
@@ -1946,12 +1978,44 @@
       },
       {
         "code": 3,
-        "label_hu": "3 — kifejezett, férfias mintázat"
+        "label_hu": "3 — kifejezett"
+      },
+      {
+        "code": 4,
+        "label_hu": "4 — igen kifejezett, férfias mintázat"
+      }
+    ],
+    "valueSetVersions": [
+      {
+        "version": "1961/2012",
+        "validFrom": "1961-01-01",
+        "validTo": "2026-12-26",
+        "note": {
+          "hu": "A rendszer korábbi listája tévesen 3 pontig tartott. Az akkor rögzített 3 a mai skálán 3 vagy 4 is lehet."
+        },
+        "items": [
+          {
+            "code": 0,
+            "label_hu": "0 — nincs terminális szőrzet"
+          },
+          {
+            "code": 1,
+            "label_hu": "1 — kevés, szórt"
+          },
+          {
+            "code": 2,
+            "label_hu": "2 — mérsékelt"
+          },
+          {
+            "code": 3,
+            "label_hu": "3 — kifejezett, férfias mintázat"
+          }
+        ]
       }
     ],
     "codeSystem": {
       "id": "mfg",
-      "version": "1961/2012",
+      "version": "1961/2012 (0–4)",
       "source": "Ferriman & Gallwey 1961, módosított (mFG) kilenc tájékos változat"
     },
     "documentation": {
@@ -1987,12 +2051,44 @@
       },
       {
         "code": 3,
-        "label_hu": "3 — kifejezett, férfias mintázat"
+        "label_hu": "3 — kifejezett"
+      },
+      {
+        "code": 4,
+        "label_hu": "4 — igen kifejezett, férfias mintázat"
+      }
+    ],
+    "valueSetVersions": [
+      {
+        "version": "1961/2012",
+        "validFrom": "1961-01-01",
+        "validTo": "2026-12-26",
+        "note": {
+          "hu": "A rendszer korábbi listája tévesen 3 pontig tartott. Az akkor rögzített 3 a mai skálán 3 vagy 4 is lehet."
+        },
+        "items": [
+          {
+            "code": 0,
+            "label_hu": "0 — nincs terminális szőrzet"
+          },
+          {
+            "code": 1,
+            "label_hu": "1 — kevés, szórt"
+          },
+          {
+            "code": 2,
+            "label_hu": "2 — mérsékelt"
+          },
+          {
+            "code": 3,
+            "label_hu": "3 — kifejezett, férfias mintázat"
+          }
+        ]
       }
     ],
     "codeSystem": {
       "id": "mfg",
-      "version": "1961/2012",
+      "version": "1961/2012 (0–4)",
       "source": "Ferriman & Gallwey 1961, módosított (mFG) kilenc tájékos változat"
     },
     "documentation": {
@@ -2028,12 +2124,44 @@
       },
       {
         "code": 3,
-        "label_hu": "3 — kifejezett, férfias mintázat"
+        "label_hu": "3 — kifejezett"
+      },
+      {
+        "code": 4,
+        "label_hu": "4 — igen kifejezett, férfias mintázat"
+      }
+    ],
+    "valueSetVersions": [
+      {
+        "version": "1961/2012",
+        "validFrom": "1961-01-01",
+        "validTo": "2026-12-26",
+        "note": {
+          "hu": "A rendszer korábbi listája tévesen 3 pontig tartott. Az akkor rögzített 3 a mai skálán 3 vagy 4 is lehet."
+        },
+        "items": [
+          {
+            "code": 0,
+            "label_hu": "0 — nincs terminális szőrzet"
+          },
+          {
+            "code": 1,
+            "label_hu": "1 — kevés, szórt"
+          },
+          {
+            "code": 2,
+            "label_hu": "2 — mérsékelt"
+          },
+          {
+            "code": 3,
+            "label_hu": "3 — kifejezett, férfias mintázat"
+          }
+        ]
       }
     ],
     "codeSystem": {
       "id": "mfg",
-      "version": "1961/2012",
+      "version": "1961/2012 (0–4)",
       "source": "Ferriman & Gallwey 1961, módosított (mFG) kilenc tájékos változat"
     },
     "documentation": {
@@ -2069,12 +2197,44 @@
       },
       {
         "code": 3,
-        "label_hu": "3 — kifejezett, férfias mintázat"
+        "label_hu": "3 — kifejezett"
+      },
+      {
+        "code": 4,
+        "label_hu": "4 — igen kifejezett, férfias mintázat"
+      }
+    ],
+    "valueSetVersions": [
+      {
+        "version": "1961/2012",
+        "validFrom": "1961-01-01",
+        "validTo": "2026-12-26",
+        "note": {
+          "hu": "A rendszer korábbi listája tévesen 3 pontig tartott. Az akkor rögzített 3 a mai skálán 3 vagy 4 is lehet."
+        },
+        "items": [
+          {
+            "code": 0,
+            "label_hu": "0 — nincs terminális szőrzet"
+          },
+          {
+            "code": 1,
+            "label_hu": "1 — kevés, szórt"
+          },
+          {
+            "code": 2,
+            "label_hu": "2 — mérsékelt"
+          },
+          {
+            "code": 3,
+            "label_hu": "3 — kifejezett, férfias mintázat"
+          }
+        ]
       }
     ],
     "codeSystem": {
       "id": "mfg",
-      "version": "1961/2012",
+      "version": "1961/2012 (0–4)",
       "source": "Ferriman & Gallwey 1961, módosított (mFG) kilenc tájékos változat"
     },
     "documentation": {
@@ -2110,12 +2270,44 @@
       },
       {
         "code": 3,
-        "label_hu": "3 — kifejezett, férfias mintázat"
+        "label_hu": "3 — kifejezett"
+      },
+      {
+        "code": 4,
+        "label_hu": "4 — igen kifejezett, férfias mintázat"
+      }
+    ],
+    "valueSetVersions": [
+      {
+        "version": "1961/2012",
+        "validFrom": "1961-01-01",
+        "validTo": "2026-12-26",
+        "note": {
+          "hu": "A rendszer korábbi listája tévesen 3 pontig tartott. Az akkor rögzített 3 a mai skálán 3 vagy 4 is lehet."
+        },
+        "items": [
+          {
+            "code": 0,
+            "label_hu": "0 — nincs terminális szőrzet"
+          },
+          {
+            "code": 1,
+            "label_hu": "1 — kevés, szórt"
+          },
+          {
+            "code": 2,
+            "label_hu": "2 — mérsékelt"
+          },
+          {
+            "code": 3,
+            "label_hu": "3 — kifejezett, férfias mintázat"
+          }
+        ]
       }
     ],
     "codeSystem": {
       "id": "mfg",
-      "version": "1961/2012",
+      "version": "1961/2012 (0–4)",
       "source": "Ferriman & Gallwey 1961, módosított (mFG) kilenc tájékos változat"
     },
     "documentation": {
@@ -2202,12 +2394,44 @@
       },
       {
         "code": 3,
-        "label_hu": "3 — kifejezett, férfias mintázat"
+        "label_hu": "3 — kifejezett"
+      },
+      {
+        "code": 4,
+        "label_hu": "4 — igen kifejezett, férfias mintázat"
+      }
+    ],
+    "valueSetVersions": [
+      {
+        "version": "1961/2012",
+        "validFrom": "1961-01-01",
+        "validTo": "2026-12-26",
+        "note": {
+          "hu": "A rendszer korábbi listája tévesen 3 pontig tartott. Az akkor rögzített 3 a mai skálán 3 vagy 4 is lehet."
+        },
+        "items": [
+          {
+            "code": 0,
+            "label_hu": "0 — nincs terminális szőrzet"
+          },
+          {
+            "code": 1,
+            "label_hu": "1 — kevés, szórt"
+          },
+          {
+            "code": 2,
+            "label_hu": "2 — mérsékelt"
+          },
+          {
+            "code": 3,
+            "label_hu": "3 — kifejezett, férfias mintázat"
+          }
+        ]
       }
     ],
     "codeSystem": {
       "id": "mfg",
-      "version": "1961/2012",
+      "version": "1961/2012 (0–4)",
       "source": "Ferriman & Gallwey 1961, módosított (mFG) kilenc tájékos változat"
     },
     "documentation": {
@@ -2243,12 +2467,44 @@
       },
       {
         "code": 3,
-        "label_hu": "3 — kifejezett, férfias mintázat"
+        "label_hu": "3 — kifejezett"
+      },
+      {
+        "code": 4,
+        "label_hu": "4 — igen kifejezett, férfias mintázat"
+      }
+    ],
+    "valueSetVersions": [
+      {
+        "version": "1961/2012",
+        "validFrom": "1961-01-01",
+        "validTo": "2026-12-26",
+        "note": {
+          "hu": "A rendszer korábbi listája tévesen 3 pontig tartott. Az akkor rögzített 3 a mai skálán 3 vagy 4 is lehet."
+        },
+        "items": [
+          {
+            "code": 0,
+            "label_hu": "0 — nincs terminális szőrzet"
+          },
+          {
+            "code": 1,
+            "label_hu": "1 — kevés, szórt"
+          },
+          {
+            "code": 2,
+            "label_hu": "2 — mérsékelt"
+          },
+          {
+            "code": 3,
+            "label_hu": "3 — kifejezett, férfias mintázat"
+          }
+        ]
       }
     ],
     "codeSystem": {
       "id": "mfg",
-      "version": "1961/2012",
+      "version": "1961/2012 (0–4)",
       "source": "Ferriman & Gallwey 1961, módosított (mFG) kilenc tájékos változat"
     },
     "documentation": {
@@ -2284,12 +2540,44 @@
       },
       {
         "code": 3,
-        "label_hu": "3 — kifejezett, férfias mintázat"
+        "label_hu": "3 — kifejezett"
+      },
+      {
+        "code": 4,
+        "label_hu": "4 — igen kifejezett, férfias mintázat"
+      }
+    ],
+    "valueSetVersions": [
+      {
+        "version": "1961/2012",
+        "validFrom": "1961-01-01",
+        "validTo": "2026-12-26",
+        "note": {
+          "hu": "A rendszer korábbi listája tévesen 3 pontig tartott. Az akkor rögzített 3 a mai skálán 3 vagy 4 is lehet."
+        },
+        "items": [
+          {
+            "code": 0,
+            "label_hu": "0 — nincs terminális szőrzet"
+          },
+          {
+            "code": 1,
+            "label_hu": "1 — kevés, szórt"
+          },
+          {
+            "code": 2,
+            "label_hu": "2 — mérsékelt"
+          },
+          {
+            "code": 3,
+            "label_hu": "3 — kifejezett, férfias mintázat"
+          }
+        ]
       }
     ],
     "codeSystem": {
       "id": "mfg",
-      "version": "1961/2012",
+      "version": "1961/2012 (0–4)",
       "source": "Ferriman & Gallwey 1961, módosított (mFG) kilenc tájékos változat"
     },
     "documentation": {
@@ -4369,6 +4657,7 @@
         "what": {
           "hu": "Vérnyomás-ellenőrzés 48 órán belül"
         },
+        "targetCode": "vitals.bp",
         "urgency": "soon"
       },
       {

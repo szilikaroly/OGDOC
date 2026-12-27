@@ -420,7 +420,7 @@ export const UI: Record<string, I18n> = {
   "form.affectsAfterConfirm": {
     hu: "megerősítés után hat:", en: "affects once confirmed:",
   },
-  "jelzes.title":         { hu: "Panaszjelzések", en: "Complaint signals" },
+  "jelzes.title":         { hu: "Panasz- és datálási jelzések", en: "Complaint and dating signals" },
   "jelzes.note": {
     hu: "Ha itt nincs jelzés, az nem jelenti azt, hogy a panasz veszélytelen.",
     en: "No signal here does not mean the complaint is harmless.",

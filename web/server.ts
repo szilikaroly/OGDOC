@@ -49,6 +49,7 @@ import type { Lang } from "../core/types.ts";
 import { docFor, formSpec } from "./api.ts";
 import { loadComplaints } from "../core/complaints/registry.ts";
 import { loadPanaszSzabalyok } from "../core/complaints/jelzesek.ts";
+import { loadDatalasSzabalyok } from "../core/datalas/kerdesek.ts";
 import { loadAtvitel } from "../core/nyilvantartas/atvitel.ts";
 import { loadDeltaKeszlet } from "../core/idosor/delta.ts";
 import { loadModulcimek } from "../core/ui/modulcimek.ts";
@@ -121,6 +122,7 @@ const PANASZ = {
   dict: loadComplaints(join(ROOT, "registry", "complaints")),
   szabalyok: loadPanaszSzabalyok(join(ROOT, "registry", "panaszjelzes", "szabalyok.json")),
   delta: loadDeltaKeszlet(join(ROOT, "registry", "labor", "delta-check.json")),
+  datalas: loadDatalasSzabalyok(join(ROOT, "registry", "datalas", "szabalyok.json")),
 };
 
 const docs = loadDocuments(join(ROOT, "registry", "documents", "core.json"));
