@@ -915,6 +915,72 @@ function atvettJelek(view) {
   }
 }
 
+/* ── EGY MEZŐ BEJEGYZÉSEI — és a téves visszavonása ──────────────────── */
+/** Csak ott van gomb, ahol van mit megnézni; a levezetett mezőnek nincs bejegyzése. */
+function bejegyzesGombok(view) {
+  const van = new Set([...view.values, ...view.scoped].map((v) => v.id).concat(view.visszavont));
+  for (const sor of $$(".field")) {
+    const f = FIELD_BY_ID.get(sor.dataset.id), regi = sor.querySelector(".label > .bejegyzesGomb");
+    const kell = van.has(sor.dataset.id) && f && f.control !== "readonly";
+    if (!kell) regi?.remove();
+    else if (!regi) {
+      const b = elem(sor.querySelector(".label"), "button", "bejegyzesGomb", T("bejegyzes.open"));
+      b.type = "button";
+      b.setAttribute("aria-label", `${T("bejegyzes.open")}: ${f.label}`);
+      b.addEventListener("click", () => {
+        const nyitva = sor.querySelector(".bejegyzesek");
+        if (nyitva) nyitva.remove(); else bejegyzesMutat(f, sor);
+        b.setAttribute("aria-expanded", String(!nyitva));
+      });
+      b.setAttribute("aria-expanded", "false");
+    }
+  }
+}
+
+/** A mező alatt nyílik, hogy az olvasó ne veszítse el a helyét. */
+async function bejegyzesMutat(f, sor) {
+  const lista = sor.querySelector(".bejegyzesek") ?? elem(sor, "div", "bejegyzesek");
+  lista.textContent = "";
+  elem(lista, "p", "hint", T("bejegyzes.note"));
+  const r = await api(q(`/api/bejegyzesek?eset=${encodeURIComponent(ESET)}&id=${encodeURIComponent(f.id)}`))
+    .catch((e) => ({ ok: false, error: e.message }));
+  if (!r.ok) return void elem(lista, "div", "err", r.error);
+  if (!r.bejegyzesek.length) elem(lista, "div", "hint", T("bejegyzes.none"));
+  for (const b of r.bejegyzesek) {
+    const v = b.visszavonva;
+    const d = elem(lista, "div", "adv bejegyzes" + (v ? " visszavont" : ""));
+    const hol = b.value.scope ? ` (${opcioCim(FIELD_BY_ID.get(f.scopedBy?.roster) ?? {}, b.value.scope)})` : "";
+    elem(d, "div", "t ertek", ertekCim(f, b.value.value) + hol);
+    elem(d, "div", "src", T("bejegyzes.by", { n: b.actor, t: mikor(b.at) }) +
+      (f.idosoros && b.value.t !== b.at ? ` · ${T("bejegyzes.measured", { t: mikor(b.value.t) })}` : ""));
+    if (v) { elem(d, "div", "t", T("bejegyzes.withdrawn", { n: v.actor, t: mikor(v.at), r: v.reason })); continue; }
+    const gomb = elem(d, "button", "apro", T("bejegyzes.withdraw"));
+    gomb.type = "button";
+    gomb.addEventListener("click", () => {
+      gomb.hidden = true;
+      const u = elem(d, "form", "visszavonas");
+      const c = elem(u, "label", null, T("bejegyzes.reason") + " ");
+      const be = elem(c, "input");
+      be.required = true; be.maxLength = 500;
+      elem(u, "button", "apro", T("bejegyzes.sure")).type = "submit";
+      be.focus();
+      u.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        u.querySelector("button").disabled = true;
+        const w = await esetPost("/api/visszavonas", { id: f.id, bejegyzes: b.entryId, indok: be.value })
+          .catch((e) => ({ ok: false, error: e.message }));
+        if (!w.ok) { u.querySelector("button").disabled = false; u.querySelector(".err")?.remove(); elem(u, "div", "err", w.error); return; }
+        // A mezőben ne maradjon ott a visszavont érték.
+        const m = document.getElementById("f_" + f.id);
+        if (m && "value" in m && f.control !== "readonly") m.value = "";
+        LAST.delete(f.id);
+        frissit(w);
+        await bejegyzesMutat(f, sor);
+      });
+    });
+  }
+}
+
 function trendek(view) {
   for (const el of $$(".field > .trend:not(.atvett)")) el.remove();
   for (const id of new Set([...view.idosorok, ...view.gyanuk].map((x) => x.id))) {
@@ -1236,7 +1302,9 @@ function paint(view) {
     } else if (f.control === "readonly") {
       el.value = v ? mezoErtek(el, v.value) : "";
       el.title = v?.formula ?? f.computed?.explain ?? "";
-    } else if (v && el.value === "" && f.control !== "checkbox") {
+    } else if (f.control === "checkbox") {
+      el.checked = v?.value === true;
+    } else if (v && el.value === "") {
       el.value = mezoErtek(el, v.value);
     }
   }
@@ -1285,6 +1353,7 @@ function paint(view) {
   skalak(view);
   trendek(view);
   atvettJelek(view);
+  bejegyzesGombok(view);
   kontextusKiir(view);
   betegSavKiir(view);
 
@@ -1470,6 +1539,8 @@ function enKiir() {
     (megb.length ? " — " + megb.join(" · ") : " — " + T("auth.noAssignment"));
   $("#enJog").title = $("#enJog").textContent;
   $("#adminGomb").hidden = !(EN.szerepek || []).includes("admin");
+  // Ugyanaz a két szerepkör, amit a kiszolgáló is enged (`AUDIT_READERS`).
+  $("#auditGomb").hidden = !(EN.szerepek || []).some((r) => r === "auditor" || r === "dpo");
 }
 
 async function enBetolt() {
@@ -1551,6 +1622,9 @@ async function buildAuth() {
       location.reload();
     });
     $("#adminGomb").addEventListener("click", adminNyit);
+    $("#auditGomb").addEventListener("click", auditNyit);
+    $("#auditZar").addEventListener("click", () => { $("#auditTakaro").hidden = true; });
+    $("#auditSzuro").addEventListener("input", auditKiir);
     $("#adminZar").addEventListener("click", () => { $("#adminTakaro").hidden = true; });
   }
   if (!(await enBetolt())) {
@@ -1558,6 +1632,31 @@ async function buildAuth() {
     return false;
   }
   return true;
+}
+
+/* ── AUDITNAPLÓ ───────────────────────────────────────────────────────── */
+let AUDIT = [];
+async function auditNyit() {
+  $("#auditTakaro").hidden = false;
+  $("#auditTest").textContent = "";
+  try { AUDIT = (await api("/api/audit")).events; auditKiir(); }
+  catch (e) { elem($("#auditTest"), "p", "uzenet uzenet-tilt", e.message); }
+}
+function auditKiir() {
+  const kell = norm($("#auditSzuro").value.trim()), doboz = $("#auditTest");
+  $("#auditNote").textContent = T("audit.note", { n: AUDIT.length });
+  doboz.textContent = "";
+  const t = elem(elem(doboz, "div", "tabla-gorgo"), "table");
+  const fej = t.createTHead().insertRow(), torzs = t.createTBody();
+  for (const k of ["when", "who", "what", "case", "why"]) elem(fej, "th", null, T("audit." + k)).scope = "col";
+  for (const e of AUDIT) {
+    const mezok = (e.variableIds ?? []).map((id) => FIELD_BY_ID.get(id)?.label ?? id).join(", ");
+    const cellak = [mikor(e.at), e.actor, T("audit." + e.action) + (mezok ? `: ${mezok}` : ""), e.caseId, e.denyReason || e.basis];
+    if (kell && !norm(cellak.join(" ")).includes(kell)) continue;
+    const tr = torzs.insertRow();
+    if (e.action === "denied") tr.className = "elutasitva";
+    for (const c of cellak) elem(tr, "td", null, c);
+  }
 }
 
 /* ── ADMIN PANEL ──────────────────────────────────────────────────────── */

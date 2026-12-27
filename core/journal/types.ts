@@ -46,6 +46,8 @@ export type JournalOp =
   | "write"
   /** Sírkő: egy változó értékei érvénytelenek, indoklással. */
   | "erase"
+  /** EGY téves bejegyzés visszavonása, indoklással. A többi érték marad. */
+  | "withdraw"
   /** Az eset kontextusa változott (ellátási forma, útvonal). */
   | "context";
 
@@ -67,10 +69,12 @@ export interface JournalEntry {
   op: JournalOp;
   variableId?: string;
   value?: Value;
+  /** Visszavonásnál: MELYIK bejegyzés (`entryId`) volt téves. */
+  target?: string;
   /** Kontextusváltásnál az új kontextus. */
   ctx?: CaseState["ctx"];
   /**
-   * Törlésnél KÖTELEZŐ: GDPR-kérés, téves felvitel, próbaadat. A sírkő
+   * Törlésnél és visszavonásnál KÖTELEZŐ: GDPR-kérés, téves felvitel, próbaadat. A sírkő
    * indoklás nélkül nem különböztethető meg az adatvesztéstől.
    */
   reason?: string;

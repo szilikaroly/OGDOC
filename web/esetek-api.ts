@@ -34,7 +34,7 @@ import {
 import { atvitel, type AtvitelKeszlet, type Tetel } from "../core/nyilvantartas/atvitel.ts";
 import type { AuthAllapot, Azonositott } from "./auth-api.ts";
 import { esetMunka, type PanaszKeszlet } from "./api.ts";
-import { olvas, readCase, writeValue } from "./tarolo-api.ts";
+import { bejegyzesek, olvas, readCase, visszavon, writeValue } from "./tarolo-api.ts";
 
 export interface EsetKornyezet {
   reg: Registry;
@@ -217,6 +217,23 @@ export async function esetIr(
   const r = await writeValue(k.reg, k.store, eset, who, req, lang, now, esetKeszlet(k, eset), beteg);
   if (!r.ok) return r;
   if (azonosito) k.nyil.azonositokRogzit(beteg, azonositokBol((id) => r.body.values.find((v) => v.id === id)?.value));
+  return { ...r, body: { ...r.body, ...helyzet(k, k.nyil.eset(eset)) } };
+}
+
+export const esetBejegyzesek = (k: EsetKornyezet, eset: string, who: Who, id: string) =>
+  bejegyzesek(k.reg, k.store, eset, who, id, betegOf(k, eset));
+
+/** Visszavonás; a betegazonosítónál a felismeréshez használt lenyomat is követi. */
+export async function esetVisszavon(
+  k: EsetKornyezet, eset: string, who: Who, req: { id: string; bejegyzes: string; indok: string },
+  lang: Lang, now: string,
+) {
+  const beteg = betegOf(k, eset);
+  const r = await visszavon(k.reg, k.store, eset, who, req, lang, now, esetKeszlet(k, eset), beteg);
+  if (!r.ok) return r;
+  if (beteg !== null && BETEG_MEZOK.includes(k.reg.resolvePrimary(req.id))) {
+    k.nyil.azonositokRogzit(beteg, azonositokBol((id) => r.body.values.find((v) => v.id === id)?.value));
+  }
   return { ...r, body: { ...r.body, ...helyzet(k, k.nyil.eset(eset)) } };
 }
 

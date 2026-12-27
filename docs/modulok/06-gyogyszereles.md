@@ -78,7 +78,7 @@ triggereli. Példa: `Ramipril` beírása → ACE-gátló terhességben kontraind
 |---|---|
 | Testsúlyra | `anthro.weight.current` |
 | Vesefunkcióra | `lab.cr` → Cockcroft–Gault (`calc.crcl`) |
-| LMWH profilaxis | RCOG GTG 37a: standard 40 mg qd; **BMI ≥ 35: 0,5 mg/kg q12h** (Overcash 2015, PMID 26658126) |
+| LMWH profilaxis | RCOG GTG 37a: standard 40 mg qd; **BMI ≥ 35: 0,5 mg/kg q12h** (Overcash 2015, PMID 26000508; a vizsgálat BMI ≥ 40 mellett készült, a 35-ös határ külön forrást kér) |
 | Inzulin | `lab.glucose` — auto-fill, ha DM/GDM aktív. Célszintek: vajúdás alatt 3,9–7,8 mmol/L (WHO LCG), NIH intrapartum 4,0–7,0, postpartum 3,9–6,1 |
 | Transzfúzió | `lab.hb`, `plt`, `inr`, `fibrinogen` (AABB 2023), MTP 1:1:1 |
 

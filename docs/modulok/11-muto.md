@@ -55,7 +55,8 @@ klasszikus / T), placenta eltávolítás módja, méhösszehúzó szerek, adhéz
 ## 3. VTE-kockázat
 
 Caprini-score + RCOG GTG 37a. LMWH dozírozás: standard 40 mg qd; **BMI ≥ 35 esetén
-0,5 mg/kg q12h** (Overcash 2015 RCT, *J Perinatol*, PMID 26658126).
+0,5 mg/kg q12h** (Overcash 2015, prospektív kohorsz, *Obstet Gynecol*, PMID 26000508; a vizsgálat BMI ≥ 40
+mellett készült, a 35-ös határ külön forrást kér).
 
 Bemenetek nagyrészt már megvannak: `hx.sys.thrombophilia`, `hx.sys.aps`, `hx.sys.prevVTE`,
 `anthro.bmi`, `ctx.age`, `hx.life.smoke`, `hx.repro.ivf`, `hx.sys.cardiac`.

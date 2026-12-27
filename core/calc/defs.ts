@@ -668,8 +668,8 @@ const lmwh: CalcDef = {
   caveats: {
     hu: "A TESTSÚLY A TERHESSÉG ALATT VÁLTOZIK: a korai terhességben mért súly " +
         "alapján beállított adag a terminusra alul dozírozhat, ezért az adag " +
-        "újraértékelendő. Elhízásnál (BMI ≥ 35) egyes szerzők 0,5 mg/kg 12 " +
-        "óránkénti adagolást javasolnak (Overcash 2015, PMID 26658126) — ez " +
+        "újraértékelendő. Kóros elhízásnál (BMI ≥ 40), császármetszés után 0,5 mg/kg " +
+        "12 óránként jobban elérte a cél anti-Xa szintet (Overcash 2015, PMID 26000508) — ez " +
         "MÁSIK séma, nem ennek a kalkulátornak a kimenete, és a rendszer nem " +
         "keveri a kettőt. Beszűkült vesefunkciónál (CrCl < 30) a profilaktikus " +
         "adag is csökkentendő, és anti-Xa szint mérése mérlegelendő.",
@@ -1190,7 +1190,7 @@ const isthDic: CalcDef = {
   source: {
     cite: "Erez O, Novack L, Beer-Weisel R et al. DIC score in pregnant women — " +
           "a population based modification of the ISTH score. PLoS One 2014;9(4):e93240",
-    pmid: "24728050",
+    pmid: "24728139",
   },
   verified: false,
   verifiedNote:
@@ -1406,7 +1406,7 @@ const bssrTotal: CalcDef = {
   source: {
     cite: "Hollins Martin CJ, Martin CR. Development and psychometric properties of the " +
           "Birth Satisfaction Scale-Revised (BSS-R). Midwifery 2014;30(6):610-619",
-    pmid: "23976427",
+    pmid: "24252712",
     standard: "BSS-R",
   },
   verified: true,
@@ -1599,7 +1599,7 @@ const gaCrlIg21: CalcDef = {
   output: { unit: "wk", digits: 2 },
   formula:
     "GA[nap] = 40,9041 + 3,21585·√CRL + 0,348956·CRL   (CRL mm-ben, 15–95 mm között)",
-  source: { cite: "Papageorghiou AT, Kennedy SH, Salomon LJ et al. International standards for early fetal size and pregnancy dating based on ultrasound measurement of crown–rump length in the first trimester of pregnancy. Ultrasound Obstet Gynecol 2014;44:641–8. © University of Oxford.", pmid: "25184867" },
+  source: { cite: "Papageorghiou AT, Kennedy SH, Salomon LJ et al. International standards for early fetal size and pregnancy dating based on ultrasound measurement of crown–rump length in the first trimester of pregnancy. Ultrasound Obstet Gynecol 2014;44:641–8. © University of Oxford.", pmid: "25044000" },
   verified: false,
   verifiedNote:
     "A képlet a hivatalos INTERGROWTH-21st datáló számolótáblából (v1.1) került " +

@@ -234,11 +234,11 @@ P("| jogosultság — szerepkör → ellátási kapcsolat → időablak | **éle
 P("| auditnapló — az adat előtt írva, elutasítással együtt | **éles** | — |");
 P("| törlés — kapuk, kétágú visszavonás, tanúsítvány | **éles** | a megőrzési idők hitelesítése (10. lépés) |");
 P("| kulcsőrzés | fejlesztői | HSM vagy KMS |");
-P("| **hitelesítés** | **NINCS** | SSO vagy kártyás azonosítás |");
+P("| hitelesítés — jelszó, munkamenet, kötelező első csere | **működik** | SSO vagy kártyás azonosítás, második tényező |");
 P("");
-P("A webes kiszolgáló `OGDOC_SYNTHETIC=1` nélkül **el sem indul**. A rendszer ",
-  "tehát valódi betegadaton nem futhat — de már nem a tároló, a jogosultság ",
-  "vagy a napló miatt, hanem azért, mert a „ki vagy te” kérdésre nincs válasz.");
+P("A webes kiszolgáló `OGDOC_SYNTHETIC=1` nélkül csak akkor indul el, ha az éles üzem ",
+  "minden feltétele teljesül (`core/auth/kapu.ts`, élőben: `GET /api/kapu`). Ma nem ",
+  "teljesül mind, ezért a rendszer valódi betegadaton nem futhat.");
 P("");
 P("---");
 P("");

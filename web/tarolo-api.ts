@@ -24,8 +24,8 @@
  */
 import type { Registry } from "../core/registry.ts";
 import type { CaseState, Lang } from "../core/types.ts";
-import type { ReadResult, SecureCaseStore, Who } from "../core/store/biztonsagos.ts";
-import { recompute, setValue } from "../core/derive/engine.ts";
+import type { Bejegyzes, ReadResult, SecureCaseStore, Who } from "../core/store/biztonsagos.ts";
+import { recompute, setValue, suggestPrefills } from "../core/derive/engine.ts";
 import { DerivationGraph } from "../core/derive/graph.ts";
 import { caseView, kozvetlenulIrhato, meresIdeje } from "./api.ts";
 import type { CaseView, PanaszKeszlet } from "./api.ts";
@@ -63,6 +63,8 @@ export interface CaseEnvelope extends CaseView {
   basis: string;
   /** Törésüveg-hozzáférés volt-e. A felületen ez nem apróbetűs. */
   breakGlass: boolean;
+  /** Ahol visszavont bejegyzés van: az előzmény akkor is elérhető, ha érték már nincs. */
+  visszavont: string[];
 }
 
 /**
@@ -84,7 +86,7 @@ export async function olvas(
     const v = [...(values[id] ?? []), ...(b.state.values[id] ?? [])];
     if (v.length) values[id] = v;
   }
-  return { ...r, state: { ...r.state, values } };
+  return { ...r, visszavont: [...r.visszavont, ...b.visszavont], state: { ...r.state, values } };
 }
 
 /**
@@ -107,7 +109,7 @@ export async function readCase(
     ok: true, status: 200,
     body: {
       ...caseView(reg, state, lang, panasz),
-      caseId, entries: r.entries, basis: r.basis, breakGlass: r.breakGlass,
+      caseId, entries: r.entries, basis: r.basis, breakGlass: r.breakGlass, visszavont: r.visszavont,
     },
   };
 }
@@ -149,9 +151,16 @@ export async function writeValue(
   let proba: CaseState;
   try {
     kozvetlenulIrhato(reg, req.id);
+    // Előtöltésként csak az fogadható el, amit a rendszer MOST javasol: különben
+    // a „honnan tudjuk” egy sosem létezett javaslatra mutatna.
+    const javaslat = req.provenance !== "prefilled" ? null
+      : suggestPrefills(reg, recompute(reg, most))
+        .find((s) => s.id === reg.resolvePrimary(req.id) && JSON.stringify(s.value) === JSON.stringify(req.value));
+    if (javaslat === undefined) throw new Error("Ez a javaslat már nem érvényes. Frissítse az esetet.");
     proba = setValue(reg, most, req.id, req.value as never, {
       provenance: (req.provenance ?? "clinician") as never,
       scope: req.scope ?? null,
+      ...(javaslat ? { sourceRef: javaslat.sourceRef } : {}),
       t: meresIdeje(reg, req.id, req.t, now),
     });
   } catch (e) {
@@ -164,7 +173,7 @@ export async function writeValue(
 
   // 3. ÍRÁS a tárolóba — innen a lánc, a titkosítás és az audit a tárolóé.
   const id = reg.resolvePrimary(req.id);
-  const w = await store.write(beteg && BETEG_MEZOK.includes(id) ? beteg : caseId, who, [{
+  const w = await store.write(lancOf(reg, id, caseId, beteg), who, [{
     op: "write", at: now, variableId: id, value: ertek,
   }]);
   if (!w.ok) return hiba(w.kind, w.why);
@@ -180,6 +189,54 @@ export async function writeValue(
       seq: w.seq,
     },
   };
+}
+
+const lancOf = (reg: Registry, id: string, caseId: string, beteg: string | null) =>
+  (beteg && BETEG_MEZOK.includes(reg.resolvePrimary(id)) ? beteg : caseId);
+
+/** Egy mező minden bejegyzése, a legújabb elöl. A visszavont is látszik. */
+export async function bejegyzesek(
+  reg: Registry, store: SecureCaseStore, caseId: string, who: Who, id: string, beteg: string | null = null,
+): Promise<StoreReply<{ bejegyzesek: Bejegyzes[] }> | { ok: false; status: 200; error: string }> {
+  const d = reg.get(reg.resolvePrimary(id));
+  if (!d || d.belso) return { ok: false, status: 200, error: `Ismeretlen mező: ${id}` };
+  const r = await store.history(lancOf(reg, id, caseId, beteg), who, d.id);
+  return r.ok ? { ok: true, status: 200, body: { bejegyzesek: r.bejegyzesek.reverse() } } : hiba(r.kind, r.why);
+}
+
+/**
+ * TÉVES BEJEGYZÉS VISSZAVONÁSA — rossz mezőbe vagy rossz beteghez írt érték.
+ *
+ * Nem törlés: a napló megőrzi az értéket, a visszavonót és az indokot, de a
+ * számításokban és a megjelenítésben az érték többé nem vesz részt. Amit
+ * javítani lehet (elírt szám), arra az új érték való, nem ez.
+ */
+export async function visszavon(
+  reg: Registry, store: SecureCaseStore, caseId: string, who: Who,
+  req: { id: string; bejegyzes: string; indok: string },
+  lang: Lang = "hu", now = new Date().toISOString(), panasz: PanaszKeszlet | null = null,
+  beteg: string | null = null,
+): Promise<StoreReply<WriteOutcome> | { ok: false; status: 200; error: string }> {
+  const nem = (error: string) => ({ ok: false as const, status: 200 as const, error });
+  const indok = req.indok.trim();
+  if (!indok) return nem("Írja le, miért téves a bejegyzés.");
+  if (indok.length > 500) return nem("Az indoklás legfeljebb 500 karakter.");
+  const e = await bejegyzesek(reg, store, caseId, who, req.id, beteg);
+  if (!e.ok) return e;
+  const elo = e.body.bejegyzesek.filter((b) => !b.visszavonva);
+  const cel = elo.find((b) => b.entryId === req.bejegyzes);
+  if (!cel) return nem("Ezt a bejegyzést már visszavonták, vagy nem ehhez a mezőhöz tartozik.");
+  const id = reg.resolvePrimary(req.id);
+  if (id === "patient.name" && elo.length === 1) {
+    return nem("A beteg nem maradhat név nélkül. Írja be a helyes nevet.");
+  }
+  const w = await store.write(lancOf(reg, id, caseId, beteg), who, [{
+    op: "withdraw", at: now, variableId: id, target: cel.entryId, reason: indok,
+  }]);
+  if (!w.ok) return hiba(w.kind, w.why);
+  const utan = await readCase(reg, store, caseId, who, lang, now, panasz, beteg);
+  if (!utan.ok) return utan;
+  return { ok: true, status: 200, body: { ...utan.body, affected: new DerivationGraph(reg).impactOf(id), seq: w.seq } };
 }
 
 /**
@@ -218,18 +275,20 @@ export async function nyugtaz(
 export async function archiveHealth(
   store: SecureCaseStore, lancok: string[],
 ): Promise<{ ok: boolean; lancok: number; entries: number; why: string }> {
-  let entries = 0;
+  let entries = 0, horgonytalan = 0;
   const hibak: string[] = [];
   for (const id of lancok) {
     // Az olvashatatlan fájl kivételt dob; ez is épségi megállapítás.
     const r = await store.verifyArchive(id)
-      .catch((e) => ({ ok: false, entries: 0, why: e instanceof Error ? e.message : String(e) }));
+      .catch((e) => ({ ok: false, entries: 0, horgonyzott: true, why: e instanceof Error ? e.message : String(e) }));
     entries += r.entries;
+    if (!r.horgonyzott) horgonytalan++;
     if (!r.ok) hibak.push(r.why);
   }
   return { ok: !hibak.length, lancok: lancok.length, entries, why: hibak.length
     ? hibak.join(" · ")
-    : `${lancok.length} lánc, ${entries} bejegyzés: hézagmentes és változatlan, A REJTJELEZETT ALAKON ellenőrizve.` };
+    : `${lancok.length} lánc, ${entries} bejegyzés: hézagmentes és változatlan, A REJTJELEZETT ALAKON ellenőrizve.` +
+      (horgonytalan ? ` ${horgonytalan} láncnak nincs horgonya: ott a végéről hiányzó bejegyzés nem látszana.` : "") };
 }
 
 

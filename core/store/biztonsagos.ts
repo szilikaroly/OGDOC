@@ -29,11 +29,11 @@
  * összekeverésétől lesz egy hitelesítési hibából csendben jogosultsági hiba.
  */
 import { createHash } from "node:crypto";
-import type { CaseState } from "../types.ts";
+import type { CaseState, Value } from "../types.ts";
 import type { AuditEvent, Sink } from "../log/types.ts";
 import { checkAudit } from "../log/types.ts";
 import type { JournalEntry } from "../journal/types.ts";
-import { GENESIS, JOURNAL_FORMAT, type Durability } from "../journal/types.ts";
+import { GENESIS, JOURNAL_FORMAT, type Durability, type Horgony } from "../journal/types.ts";
 import { append, replay, verifyChain, type AppendInput } from "../journal/journal.ts";
 import { open, seal } from "../crypto/envelope.ts";
 import type { KeyRef, Sealed } from "../crypto/types.ts";
@@ -152,11 +152,26 @@ export interface KeyStore {
  *   unreadable  a titkosítás nem nyílt fel — kulcskezelési vagy törlési ügy
  */
 export type ReadResult =
-  | { ok: true; state: CaseState; entries: number; breakGlass: boolean; basis: string }
+  | { ok: true; state: CaseState; entries: number; breakGlass: boolean; basis: string;
+      /** Mezők, amelyeknek van visszavont bejegyzése. */
+      visszavont: string[] }
   | { ok: false; kind: "denied" | "corrupt" | "unreadable"; why: string };
 
 export type WriteResult =
   | { ok: true; seq: number; durability: Durability; basis: string }
+  | { ok: false; kind: "denied" | "corrupt" | "unreadable"; why: string };
+
+/** Egy mező egy bejegyzése, ahogy a naplóban áll; a visszavont is. */
+export interface Bejegyzes {
+  entryId: string;
+  at: string;
+  actor: string;
+  value: Value;
+  visszavonva: { at: string; actor: string; reason: string } | null;
+}
+
+export type HistoryResult =
+  | { ok: true; bejegyzesek: Bejegyzes[] }
   | { ok: false; kind: "denied" | "corrupt" | "unreadable"; why: string };
 
 /** KI végzi a műveletet — a hívó minden hívásnál megadja, alapértelmezés nincs. */
@@ -197,6 +212,9 @@ export interface StoreOptions {
    */
   horgony?: HorgonyTar;
 }
+
+const visszavontak = (log: JournalEntry[]) =>
+  [...new Set(log.filter((e) => e.op === "withdraw").map((e) => e.variableId!))];
 
 /* ── A TÁROLÓ ───────────────────────────────────────────────────────── */
 
@@ -291,7 +309,10 @@ export class SecureCaseStore {
     // és az ellenőrzés adatvesztést jelezne ott, ahol nem történt.
     const horgony = this.o.horgony?.read(caseId) ?? null;
     const stored = (await this.o.archive.read(caseId)).sort((a, b) => a.seq - b.seq);
-    if (!stored.length) return { ok: true, log: [] };
+    if (!stored.length) {
+      const veg = horgonyHiba(stored, horgony, caseId);
+      return veg ? { ok: false, kind: "corrupt", why: veg } : { ok: true, log: [] };
+    }
 
     // 1. A REJTJELEZETT lánc — kulcs nélkül. Ez fogja meg a törlést, az
     //    átrendezést, az elvágást ÉS a tartalom megváltoztatását is, anélkül
@@ -302,15 +323,8 @@ export class SecureCaseStore {
     // 1/b. A HORGONY — ez az EGYETLEN ellenőrzés, ami a levágott véget fogja
     //      meg. A fenti lánc az 1..N-ből megmaradt 1..M-et hiánytalannak
     //      látja, mert a naplóban nincs adat arról, hol ért véget.
-    if (horgony && stored[stored.length - 1].seq < horgony.seq) {
-      const utolso = stored[stored.length - 1].seq;
-      return { ok: false, kind: "corrupt", why:
-        `A(z) ${caseId} archívum a(z) ${utolso}. bejegyzésnél ér véget, a ` +
-        `horgony viszont a(z) ${horgony.seq}.-at rögzítette: ` +
-        `${horgony.seq - utolso} bejegyzés HIÁNYZIK a végéről. A lánc maga ` +
-        `hiánytalan — ezt egyedül a horgony mutatja meg. Ez adatvesztés, ` +
-        `mentésből kell visszaállítani.` };
-    }
+    const veg = horgonyHiba(stored, horgony, caseId);
+    if (veg) return { ok: false, kind: "corrupt", why: veg };
 
     // 2. A nyílt lánc metaadata — a felnyitáshoz ez adja a kötést
     let prevHash = GENESIS;
@@ -381,8 +395,31 @@ export class SecureCaseStore {
     const r = replay(c.log);
     return {
       ok: true, state: r.state, entries: c.log.length,
-      breakGlass: Boolean(d.breakGlass), basis: d.basis,
+      breakGlass: Boolean(d.breakGlass), basis: d.basis, visszavont: visszavontak(c.log),
     };
+  }
+
+  /**
+   * EGY MEZŐ BEJEGYZÉSEI, a visszavontakkal együtt. Ez is olvasás: ugyanaz a
+   * jog kell hozzá, és auditsor készül róla.
+   */
+  async history(caseId: string, who: Who, variableId: string): Promise<HistoryResult> {
+    const d = this.ask(who, "read", caseId);
+    if (!d.ok) return this.deny(who, "read", caseId, d.why);
+    this.emit({
+      kind: "audit", at: this.now(), actor: who.actor, action: "read",
+      caseId, basis: d.basis, traceId: who.traceId, variableIds: [variableId],
+    });
+    const c = await this.chain(caseId);
+    if (!c.ok) return { ok: false, kind: c.kind, why: c.why };
+    const torolve = c.log.findLast((e) => e.op === "erase" && e.variableId === variableId)?.seq ?? 0;
+    return { ok: true, bejegyzesek: c.log
+      .filter((e) => e.op === "write" && e.variableId === variableId && e.value && e.seq > torolve)
+      .map((e) => {
+        const v = c.log.find((x) => x.op === "withdraw" && x.target === e.entryId);
+        return { entryId: e.entryId, at: e.at, actor: e.actor, value: e.value!,
+          visszavonva: v ? { at: v.at, actor: v.actor, reason: v.reason ?? "" } : null };
+      }) };
   }
 
   /**
@@ -401,7 +438,8 @@ export class SecureCaseStore {
       caseId: korabbi, basis, traceId: who.traceId });
     const c = await this.chain(korabbi);
     if (!c.ok) return { ok: false, kind: c.kind, why: c.why };
-    return { ok: true, state: replay(c.log).state, entries: c.log.length, breakGlass: false, basis };
+    return { ok: true, state: replay(c.log).state, entries: c.log.length, breakGlass: false, basis,
+      visszavont: visszavontak(c.log) };
   }
 
   /**
@@ -435,7 +473,8 @@ export class SecureCaseStore {
 
     this.emit({
       kind: "audit", at: this.now(), actor: who.actor, action: "write",
-      caseId, basis: d.basis, traceId: who.traceId,
+      caseId, traceId: who.traceId,
+      basis: d.basis + (fresh.some((e) => e.op === "withdraw") ? "; téves bejegyzés visszavonása" : ""),
       variableIds: fresh.map((e) => e.variableId).filter((v): v is string => Boolean(v)),
     });
 
@@ -563,11 +602,42 @@ export class SecureCaseStore {
    * tudnia, hogy az archívum ép. Ez a művelet ezért nem kér olvasási jogot —
    * és nem is ad vissza semmit a tartalomból.
    */
-  async verifyArchive(caseId: string): Promise<{ ok: boolean; entries: number; why: string }> {
+  async verifyArchive(caseId: string):
+    Promise<{ ok: boolean; entries: number; horgonyzott: boolean; why: string }> {
+    // A horgony előbb, ugyanazért, mint a `chain()`-ben.
+    const horgony = this.o.horgony?.read(caseId) ?? null;
     const stored = (await this.o.archive.read(caseId)).sort((a, b) => a.seq - b.seq);
     const r = verifySealedChain(stored, caseId);
-    return { ok: r.ok, entries: stored.length, why: r.why };
+    const veg = r.ok ? horgonyHiba(stored, horgony, caseId) : null;
+    return { ok: r.ok && !veg, entries: stored.length,
+      horgonyzott: Boolean(horgony) || !stored.length, why: veg ?? r.why };
   }
+}
+
+
+/**
+ * A LEVÁGOTT VÉG — amit a lánc maga nem lát, csak a naplón kívüli horgony.
+ *
+ * Az 1..N-ből megmaradt 1..M lánc hiánytalan, és a teljesen eltűnt fájl üres,
+ * tehát „ép” esetnek látszana. A visszaadott szöveg a hiba; `null`: nincs hiba,
+ * vagy nincs horgony, amihez mérni lehetne.
+ */
+function horgonyHiba(stored: StoredEntry[], horgony: Horgony | null, caseId: string): string | null {
+  if (!horgony) return null;
+  const utolso = stored.at(-1)?.seq ?? 0;
+  if (utolso < horgony.seq) {
+    return `A(z) ${caseId} archívum a(z) ${utolso}. bejegyzésnél ér véget, a ` +
+      `horgony viszont a(z) ${horgony.seq}.-at rögzítette: ` +
+      `${horgony.seq - utolso} bejegyzés HIÁNYZIK a végéről. A lánc maga ` +
+      `hiánytalan — ezt egyedül a horgony mutatja meg. Ez adatvesztés, ` +
+      `mentésből kell visszaállítani.`;
+  }
+  if (stored.find((s) => s.seq === horgony.seq)?.hash !== horgony.hash) {
+    return `A(z) ${caseId} archívum ${horgony.seq}. bejegyzése nem az, amit a ` +
+      `horgony rögzített: a napló vége kicserélődött. A másolat nem hiteles, ` +
+      `mentésből kell visszaállítani.`;
+  }
+  return null;
 }
 
 
