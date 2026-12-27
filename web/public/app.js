@@ -873,7 +873,7 @@ function trendSor(view, id, t = null) {
     jel.className = "gyanu";
     jel.textContent = `${T("gyanu.jel")}: ` + g.okok.map((o) => T("gyanu." + o.ok, {
       a: o.sav?.[0] ?? "−∞", f: o.sav?.[1] ?? "∞",
-      v: o.ok === "ugras" ? (o.valtozas > 0 ? "+" : "−") + szam(Math.abs(o.valtozas), 0) : szam(o.masik ?? 0),
+      v: o.ok === "ugras" ? valtozasSzoveg(o.valtozas, o.egyseg) : szam(o.masik ?? 0),
     })).join("; ") + `. ${T("gyanu.teendo")}`;
     d.append(jel);
   }
@@ -986,6 +986,9 @@ const svgEl = (nev, attr, szoveg) => {
 const szam = (n, tizedes = 2) => n.toLocaleString(I18N.lang, { maximumFractionDigits: tizedes });
 const mikor = (t) => new Date(t).toLocaleString(I18N.lang, {
   year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+/** Delta-változás előjellel: százalék, vagy fix lépésnél a változó egysége. */
+const valtozasSzoveg = (v, egyseg, elojel = true) => T("delta.unit." + (egyseg ?? "percent"), {
+  v: (elojel ? (v > 0 ? "+" : "−") : "") + szam(Math.abs(v), egyseg ? 1 : 0) });
 function idokoz(nap) {
   if (nap >= 1) return T("delta.day", { n: szam(nap, 1) });
   if (nap * 24 >= 1) return T("delta.hour", { n: szam(nap * 24, 1) });
@@ -1087,8 +1090,9 @@ function idosorKiir(view) {
     resz("abra", idosorAbra(s));
     if (s.palya) resz("t", T("idosor." + s.palya.irany, { n: s.palya.db }));
     if (dc?.allapot === "kivul") {
-      resz("t", T("delta.detail", { v: (dc.valtozas > 0 ? "+" : "−") + szam(Math.abs(dc.valtozas), 0),
-        i: idokoz(dc.nap), a: "−" + Math.abs(dc.hatar[0]), f: dc.hatar[1] }));
+      resz("t", T(dc.egyseg ? "delta.detailStep" : "delta.detail", { v: valtozasSzoveg(dc.valtozas, dc.egyseg),
+        i: idokoz(dc.nap), a: valtozasSzoveg(dc.hatar[0], dc.egyseg),
+        f: valtozasSzoveg(dc.hatar[1], dc.egyseg, !dc.egyseg) }));
       resz("t", T(dc.csoport === "vitalis" ? "delta.actionVital" : "delta.action"));
       if (dc.szulesKozben) resz("t", T("delta.birth"));
       if (dc.alairatlan) resz("src", T("jelzes.alairatlan") + (dc.forras ? ` · ${T("jelzes.osszevetendo")} ${dc.forras}` : ""));

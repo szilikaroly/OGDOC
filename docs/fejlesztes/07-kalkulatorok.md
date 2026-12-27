@@ -732,7 +732,7 @@ MAP = (SBP + 2 × DBP) / 3
 **Képlet**
 
 ```
-a tartományon kívüli („kiváltó”) paraméterek SZÁMA: RR sys < 90 vagy > 150 · RR dia > 100 · pulzus < 50 vagy > 120 · légzésszám < 10 vagy > 30 · hőmérséklet < 35 vagy > 38 · SpO₂ < 95%. EGYETLEN SÚLYOS eltérés is azonnali orvosi értékelést és ismételt mérést kér; súlyos minden kiváltó, kivéve a 151–160-as szisztolét és a 40–49-es pulzust
+a sárga vagy piros tartományba eső paraméterek SZÁMA. PIROS: RR sys < 90 vagy > 160 · RR dia > 100 · pulzus < 40 vagy > 120 · légzésszám < 10 vagy > 30 · hőmérséklet < 35 vagy > 38 · SpO₂ < 95%. SÁRGA: RR sys 90–100 vagy 150–160 · RR dia 90–100 · pulzus 40–50 vagy 100–120 · légzésszám 21–30 · hőmérséklet 35–36. Egy piros vagy két sárga orvosi értékelést kér; az egyetlen piros ismételt mérést is
 ```
 
 **Bemenetek**
@@ -751,14 +751,14 @@ a tartományon kívüli („kiváltó”) paraméterek SZÁMA: RR sys < 90 vagy 
 | Sáv | Olvasat | Súlyosság |
 |---|---|---|
 | x < 1 | nincs kiváltó paraméter | normal |
-| 1 ≤ x < 2 | egy sárga kiváltó — ismételt mérés | watch |
+| 1 ≤ x < 2 | egy enyhébb (sárga) eltérés — ismételt mérés | watch |
 | 2 ≤ x | kettő vagy több kiváltó — sürgős orvosi értékelés | redflag |
 
 **Forrás** — Singh S, McGlennan A, England A, Simons R. A validation study of the CEMACH recommended modified early obstetric warning system (MEOWS). Anaesthesia 2012;67(1):12-18 · PMID 22066604
 
-**Ellenőrzés** — KÜSZÖBSZÁMLÁLÁS, nem illesztett modell: a paraméterek tartományon kívülre esését számolja. A küszöbök a CEMACH-ajánlásból származnak, és a helyi protokoll felülírhatja őket — ezért a tábla a képletben, nem elrejtve.
+**Ellenőrzés** — KÜSZÖBSZÁMLÁLÁS, nem illesztett modell: a paraméterek tartományon kívülre esését számolja. A küszöbök a CEMACH-ajánlásból származnak (a táblázat: Friedman AM és mtsai 2018, PMC5910060, 1. táblázat), és a helyi protokoll felülírhatja őket — ezért a tábla a képletben, nem elrejtve.
 
-> **Amit tudni kell** — A MEOWS ÉRZÉKENY, DE NEM SPECIFIKUS: vajúdás alatt a fájdalom és az erőlködés miatt a pulzus és a légzésszám élettanilag is kiléphet a sávból. A pontszám a KLINIKAI ÉRTÉKELÉST indítja el, nem helyettesíti. És fordítva: a fiatal terhes sokáig kompenzál — a normális MEOWS nem zárja ki a súlyos állapotot.
+> **Amit tudni kell** — A MEOWS ÉRZÉKENY, DE NEM SPECIFIKUS: vajúdás alatt a fájdalom és az erőlködés miatt a pulzus és a légzésszám élettanilag is kiléphet a sávból. A pontszám a KLINIKAI ÉRTÉKELÉST indítja el, nem helyettesíti. A közlemény szerint a felvettek 30%-a jelzett, és a jelzettek 39%-ában volt valódi szövődmény. A táblázat fájdalom- és tudatállapot-sora itt NEM számít bele. És fordítva: a fiatal terhes sokáig kompenzál — a normális MEOWS nem zárja ki a súlyos állapotot.
 
 ---
 
