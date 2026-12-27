@@ -142,6 +142,9 @@ function control(f) {
    amit a mag joggal utasított el: a mező LISTÁT vár. */
 const opcioCim = (f, kod) => (f.options ?? []).find((o) => o.code === kod)?.label ?? String(kod);
 
+/** Kész értéket ír ki: többválasztásosnál minden kód feliratát. */
+const ertekCim = (f, v) => f ? (Array.isArray(v) ? v : [v]).map((k) => opcioCim(f, k)).join(", ") : JSON.stringify(v);
+
 function multiMezo(f, row, ment) {
   const el = document.createElement("div");
   el.className = "multi";
@@ -870,8 +873,19 @@ function trendSor(view, id, t = null) {
   return d;
 }
 
+const nap = (t) => new Date(t).toLocaleDateString(I18N.lang);
+
+/** Az átvett érték nem látszhat mai adatnak: a mező alatt ott a dátuma. */
+function atvettJelek(view) {
+  for (const el of $$(".field > .atvett")) el.remove();
+  for (const v of view.values) {
+    const sor = v.korabbi && document.querySelector(`.field[data-id="${CSS.escape(v.id)}"]`);
+    if (sor) elem(sor, "div", "trend atvett", T("atvitel.jel", { t: nap(v.korabbi) }));
+  }
+}
+
 function trendek(view) {
-  for (const el of $$(".field > .trend")) el.remove();
+  for (const el of $$(".field > .trend:not(.atvett)")) el.remove();
   for (const id of new Set([...view.idosorok, ...view.gyanuk].map((x) => x.id))) {
     document.querySelector(`.field[data-id="${CSS.escape(id)}"]`)?.append(trendSor(view, id));
   }
@@ -1229,6 +1243,7 @@ function paint(view) {
   haladKiir(view);
   skalak(view);
   trendek(view);
+  atvettJelek(view);
   kontextusKiir(view);
   betegSavKiir(view);
 
@@ -1264,7 +1279,10 @@ function paint(view) {
     d.className = "cf";
     const b = document.createElement("b");
     b.textContent = c.label;
-    d.append(b, document.createTextNode(" = " + JSON.stringify(c.value)));
+    const cf = FIELD_BY_ID.get(c.id);
+    d.append(b, document.createTextNode(` = ${ertekCim(cf, c.value)}`));
+    if (c.forras === "korabbiEset") elem(d, "div", "hint", T("atvitel.jel", { t: nap(c.t) }));
+    if (c.csakLelettel) { elem(d, "div", "hint", T("atvitel.lelet")); return d; }
     if (c.wouldAffect.length) {
       const w = document.createElement("div");
       w.className = "w";
@@ -1339,18 +1357,19 @@ function paint(view) {
     const b = document.createElement("b");
     const sf = FIELD_BY_ID.get(s.id);
     b.textContent = sf?.label ?? s.id;
-    d.append(b, document.createTextNode(` = ${sf ? opcioCim(sf, s.value) : JSON.stringify(s.value)}`));
+    d.append(b, document.createTextNode(` = ${ertekCim(sf, s.value)}`));
     const n = document.createElement("div");
     n.className = "hint";
-    n.append(document.createTextNode(`${s.note} · ${T("form.suggestionSource")} ${s.sourceRef}`));
-    if (I18N.lang !== I18N.sourceLang) n.append(" ", srcMark());
+    n.append(document.createTextNode(s.korabbi ? T("atvitel.kerdes", { t: nap(s.korabbi) })
+      : `${s.note} · ${T("form.suggestionSource")} ${s.sourceRef}`));
+    if (!s.korabbi && I18N.lang !== I18N.sourceLang) n.append(" ", srcMark());
     d.append(n);
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "apro";
     btn.textContent = T("form.accept");
     btn.addEventListener("click", async () => {
-      const r = await esetPost("/api/value", { id: s.id, value: s.value, provenance: "prefilled" });
+      const r = await esetPost("/api/value", { id: s.id, value: s.value, provenance: s.korabbi ? "clinician" : "prefilled" });
       if (r.ok) frissit(r);
     });
     d.append(btn);
@@ -1736,7 +1755,10 @@ async function felveszi(dontes) {
   for (const b of gombok) b.disabled = true;           // dupla kattintás nem vesz fel két esetet
   try {
     const r = await postJson("/api/felvetel", { ...urlapAdat(urlap), ...(dontes ? { dontes } : {}) });
-    location.assign(esetUrl(r.eset));
+    if (!r.figyelmeztetes) { location.assign(esetUrl(r.eset)); return; }
+    // Az üzenetet el kell olvasni, ezért innen nem lép tovább magától.
+    elem(valasz, "p", "uzenet uzenet-tilt", r.figyelmeztetes);
+    elem(valasz, "a", "gomb", T("atvitel.tovabb")).href = esetUrl(r.eset);
     return;
   } catch (e) {
     elem(valasz, "p", "uzenet uzenet-tilt", e.message);

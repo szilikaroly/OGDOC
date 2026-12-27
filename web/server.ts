@@ -49,6 +49,7 @@ import type { Lang } from "../core/types.ts";
 import { docFor, formSpec } from "./api.ts";
 import { loadComplaints } from "../core/complaints/registry.ts";
 import { loadPanaszSzabalyok } from "../core/complaints/jelzesek.ts";
+import { loadAtvitel } from "../core/nyilvantartas/atvitel.ts";
 import { loadDeltaKeszlet } from "../core/idosor/delta.ts";
 import { loadModulcimek } from "../core/ui/modulcimek.ts";
 import { loadFunkciok } from "../core/ui/funkciok.ts";
@@ -181,7 +182,8 @@ const store = new SecureCaseStore({
   horgony: new FileHorgonyTar(join(DATA, "horgony")),
 });
 
-const KORNYEZET: EsetKornyezet = { reg, store, nyil, auth: AUTH, sink, panasz: PANASZ, kapcsolatok };
+const KORNYEZET: EsetKornyezet = { reg, store, nyil, auth: AUTH, sink, panasz: PANASZ, kapcsolatok,
+  atvitel: loadAtvitel(join(ROOT, "registry", "nyilvantartas", "atvitel.json")) };
 
 const MIME: Record<string, string> = {
   ".html": "text/html; charset=utf-8",

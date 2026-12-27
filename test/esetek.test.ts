@@ -12,6 +12,7 @@ import { loadRegistry } from "../core/load.ts";
 import { loadComplaints } from "../core/complaints/registry.ts";
 import { loadPanaszSzabalyok } from "../core/complaints/jelzesek.ts";
 import { loadDeltaKeszlet } from "../core/idosor/delta.ts";
+import { loadAtvitel, validateAtvitel } from "../core/nyilvantartas/atvitel.ts";
 import { loadHelyek } from "../core/fekvo/hely.ts";
 import { beosztasbolKapcsolat, hatalyos, loadCsoportok, type Megbizas } from "../core/auth/csoport.ts";
 import { MemoryArchive, SecureCaseStore, type Who } from "../core/store/biztonsagos.ts";
@@ -64,7 +65,8 @@ function vilag() {
     },
     destroy: (id) => { deks.set(id, null); },
   } });
-  const k: EsetKornyezet = { reg, store, nyil, auth, sink, panasz, kapcsolatok };
+  const k: EsetKornyezet = { reg, store, nyil, auth, sink, panasz, kapcsolatok,
+    atvitel: loadAtvitel(join(ROOT, "nyilvantartas/atvitel.json")) };
   const ki = (nev: string) => {
     const szerepek = hatalyos(csoportok, megbizasok, nev, most()).szerepek;
     return { z: { felhasznalo: { id: nev, nev }, szerepek } as unknown as Azonositott,
@@ -299,4 +301,122 @@ test("a nyilvántartás fájlja túléli az újraindítást, sérülten viszont 
     writeFileSync(path, "{\"format\":1,");
     assert.throws(uj);
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+/* ── ÁTVITEL A KORÁBBI ESETBŐL ───────────────────────────────────────── */
+
+/** Egy beteg lezárt esete a megadott adatokkal, majd új felvétele egy hónap múlva. */
+async function visszatero(adatok: Array<[string, unknown]>) {
+  const v = vilag();
+  const regi = (await v.felvesz("anna", ALAP)).body.eset as string;
+  for (const [id, ertek] of adatok) {
+    const r = await v.ir("anna", regi, id, ertek);
+    assert.ok(r.ok, `${id}: ${JSON.stringify(r)}`);
+  }
+  assert.equal(v.mozgat("anna", "A03", { eset: regi, honnan: "hely.agy.szsz1" }).status, 200);
+  v.leptet(30 * 24 * 60);
+  const ujra = async () => (await v.felvesz("anna", { ...ALAP, dontes: "ugyanaz" })).body as Record<string, any>;
+  const nezet = async (eset: string) => {
+    const r = await v.olvas("anna", eset);
+    assert.ok(r.ok, JSON.stringify(r));
+    return r.body as any;
+  };
+  return { v, regi, ujra, nezet };
+}
+const ertekek = (n: any) => new Map<string, any>(n.values.map((x: any) => [x.id, x]));
+
+test("átvitel: vércsoport, allergia és megtörtént kórelőzmény átjön, eredeti dátummal, megerősítésre várva", async () => {
+  const { v, regi, ujra, nezet } = await visszatero([
+    ["lab.bloodGroup.abo", "A"], ["lab.bloodGroup.rhd", "neg"], ["allergy.list", ["allergen.penicillin"]],
+    ["allergy.asked", "pos"], ["hx.sys.vte", "pos"], ["hx.repro.currentPregnancy.previa", "pos"], ["hx.eeszt.social", "pos"]]);
+  const r = await ujra();
+  const n = await nezet(r.eset), e = ertekek(n);
+  assert.equal(e.get("lab.bloodGroup.abo").value, "A");
+  assert.equal(e.get("lab.bloodGroup.rhd").value, "neg", "az Rh-negatív eredmény, nem tagadás");
+  assert.deepEqual(e.get("allergy.list").value, ["allergen.penicillin"]);
+  assert.equal(e.get("hx.sys.vte").korabbi, new Date(T0).toISOString());
+  assert.equal(e.get("hx.sys.vte").sourceRef, `elozoEset:${regi}`);
+  for (const id of ["allergy.asked", "hx.repro.currentPregnancy.previa", "hx.eeszt.social"]) assert.ok(!e.has(id), id);
+  assert.deepEqual(n.confirm.map((c: any) => c.id).sort(),
+    ["allergy.list", "hx.sys.vte", "lab.bloodGroup.abo", "lab.bloodGroup.rhd"]);
+  const sorok = n.munkalista.atnezendo;
+  assert.deepEqual(sorok.map((x: any) => [x.fajta, x.ertek, x.ota]),
+    [["korabbiEset", "4 megerősítendő, 0 újra kérdezendő", v.most()]]);
+  const audit = (v.sink.events as AuditEvent[]).filter((x) => x.kind === "audit" && x.caseId === regi).at(-1)!;
+  assert.match(audit.basis, /átvitel a beteg új esetébe/);
+  assert.ok(!(await v.olvas("anna", regi)).ok, "a lezárt eset maga továbbra sem nyitható");
+});
+
+test("átvitel: a „nem volt” és a darabszám csak javaslat, elfogadásig nem érték", async () => {
+  const { v, ujra, nezet } = await visszatero([["hx.repro.prevBirth.cs", 0], ["hx.repro.prevBirth.vaginal", 1],
+    ["hx.sys.vte", "neg"], ["hx.sys.epilepsy", "unk"]]);
+  const { eset } = await ujra();
+  const n = await nezet(eset);
+  assert.deepEqual(n.suggestions.filter((s: any) => s.korabbi).map((s: any) => [s.id, s.value]).sort(),
+    [["hx.repro.prevBirth.cs", 0], ["hx.repro.prevBirth.vaginal", 1], ["hx.sys.vte", "neg"]]);
+  for (const id of ["hx.repro.prevBirth.cs", "hx.repro.prevBirth.vaginal", "hx.sys.vte"]) assert.ok(!ertekek(n).has(id), id);
+  assert.deepEqual(n.confirm, [], "a belső bejegyzés nem kerül a megerősítendők közé");
+  await v.ir("anna", eset, "hx.repro.prevBirth.cs", 1);
+  const utan = await nezet(eset);
+  assert.equal(utan.suggestions.filter((s: any) => s.korabbi).length, 2, "a megválaszolt kérdés lekerül");
+  assert.equal(ertekek(utan).get("hx.repro.prevBirth.cs").value, 1);
+});
+
+test("átvitel: az új bejegyzés vezet és megerősít; az eltérő új vércsoport ellentmondást jelez", async () => {
+  const { v, ujra, nezet } = await visszatero([["lab.bloodGroup.abo", "A"], ["hx.sys.vte", "pos"]]);
+  const { eset } = await ujra();
+  assert.equal((await nezet(eset)).confirm.find((c: any) => c.id === "lab.bloodGroup.abo").csakLelettel, true);
+  await v.ir("anna", eset, "lab.bloodGroup.abo", "B");
+  await v.ir("anna", eset, "hx.sys.vte", "neg");
+  const n = await nezet(eset);
+  assert.equal(ertekek(n).get("lab.bloodGroup.abo").value, "B");
+  assert.equal(ertekek(n).get("hx.sys.vte").value, "neg");
+  assert.deepEqual(n.confirm, []);
+  assert.deepEqual(n.ellentmondok.map((x: any) => x.id), ["lab.bloodGroup.abo"]);
+});
+
+test("átvitel: a harmadik esetben is az eredeti forrás és dátum áll, a javítás pedig öröklődik", async () => {
+  const { v, regi, ujra, nezet } = await visszatero([["hx.sys.vte", "pos"], ["hx.sys.asthma", "pos"]]);
+  const ketto = (await ujra()).eset;
+  await v.ir("anna", ketto, "hx.sys.asthma", "neg");
+  v.mozgat("anna", "A03", { eset: ketto, honnan: "hely.agy.szsz1" });
+  v.leptet(60);
+  const n = await nezet((await ujra()).eset);
+  assert.equal(ertekek(n).get("hx.sys.vte").sourceRef, `elozoEset:${regi}`);
+  assert.equal(ertekek(n).get("hx.sys.vte").korabbi, new Date(T0).toISOString());
+  assert.ok(!ertekek(n).has("hx.sys.asthma"));
+  assert.deepEqual(n.suggestions.filter((s: any) => s.korabbi).map((s: any) => s.id), ["hx.sys.asthma"]);
+});
+
+test("átvitel: az allergia részletei allergénenként jönnek; a beteg közlése a beteg közlése marad", async () => {
+  const { v, regi, ujra, nezet } = await visszatero([["allergy.list", ["allergen.penicillin"]]]);
+  void regi;
+  const { eset } = await ujra();
+  assert.ok((await esetIr(v.k, eset, v.ki("anna").who, { id: "allergy.severity", value: "sulyos", scope: "allergen.penicillin" },
+    "hu", v.most())).ok);
+  await esetIr(v.k, eset, v.ki("anna").who, { id: "hx.sys.migraine", value: "pos", provenance: "patient" }, "hu", v.most());
+  v.mozgat("anna", "A03", { eset, honnan: "hely.agy.szsz1" });
+  v.leptet(60);
+  const n = await nezet((await ujra()).eset);
+  assert.deepEqual(n.scoped.filter((x: any) => x.id === "allergy.severity"),
+    [{ id: "allergy.severity", scope: "allergen.penicillin", value: "sulyos" }]);
+  assert.equal(ertekek(n).get("hx.sys.migraine").provenance, "patient");
+});
+
+test("átvitel: az olvashatatlan korábbi eset nem állítja meg a felvételt, de a felvevő megtudja", async () => {
+  const { v, regi, ujra, nezet } = await visszatero([["hx.sys.vte", "pos"]]);
+  v.deks.set(regi, null);
+  const r = await ujra();
+  assert.match(r.figyelmeztetes, /1 korábbi esete nem olvasható/);
+  assert.ok(!ertekek(await nezet(r.eset)).has("hx.sys.vte"));
+});
+
+test("átvitel: más beteg esetéből semmi nem jön; a készlet hibáit a validálás megfogja", async () => {
+  const { v, nezet } = await visszatero([["hx.sys.vte", "pos"]]);
+  const r = await v.felvesz("anna", { ...ALAP, taj: TAJ2, nev: "Más Beteg", szuletes: "1991-01-01" });
+  assert.ok(!ertekek(await nezet(r.body.eset as string)).has("hx.sys.vte"));
+  const k = v.k.atvitel;
+  assert.deepEqual(validateAtvitel(k, reg), []);
+  assert.ok(validateAtvitel({ ...k, atjon: [...k.atjon, "hx.nincsIlyen"] }, reg).length);
+  assert.ok(validateAtvitel({ ...k, nemJonAt: [...k.nemJonAt, { minta: "allergy.list", miert: "x" }] }, reg).length);
 });

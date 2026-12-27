@@ -130,5 +130,30 @@
         "hu": "Belső bejegyzés: csak a munkalista írja. A kulcs az értéket is tartalmazza, ezért az exportból kimarad."
       }
     }
+  },
+  {
+    "id": "atvitel.javaslat",
+    "version": 1,
+    "status": "active",
+    "label": {
+      "hu": "Korábbi esetből rákérdezendő adat",
+      "en": "Earlier case data to re-ask"
+    },
+    "module": "admin",
+    "datatype": "text",
+    "cardinality": "series",
+    "belso": true,
+    "phi": true,
+    "documentation": {
+      "definition": {
+        "hu": "A beteg korábbi esetéből származó adat, amelyet újra meg kell kérdezni: a mező azonosítója és az akkori érték."
+      },
+      "whyItMatters": {
+        "hu": "A „nem volt” és a darabszám a korábbi eset óta változhatott. Elfogadásig ezért nem számít értéknek."
+      },
+      "pitfalls": {
+        "hu": "Belső bejegyzés: csak a felvétel írja. Klinikai értéket tartalmaz, ezért az exportból kimarad."
+      }
+    }
   }
 ]

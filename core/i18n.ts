@@ -304,8 +304,8 @@ export const UI: Record<string, I18n> = {
   "app.langEn":           { hu: "Angol", en: "English" },
 
   "form.confirmNote": {
-    hu: "A beteg adta meg a felvételkor. Döntés megerősítés nélkül nem épülhet rá.",
-    en: "Entered by the patient at intake. No decision may rest on it unconfirmed.",
+    hu: "A beteg adta meg a felvételkor, vagy korábbi esetéből jött át. Döntés megerősítés nélkül nem épülhet rá.",
+    en: "Entered by the patient at intake, or carried over from an earlier case. No decision may rest on it unconfirmed.",
   },
   "form.affectsAfterConfirm": {
     hu: "megerősítés után hat:", en: "affects once confirmed:",
@@ -335,6 +335,11 @@ export const UI: Record<string, I18n> = {
   "munka.megrendelt":     { hu: "megrendelve", en: "ordered" },
   "munka.folyamatban":    { hu: "folyamatban", en: "in progress" },
   "munka.beteg":          { hu: "a beteg adta meg", en: "reported by the patient" },
+  "munka.korabbiEset":    { hu: "a beteg korábbi esetéből", en: "from the patient's earlier case" },
+  "atvitel.jel":          { hu: "Korábbi esetből ({t}), megerősítésre vár.", en: "From an earlier case ({t}), awaiting confirmation." },
+  "atvitel.tovabb":       { hu: "Tovább az új esethez", en: "Continue to the new case" },
+  "atvitel.lelet":        { hu: "Csak új vércsoport-eredmény erősíti meg.", en: "Only a new blood group result confirms it." },
+  "atvitel.kerdes":       { hu: "Korábbi esetből ({t}). Azóta változhatott: kérdezze meg újra.", en: "From an earlier case ({t}). It may have changed since: ask again." },
   "munka.import":         { hu: "dokumentumból kiolvasva", en: "extracted from a document" },
   "munka.age":            { hu: "{n} óta vár", en: "waiting for {n}" },
   "munka.ack":            { hu: "Láttam", en: "Seen" },

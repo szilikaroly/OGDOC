@@ -30,6 +30,7 @@ import {
   BETEG_MEZOK, Nyilvantartas, tajSzam,
   type Azonositok, type Eset, type NyilvantartasAllapot, type NyilvantartasTar,
 } from "../core/nyilvantartas/nyilvantartas.ts";
+import { atvitel, type AtvitelKeszlet, type Tetel } from "../core/nyilvantartas/atvitel.ts";
 import type { AuthAllapot, Azonositott } from "./auth-api.ts";
 import { esetMunka, type PanaszKeszlet } from "./api.ts";
 import { olvas, readCase, writeValue } from "./tarolo-api.ts";
@@ -41,6 +42,7 @@ export interface EsetKornyezet {
   auth: AuthAllapot;
   sink: Sink;
   panasz: PanaszKeszlet;
+  atvitel: AtvitelKeszlet;
   kapcsolatok: () => CareRelation[];
 }
 
@@ -283,24 +285,40 @@ export async function felvetel(
     elrendelte: who.actor, rogzitette: who.actor });
   if (hiba) return nem(409, hiba);
   if (uj) k.nyil.azonositokRogzit(beteg, azon);
-  const ir = async (hova: string, idk: string[]) => {
-    const tetelek = be.filter(([id]) => idk.includes(id)).map(([id]) => ({
-      op: "write" as const, at: now, variableId: id, value: proba.values[id].at(-1)! }));
+  const ment = async (hova: string, tetelek: Tetel[]) => {
     if (!tetelek.length) return;
-    const w = await k.store.write(hova, who, tetelek);
+    const w = await k.store.write(hova, who, tetelek.map((t) => ({ op: "write" as const, at: now, ...t })));
     if (!w.ok) throw new Error(w.why);
   };
+  const ir = (hova: string, idk: string[]) => ment(hova, be.filter(([id]) => idk.includes(id))
+    .map(([id]) => ({ variableId: id, value: proba.values[id].at(-1)! })));
+  let olvashatatlan = 0;
   try {
     // Meglévő betegnél a nyilvántartott adat marad; csak a hiányzó TAJ pótlódik.
     const hianyzoTaj = e.fajta === "nev" ? ["patient.taj"] : [];
     await ir(beteg, uj ? BETEG_MEZOK : hianyzoTaj);
     await ir(eset, ["ctx.encounter"]);
+    if (!uj) {
+      const korabbi: Array<{ eset: string; state: CaseState }> = [];
+      for (const m of k.nyil.esetek()) {
+        if (m.beteg !== beteg || m.id === eset) continue;
+        // Egy sérült régi eset miatt a felvétel nem állhat meg, de a felvevőnek tudnia kell róla.
+        const r = await k.store.readForTransfer(m.id, eset, who)
+          .catch((err) => ({ ok: false as const, kind: "corrupt" as const, why: String(err) }));
+        if (r.ok) korabbi.push({ eset: m.id, state: r.state });
+        else if (r.kind === "denied") throw new Error(r.why);
+        else olvashatatlan++;
+      }
+      await ment(eset, atvitel(k.reg, k.atvitel, korabbi, now));
+    }
     if (!uj && hianyzoTaj.length && azon.taj) k.nyil.azonositokRogzit(beteg, azon);
   } catch (err) {
     k.nyil.felvetelVissza(eset, uj ? beteg : null);
     throw err;
   }
-  return { status: 200, body: { ok: true, eset } };
+  return { status: 200, body: { ok: true, eset, ...(olvashatatlan ? { figyelmeztetes:
+    `A beteg ${olvashatatlan} korábbi esete nem olvasható (sérült vagy törölt), abból semmi nem jött át. ` +
+    "Kérdezze meg újra az allergiát és a kórelőzményt." } : {}) } };
 }
 
 /* ── ÁTHELYEZÉS ÉS ELBOCSÁTÁS ────────────────────────────────────────── */

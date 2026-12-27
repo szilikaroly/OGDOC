@@ -8,6 +8,7 @@
  * Egyik sem gépelt. Mindkettő a regiszterből és a rögzített értékből
  * generálódik, ezért nem tud eltérni attól, ami a rekordban van.
  */
+import { atvett } from "../nyilvantartas/atvitel.ts";
 import type { Registry } from "../registry.ts";
 import type { CaseState, I18n, Lang, Recommendation } from "../types.ts";
 import { resolve } from "../derive/resolve.ts";
@@ -99,12 +100,17 @@ export interface NeedsConfirmation {
   label: string;
   value: unknown;
   t: string;
+  /** Kitől vagy honnan való: a beteg közlése, vagy egy korábbi eset. */
+  forras: "beteg" | "korabbiEset";
+  /** Vércsoportnál a kattintás nem lelet: csak új eredmény erősíti meg. */
+  csakLelettel: boolean;
   /** Amire ez a mező hatna, ha megerősítenék — ez indokolja a sürgősséget. */
   wouldAffect: string[];
 }
 
 /**
- * A beteg által megadott, de klinikus által még meg nem erősített értékek.
+ * A beteg által megadott vagy korábbi esetből átvett, de klinikus által még meg
+ * nem erősített értékek.
  *
  * A betegfelvétel beteg oldalán rögzült anamnézis `patient` eredetet kap — ez a
  * precedencia legalja, tehát bármely klinikusi bejegyzés felülírja. De amíg
@@ -119,19 +125,24 @@ export function needsConfirmation(
 ): NeedsConfirmation[] {
   const out: NeedsConfirmation[] = [];
   for (const d of reg.all()) {
-    if (d.aliasOf) continue;
+    if (d.aliasOf || d.belso) continue;
     const vals = state.values[d.id] ?? [];
     if (!vals.length) continue;
-    const fromPatient = vals.filter((v) => v.provenance === "patient");
+    // Az átvett allergia részleteit a névsor megerősítése fedi le.
+    const fromPatient = vals.filter((v) => v.provenance === "patient" || (atvett(v) && !d.scopedBy));
     if (!fromPatient.length) continue;
     const latest = [...fromPatient].sort((a, b) => Date.parse(b.t) - Date.parse(a.t))[0];
-    if (vals.some((v) => v.provenance === "clinician"
+    const korabbi = atvett(latest);
+    if (vals.some((v) => (v.provenance === "clinician"
+        || (korabbi && (v.provenance === "device" || v.provenance === "imported")))
       && (d.cardinality !== "series" || Date.parse(v.t) >= Date.parse(latest.t)))) continue;
     out.push({
       id: d.id,
       label: L(d.label, lang) ?? d.id,
       value: latest.value,
       t: latest.t,
+      forras: korabbi ? "korabbiEset" : "beteg",
+      csakLelettel: korabbi && d.module === "lab",
       wouldAffect: new DerivationGraph(reg).impactOf(d.id),
     });
   }

@@ -190,10 +190,24 @@ dátumnál a felvevő dönt. A rendszer nem von össze magától.
 megnyitása: beosztás és fekvés együtt ad jogot. Áthelyezéskor a jog a hellyel
 mozog, elbocsátáskor azonnal megszűnik.
 
+**Átvitel a korábbi esetből.** Ha a beteg újra felvételre kerül, a vércsoport,
+az allergia és a kórelőzmény átjön (tulajdonosi döntés, 2026-12-27). A
+mezőnkénti besorolás a `registry/nyilvantartas/atvitel.json`-ban áll, klinikai
+aláírás nélkül:
+
+| | Mi történik |
+|---|---|
+| megtörtént tény, allergia, vércsoport | érvényes az új esetben, eredeti dátummal, megerősítésre várva |
+| „nem volt”, darabszám, életmód, szedett készítmény | javaslat: elfogadásig nem érték, mert azóta változhatott |
+| az akkori terhesség adatai, EESZT-rizikókód, „megkérdezték” | nem jön át |
+
+Új bejegyzés mindig megelőzi az átvettet. A vércsoportot kattintás nem erősíti
+meg, csak új eredmény; az eltérő eredmény ellentmondást jelez. A régi esetet a
+felvevő továbbra sem nyithatja meg: az átvitel egy célra szóló, naplózott
+olvasás. Ha egy régi eset olvashatatlan, a felvevő figyelmeztetést kap.
+
 **Ami szándékosan nincs:**
 
-- a klinikai adat (vércsoport, allergia, kórelőzmény) nem megy át a beteg egyik
-  esetéből a másikba: hogy mi vehető át és ki erősíti meg, klinikai döntés;
 - az elbocsátott eset a felületről nem nyitható újra;
 - a TAJ ellenőrző számjegyének szabálya nincs a jogszabály szövegével
   összevetve (`core/nyilvantartas/nyilvantartas.ts` → `tajSzam`).
@@ -201,5 +215,6 @@ mozog, elbocsátáskor azonnal megszűnik.
 | | |
 |---|---|
 | nyilvántartás | `core/nyilvantartas/nyilvantartas.ts` |
+| átvitel a korábbi esetből | `core/nyilvantartas/atvitel.ts` |
 | lista, felvétel, áthelyezés, elbocsátás | `web/esetek-api.ts` |
 | tesztek | `test/esetek.test.ts`, `test/web.test.ts` |

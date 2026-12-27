@@ -25,6 +25,7 @@ import { resolve } from "../derive/resolve.ts";
 import { akkoriAllapot, egyIdopontraEgy, idosoros } from "../idosor/idosor.ts";
 import { kritikusHatar } from "../ui/meres.ts";
 import { needsConfirmation } from "../ui/output.ts";
+import { atvett, nyitottJavaslatok } from "../nyilvantartas/atvitel.ts";
 import type { PanaszJelzes } from "../complaints/jelzesek.ts";
 import type { EllentmondoEredmeny } from "../idosor/delta.ts";
 import type { ProposalStore } from "../import/proposals.ts";
@@ -43,7 +44,7 @@ export interface MunkaTetel {
   /** A tétel azonossága. Új érték új kulcs: a régi nyugta nem fedi le. */
   kulcs: string;
   sor: Sor;
-  fajta: "kritikus" | "vorosZaszlo" | "ellentmondas" | "megrendelt" | "folyamatban" | "beteg" | "import";
+  fajta: "kritikus" | "vorosZaszlo" | "ellentmondas" | "megrendelt" | "folyamatban" | "beteg" | "korabbiEset" | "import";
   /** Melyik mezőről szól; a felület ide ugrik. */
   mezo: string;
   cim: string;
@@ -168,10 +169,23 @@ export function munkalista(
   }
 
   // 3. ÁTNÉZENDŐ
-  const atnezendo: MunkaTetel[] = needsConfirmation(reg, state, lang).map((c) => ({
+  const varo = needsConfirmation(reg, state, lang);
+  const atnezendo: MunkaTetel[] = varo.filter((c) => c.forras === "beteg").map((c) => ({
     kulcs: `beteg:${c.id}@${c.t}`, sor: "atnezendo", fajta: "beteg", mezo: c.id, cim: c.label, ota: c.t,
     ertek: (Array.isArray(c.value) ? c.value : [c.value]).map((x) => kod(c.id, String(x))).join(", "),
   }));
+  // Az átvett adat EGY tétel: harminc külön sor a többi beteg teendőit takarná el.
+  const atvettek = varo.filter((c) => c.forras === "korabbiEset"), kerdes = nyitottJavaslatok(reg, state);
+  if (atvettek.length || kerdes.length) {
+    const ota = [...kerdes.map((j) => j.recordedAt),
+      ...atvettek.flatMap((c) => state.values[c.id].filter(atvett).map((v) => v.recordedAt ?? v.t))]
+      .sort((a, b) => ms(a) - ms(b))[0];
+    atnezendo.push({ kulcs: `korabbiEset@${ota}`, sor: "atnezendo", fajta: "korabbiEset",
+      mezo: (atvettek[0] ?? kerdes[0]).id, ota,
+      cim: lang === "en" ? "Data from an earlier case" : "Korábbi esetből átvett adat",
+      ertek: lang === "en" ? `${atvettek.length} to confirm, ${kerdes.length} to re-ask`
+        : `${atvettek.length} megerősítendő, ${kerdes.length} újra kérdezendő` });
+  }
   for (const p of f.importok?.byStatus("pending") ?? []) {
     const dok = f.importok!.document(p.document)!;
     atnezendo.push({ kulcs: `import:${p.id}`, sor: "atnezendo", fajta: "import", mezo: p.variable,

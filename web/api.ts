@@ -15,6 +15,7 @@ import { panaszJelzesek, type PanaszJelzes, type PanaszSzabalyok } from "../core
 import { idosorok, idosoros, type Idosor } from "../core/idosor/idosor.ts";
 import { meresiGyanuk, type MeresiGyanu } from "../core/idosor/gyanu.ts";
 import { ellentmondoEredmenyek, type DeltaKeszlet, type EllentmondoEredmeny } from "../core/idosor/delta.ts";
+import { atvett, nyitottJavaslatok } from "../core/nyilvantartas/atvitel.ts";
 import { munkalista, type Munkalista } from "../core/munkalista/munkalista.ts";
 import { recompute, resolve, rosterOf, setValue, suggestPrefills } from "../core/derive/engine.ts";
 import { DerivationGraph } from "../core/derive/graph.ts";
@@ -33,6 +34,8 @@ export interface ValueView {
   state: "ok" | "missing" | "stale";
   provenance?: string;
   sourceRef?: string | null;
+  /** Korábbi esetből átvett érték: mikori az adat. */
+  korabbi?: string;
   /** `derived` értéknél: melyik képlet adta, emberi olvasatban. */
   formula?: string;
   ageMs?: number;
@@ -60,7 +63,9 @@ export interface CaseView {
   ellentmondok: EllentmondoEredmeny[];
   /** Ami valakire vár: nyugta, eredmény vagy átnézés. */
   munkalista: Munkalista;
-  suggestions: Array<{ id: string; value: unknown; note: string; sourceRef: string }>;
+  suggestions: Array<{ id: string; value: unknown; note: string; sourceRef: string;
+    /** Korábbi eset adata: mikori. Elfogadása a klinikus kijelentése. */
+    korabbi?: string }>;
   /** A most látható mezők — a click-open minta eredménye. */
   visible: string[];
   /** Hány mezőt kellett megérinteni, és mennyi maradt rejtve. */
@@ -69,8 +74,8 @@ export interface CaseView {
   patient: Array<{ id: string; text: string; tone: string }>;
   /** A klinikusnak szóló javaslatok, kiváltó mezővel. */
   advice: Array<{ kind: string; text: string; urgency?: string; from: string; fromLabel: string }>;
-  /** Beteg által megadott, még meg nem erősített értékek. */
-  confirm: Array<{ id: string; label: string; value: unknown; t: string; wouldAffect: string[] }>;
+  /** Beteg által megadott vagy korábbi esetből átvett, még meg nem erősített értékek. */
+  confirm: NeedsConfirmation[];
   /** Kalkulátoronként: eredmény vagy a hiány oka. Sosem üres helyett nulla. */
   calc: Array<{
     id: string; label: string; status: "ok" | "insufficient";
@@ -120,6 +125,7 @@ export function caseView(
     values.push({
       id: d.id, value: r.value, state: r.state,
       provenance: r.provenance, sourceRef: r.sourceRef, ageMs: r.ageMs,
+      korabbi: atvett(r) ? r.t : undefined,
       formula: r.sourceRef ? CALC_BY_ID.get(r.sourceRef)?.formula : undefined,
     });
   }
@@ -144,13 +150,14 @@ export function caseView(
     advice: recommendations(reg, state, lang).map((r) => ({
       kind: r.kind, text: r.text, urgency: r.urgency, from: r.from, fromLabel: r.fromLabel,
     })),
-    confirm: needsConfirmation(reg, state, lang).map((c) => ({
-      id: c.id, label: c.label, value: c.value, t: c.t, wouldAffect: c.wouldAffect,
-    })),
+    confirm: needsConfirmation(reg, state, lang),
     values: values.sort((a, b) => a.id.localeCompare(b.id)),
-    suggestions: suggestPrefills(reg, state).map((s) => ({
-      id: s.id, value: s.value, note: s.note, sourceRef: s.sourceRef,
-    })),
+    suggestions: [
+      ...nyitottJavaslatok(reg, state).map((j) => ({
+        id: j.id, value: j.value, note: "", sourceRef: j.sourceRef, korabbi: j.t })),
+      ...suggestPrefills(reg, state).map((s) => ({
+        id: s.id, value: s.value, note: s.note, sourceRef: s.sourceRef })),
+    ],
     calc,
     meresek: meresek(reg, state, lang).map((m) => ({
       id: m.id, allapot: m.allapot, value: m.value, unit: m.unit, sav: m.sav,
