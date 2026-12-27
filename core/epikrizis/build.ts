@@ -22,6 +22,8 @@ import { resolve } from "../derive/resolve.ts";
 import { CALC_BY_ID } from "../calc/defs.ts";
 import { runCalc } from "../calc/run.ts";
 import { interpret } from "../lab/reference.ts";
+import { korhaziOlvasat, savSzoveg, type HelyiTartomanyok } from "../lab/korhazi.ts";
+import { referenciaKontextus } from "../ui/meres.ts";
 import { recommendations } from "../ui/output.ts";
 import { withUnit } from "../ui/units.ts";
 
@@ -48,6 +50,8 @@ export interface BuildOpts {
   scores?: string[];
   /** Külső modulokból érkező szegmensek (szűrés, diéta, gyógyszerkapuk, kérdőívek). */
   extra?: EpicrisisSection[];
+  /** A kórház saját, reagens szerinti tartományai; ahol van, az irodalmi helyett érvényes. */
+  helyi?: HelyiTartomanyok | null;
 }
 
 /**
@@ -131,6 +135,23 @@ export function buildEpicrisis(
 
   // Laboreltérések a KONTEXTUSHOZ tartozó referencia szerint.
   for (const d of reg.all()) {
+    const m = opts.helyi && !d.aliasOf && d.datatype === "quantity" ? resolve(reg, state, d.id) : null;
+    const k = m?.state === "ok" && typeof m.value === "number"
+      ? korhaziOlvasat(reg, state, opts.helyi, d.id, m.value, m.t ?? state.ctx.now, referenciaKontextus(reg, state)) : null;
+    if (k && !("miertNem" in k)) {
+      if (k.olvasat === "benne") continue;
+      const savok = k.savok.map(savSzoveg).join("; ");
+      (k.olvasat ? risk : gaps).push({
+        kind: k.olvasat ? "fact" : "gap",
+        text: `${L(d.label, lang)}: ${withUnit(String(m!.value), d.unit, lang)} — ` +
+              (k.olvasat === "alatta" ? "a kórház tartománya alatt"
+                : k.olvasat === "folotte" ? "a kórház tartománya felett"
+                : "a kórház tartományán nem dönthető el, több sáv is szóba jön") +
+              ` (${k.tartomany.reagens}: ${savok})`,
+        from: [d.id], evidence: k.tartomany.forras, severity: "watch",
+      });
+      continue;
+    }
     if (!d.reference) continue;
     const i = interpret(reg, state, d.id);
     if (i.status !== "ok" || i.reading === "normal") continue;

@@ -23,6 +23,7 @@ import { ujAzonosito } from "../core/auth/felhasznalo.ts";
 import { FAJTA_SORREND, lanc } from "../core/fekvo/hely.ts";
 import { decide, ROLE_ACTIONS, type CareRelation } from "../core/store/hozzaferes.ts";
 import { recompute, resolve, setValue } from "../core/derive/engine.ts";
+import { helyiTartomanyok, type Tartomany } from "../core/lab/korhazi.ts";
 import type { Idosor } from "../core/idosor/idosor.ts";
 import type { MeresiGyanu } from "../core/idosor/gyanu.ts";
 import type { Munkalista, MunkaTetel } from "../core/munkalista/munkalista.ts";
@@ -44,6 +45,13 @@ export interface EsetKornyezet {
   panasz: PanaszKeszlet;
   atvitel: AtvitelKeszlet;
   kapcsolatok: () => CareRelation[];
+  /** A kórházak saját labortartományai, a reagens szerint. */
+  tartomanyok: () => Tartomany[];
+}
+
+/** A közös készlet, az esethez illő kórházi tartományokkal: ahol a beteg a mérés idején feküdt. */
+export function esetKeszlet(k: EsetKornyezet, eset: string): PanaszKeszlet {
+  return { ...k.panasz, helyi: helyiTartomanyok(k.tartomanyok(), k.auth.helyek, k.nyil.eset(eset)?.fekvesek ?? []) };
 }
 
 export interface Valasz { status: number; body: Record<string, unknown> }
@@ -58,15 +66,15 @@ const nem = (status: number, error: string, tobbi: Record<string, unknown> = {})
  * lemezen. Az olvashatatlan fájl DOB: üresnek venni annyi volna, mint minden
  * beteget elveszettnek mutatni, és a következő mentéssel el is veszíteni.
  */
-export class FajlNyilvantartas implements NyilvantartasTar {
+export class EgeszFajl<T> {
   private path: string;
   constructor(path: string) { this.path = path; }
 
-  load(): NyilvantartasAllapot | null {
+  load(): T | null {
     return existsSync(this.path) ? JSON.parse(readFileSync(this.path, "utf8")) : null;
   }
 
-  save(a: NyilvantartasAllapot): void {
+  save(a: T): void {
     mkdirSync(dirname(this.path), { recursive: true });
     const uj = `${this.path}.uj`;
     writeFileSync(uj, JSON.stringify(a), { mode: 0o600, flush: true });
@@ -75,6 +83,8 @@ export class FajlNyilvantartas implements NyilvantartasTar {
     try { fsyncSync(konyvtar); } finally { closeSync(konyvtar); }
   }
 }
+
+export class FajlNyilvantartas extends EgeszFajl<NyilvantartasAllapot> implements NyilvantartasTar {}
 
 /* ── HELYEK ──────────────────────────────────────────────────────────── */
 
@@ -149,7 +159,7 @@ export async function esetLista(
     catch (err) { r = { ok: false as const, why: err instanceof Error ? err.message : String(err) }; }
     if (!r.ok) { sor.hiba = r.why; continue; }
     const state = recompute(k.reg, { ...r.state, ctx: { ...r.state.ctx, now } });
-    const m = esetMunka(k.reg, state, lang, k.panasz);
+    const m = esetMunka(k.reg, state, lang, esetKeszlet(k, e.id));
     const kell = new Set<string>();
     for (const s of SOROK) for (const t of (m.munkalista as Munkalista)[s]) {
       munka[s].push({ ...t, eset: e.id });
@@ -179,7 +189,7 @@ function helyzet(k: EsetKornyezet, e: Eset | null) {
 }
 
 export async function esetOlvas(k: EsetKornyezet, eset: string, who: Who, lang: Lang, now: string) {
-  const r = await readCase(k.reg, k.store, eset, who, lang, now, k.panasz, betegOf(k, eset));
+  const r = await readCase(k.reg, k.store, eset, who, lang, now, esetKeszlet(k, eset), betegOf(k, eset));
   return r.ok ? { ...r, body: { ...r.body, ...helyzet(k, k.nyil.eset(eset)) } } : r;
 }
 
@@ -204,7 +214,7 @@ export async function esetIr(
       }
     }
   }
-  const r = await writeValue(k.reg, k.store, eset, who, req, lang, now, k.panasz, beteg);
+  const r = await writeValue(k.reg, k.store, eset, who, req, lang, now, esetKeszlet(k, eset), beteg);
   if (!r.ok) return r;
   if (azonosito) k.nyil.azonositokRogzit(beteg, azonositokBol((id) => r.body.values.find((v) => v.id === id)?.value));
   return { ...r, body: { ...r.body, ...helyzet(k, k.nyil.eset(eset)) } };
