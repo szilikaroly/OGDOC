@@ -12,6 +12,7 @@
  * helye. Most van: a regiszterben.
  */
 
+import { elozmenyAblak } from "/elozmeny.js";
 import { laborAdmin } from "./labor-admin.js";
 
 const $ = (s) => document.querySelector(s);
@@ -893,19 +894,19 @@ function atvettJelek(view) {
 
 /* ── EGY MEZŐ BEJEGYZÉSEI — és a téves visszavonása ──────────────────── */
 /** Csak ott van gomb, ahol van mit megnézni; a levezetett mezőnek nincs bejegyzése. */
-function elozmenyGombok(view) {
+function bejegyzesGombok(view) {
   const van = new Set([...view.values, ...view.scoped].map((v) => v.id).concat(view.visszavont));
   for (const sor of $$(".field")) {
-    const f = FIELD_BY_ID.get(sor.dataset.id), regi = sor.querySelector(".label > .elozmeny");
+    const f = FIELD_BY_ID.get(sor.dataset.id), regi = sor.querySelector(".label > .bejegyzesGomb");
     const kell = van.has(sor.dataset.id) && f && f.control !== "readonly";
     if (!kell) regi?.remove();
     else if (!regi) {
-      const b = elem(sor.querySelector(".label"), "button", "elozmeny", T("elozmeny.open"));
+      const b = elem(sor.querySelector(".label"), "button", "bejegyzesGomb", T("bejegyzes.open"));
       b.type = "button";
-      b.setAttribute("aria-label", `${T("elozmeny.open")}: ${f.label}`);
+      b.setAttribute("aria-label", `${T("bejegyzes.open")}: ${f.label}`);
       b.addEventListener("click", () => {
-        const nyitva = sor.querySelector(".elozmenyek");
-        if (nyitva) nyitva.remove(); else elozmenyMutat(f, sor);
+        const nyitva = sor.querySelector(".bejegyzesek");
+        if (nyitva) nyitva.remove(); else bejegyzesMutat(f, sor);
         b.setAttribute("aria-expanded", String(!nyitva));
       });
       b.setAttribute("aria-expanded", "false");
@@ -914,31 +915,31 @@ function elozmenyGombok(view) {
 }
 
 /** A mező alatt nyílik, hogy az olvasó ne veszítse el a helyét. */
-async function elozmenyMutat(f, sor) {
-  const lista = sor.querySelector(".elozmenyek") ?? elem(sor, "div", "elozmenyek");
+async function bejegyzesMutat(f, sor) {
+  const lista = sor.querySelector(".bejegyzesek") ?? elem(sor, "div", "bejegyzesek");
   lista.textContent = "";
-  elem(lista, "p", "hint", T("elozmeny.note"));
-  const r = await api(q(`/api/elozmeny?eset=${encodeURIComponent(ESET)}&id=${encodeURIComponent(f.id)}`))
+  elem(lista, "p", "hint", T("bejegyzes.note"));
+  const r = await api(q(`/api/bejegyzesek?eset=${encodeURIComponent(ESET)}&id=${encodeURIComponent(f.id)}`))
     .catch((e) => ({ ok: false, error: e.message }));
   if (!r.ok) return void elem(lista, "div", "err", r.error);
-  if (!r.bejegyzesek.length) elem(lista, "div", "hint", T("elozmeny.none"));
+  if (!r.bejegyzesek.length) elem(lista, "div", "hint", T("bejegyzes.none"));
   for (const b of r.bejegyzesek) {
     const v = b.visszavonva;
     const d = elem(lista, "div", "adv bejegyzes" + (v ? " visszavont" : ""));
     const hol = b.value.scope ? ` (${opcioCim(FIELD_BY_ID.get(f.scopedBy?.roster) ?? {}, b.value.scope)})` : "";
     elem(d, "div", "t ertek", ertekCim(f, b.value.value) + hol);
-    elem(d, "div", "src", T("elozmeny.by", { n: b.actor, t: mikor(b.at) }) +
-      (f.idosoros && b.value.t !== b.at ? ` · ${T("elozmeny.measured", { t: mikor(b.value.t) })}` : ""));
-    if (v) { elem(d, "div", "t", T("elozmeny.withdrawn", { n: v.actor, t: mikor(v.at), r: v.reason })); continue; }
-    const gomb = elem(d, "button", "apro", T("elozmeny.withdraw"));
+    elem(d, "div", "src", T("bejegyzes.by", { n: b.actor, t: mikor(b.at) }) +
+      (f.idosoros && b.value.t !== b.at ? ` · ${T("bejegyzes.measured", { t: mikor(b.value.t) })}` : ""));
+    if (v) { elem(d, "div", "t", T("bejegyzes.withdrawn", { n: v.actor, t: mikor(v.at), r: v.reason })); continue; }
+    const gomb = elem(d, "button", "apro", T("bejegyzes.withdraw"));
     gomb.type = "button";
     gomb.addEventListener("click", () => {
       gomb.hidden = true;
       const u = elem(d, "form", "visszavonas");
-      const c = elem(u, "label", null, T("elozmeny.reason") + " ");
+      const c = elem(u, "label", null, T("bejegyzes.reason") + " ");
       const be = elem(c, "input");
       be.required = true; be.maxLength = 500;
-      elem(u, "button", "apro", T("elozmeny.sure")).type = "submit";
+      elem(u, "button", "apro", T("bejegyzes.sure")).type = "submit";
       be.focus();
       u.addEventListener("submit", async (ev) => {
         ev.preventDefault();
@@ -951,7 +952,7 @@ async function elozmenyMutat(f, sor) {
         if (m && "value" in m && f.control !== "readonly") m.value = "";
         LAST.delete(f.id);
         frissit(w);
-        await elozmenyMutat(f, sor);
+        await bejegyzesMutat(f, sor);
       });
     });
   }
@@ -1326,7 +1327,7 @@ function paint(view) {
   skalak(view);
   trendek(view);
   atvettJelek(view);
-  elozmenyGombok(view);
+  bejegyzesGombok(view);
   kontextusKiir(view);
   betegSavKiir(view);
 
@@ -1947,6 +1948,7 @@ async function loadCase() {
     $("#caseId").textContent = view.caseId || "—";
     $("#entries").textContent = String(view.entries ?? 0);
     dpoPanel(view.roles);
+    ELOZMENY.elokeszit(view.roles);
     document.querySelector("main").hidden = false;
     feladatAlap();
     // A közös munkalistáról egy konkrét mezőhöz érkezünk; frissítéskor már nem ugrunk oda.
@@ -1963,6 +1965,11 @@ async function loadCase() {
     dpoPanel(EN?.szerepek || []);
   }
 }
+
+const ELOZMENY = elozmenyAblak({ $, T, api, q, esetPost, elem, frissit, urlapAdat,
+  tajAlak, nyelv: () => I18N.lang, beteg: () => $("#savNev").textContent + " · " + $("#savAdat").textContent,
+  mezoNev: (id) => FIELD_BY_ID.get(id)?.label ?? id,
+  ertekNev: (id, v) => (Array.isArray(v) ? v : [v]).map((x) => opcioNev(id, x)).join(", ") });
 
 /** A nyelv minden kérésben ott van — a megosztott hivatkozás ugyanazt mutatja. */
 function q(path) {

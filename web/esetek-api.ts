@@ -34,7 +34,7 @@ import {
 import { atvitel, type AtvitelKeszlet, type Tetel } from "../core/nyilvantartas/atvitel.ts";
 import type { AuthAllapot, Azonositott } from "./auth-api.ts";
 import { esetMunka, type PanaszKeszlet } from "./api.ts";
-import { elozmeny, olvas, readCase, visszavon, writeValue } from "./tarolo-api.ts";
+import { bejegyzesek, olvas, readCase, visszavon, writeValue } from "./tarolo-api.ts";
 
 export interface EsetKornyezet {
   reg: Registry;
@@ -220,8 +220,8 @@ export async function esetIr(
   return { ...r, body: { ...r.body, ...helyzet(k, k.nyil.eset(eset)) } };
 }
 
-export const esetElozmeny = (k: EsetKornyezet, eset: string, who: Who, id: string) =>
-  elozmeny(k.reg, k.store, eset, who, id, betegOf(k, eset));
+export const esetBejegyzesek = (k: EsetKornyezet, eset: string, who: Who, id: string) =>
+  bejegyzesek(k.reg, k.store, eset, who, id, betegOf(k, eset));
 
 /** Visszavonás; a betegazonosítónál a felismeréshez használt lenyomat is követi. */
 export async function esetVisszavon(

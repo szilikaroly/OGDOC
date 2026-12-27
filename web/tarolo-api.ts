@@ -195,7 +195,7 @@ const lancOf = (reg: Registry, id: string, caseId: string, beteg: string | null)
   (beteg && BETEG_MEZOK.includes(reg.resolvePrimary(id)) ? beteg : caseId);
 
 /** Egy mező minden bejegyzése, a legújabb elöl. A visszavont is látszik. */
-export async function elozmeny(
+export async function bejegyzesek(
   reg: Registry, store: SecureCaseStore, caseId: string, who: Who, id: string, beteg: string | null = null,
 ): Promise<StoreReply<{ bejegyzesek: Bejegyzes[] }> | { ok: false; status: 200; error: string }> {
   const d = reg.get(reg.resolvePrimary(id));
@@ -221,7 +221,7 @@ export async function visszavon(
   const indok = req.indok.trim();
   if (!indok) return nem("Írja le, miért téves a bejegyzés.");
   if (indok.length > 500) return nem("Az indoklás legfeljebb 500 karakter.");
-  const e = await elozmeny(reg, store, caseId, who, req.id, beteg);
+  const e = await bejegyzesek(reg, store, caseId, who, req.id, beteg);
   if (!e.ok) return e;
   const elo = e.body.bejegyzesek.filter((b) => !b.visszavonva);
   const cel = elo.find((b) => b.entryId === req.bejegyzes);

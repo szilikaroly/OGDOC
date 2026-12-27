@@ -78,7 +78,7 @@ A **hibás kérés** (rossz JSON, nem szöveg a felhasználónév, értelmezhete
 ## Téves bejegyzés visszavonása
 
 Az elírt értéket új érték javítja. A **rossz mezőbe vagy rossz beteghez** írt
-adatot vissza kell tudni vonni: `GET /api/elozmeny` felsorolja a mező
+adatot vissza kell tudni vonni: `GET /api/bejegyzesek` felsorolja a mező
 bejegyzéseit, `POST /api/visszavonas` egyet visszavon, kötelező indokkal.
 
 A napló nem módosul: új, `withdraw` műveletű bejegyzés kerül a végére, amely az

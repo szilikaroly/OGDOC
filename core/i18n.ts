@@ -163,20 +163,20 @@ export const UI: Record<string, I18n> = {
   },
 
   /* ── BEJEGYZÉSEK ÉS VISSZAVONÁS ──────────────────────────────────── */
-  "elozmeny.open":        { hu: "Bejegyzések", en: "Entries" },
-  "elozmeny.note": {
+  "bejegyzes.open":        { hu: "Bejegyzések", en: "Entries" },
+  "bejegyzes.note": {
     hu: "Elírt értéknél rögzítse a helyeset. Visszavonni azt kell, ami rossz mezőbe vagy " +
         "rossz beteghez került: a naplóban megmarad, de többé nem számít.",
     en: "For a mistyped value, enter the correct one. Withdraw an entry made in the wrong field " +
         "or for the wrong patient: it stays in the log but no longer counts.",
   },
-  "elozmeny.none":        { hu: "Ennél a mezőnél nincs bejegyzés.", en: "This field has no entries." },
-  "elozmeny.by":          { hu: "rögzítette: {n}, {t}", en: "recorded by {n}, {t}" },
-  "elozmeny.measured":    { hu: "mérés ideje: {t}", en: "measured: {t}" },
-  "elozmeny.withdraw":    { hu: "Visszavonás", en: "Withdraw" },
-  "elozmeny.reason":      { hu: "Miért téves?", en: "Why is it wrong?" },
-  "elozmeny.sure":        { hu: "Visszavonom", en: "Withdraw entry" },
-  "elozmeny.withdrawn":   { hu: "Visszavonta: {n}, {t}. Indok: {r}", en: "Withdrawn by {n}, {t}. Reason: {r}" },
+  "bejegyzes.none":        { hu: "Ennél a mezőnél nincs bejegyzés.", en: "This field has no entries." },
+  "bejegyzes.by":          { hu: "rögzítette: {n}, {t}", en: "recorded by {n}, {t}" },
+  "bejegyzes.measured":    { hu: "mérés ideje: {t}", en: "measured: {t}" },
+  "bejegyzes.withdraw":    { hu: "Visszavonás", en: "Withdraw" },
+  "bejegyzes.reason":      { hu: "Miért téves?", en: "Why is it wrong?" },
+  "bejegyzes.sure":        { hu: "Visszavonom", en: "Withdraw entry" },
+  "bejegyzes.withdrawn":   { hu: "Visszavonta: {n}, {t}. Indok: {r}", en: "Withdrawn by {n}, {t}. Reason: {r}" },
 
   /* ── AUDITNAPLÓ ──────────────────────────────────────────────────── */
   "audit.title":          { hu: "Auditnapló", en: "Audit log" },
@@ -452,6 +452,278 @@ export const UI: Record<string, I18n> = {
     en: "“Seen” is recorded with your name and the time. It does not mean the action was taken, and it notifies no one.",
   },
   "munka.acked":          { hu: "Már látták ({n})", en: "Already seen ({n})" },
+  "elozmeny.title": {
+    hu: "EESZT-előzmények",
+    en: "National e-health history",
+  },
+  "elozmeny.open": {
+    hu: "EESZT-előzmények",
+    en: "National e-health history",
+  },
+  "elozmeny.close": {
+    hu: "Bezárás",
+    en: "Close",
+  },
+  "elozmeny.tag.proba": {
+    hu: "próba",
+    en: "trial",
+  },
+  "elozmeny.tag.inaktiv": {
+    hu: "nem aktív",
+    en: "not active",
+  },
+  "elozmeny.inactive": {
+    hu: "Az EESZT-kapcsolat még nem él, ezért itt most nem kérdezhető le előzmény. Az ablak akkor kapcsol be, ha az alábbiak mind teljesülnek:",
+    en: "The national e-health connection is not live yet, so no history can be queried here. The window becomes active once all of these are met:",
+  },
+  "elozmeny.trial": {
+    hu: "Próba: minden itt látható előzmény kitalált. A valódi EESZT-kapcsolat még nem él.",
+    en: "Trial: every record shown here is fictitious. The real e-health connection is not live yet.",
+  },
+  "elozmeny.conditions": {
+    hu: "Mi hiányzik a valódi kapcsolathoz?",
+    en: "What is missing for the real connection?",
+  },
+  "elozmeny.done": {
+    hu: "kész",
+    en: "done",
+  },
+  "elozmeny.notDone": {
+    hu: "hiányzik",
+    en: "missing",
+  },
+  "elozmeny.cond.elesUzem": {
+    hu: "Éles üzem (a rendszer ma csak kitalált adattal futhat)",
+    en: "Live operation (the system may only run on fictitious data today)",
+  },
+  "elozmeny.cond.kapcsolat": {
+    hu: "EESZT-kapcsolat az intézmény csatlakozása után",
+    en: "E-health connection, after the institution has joined",
+  },
+  "elozmeny.whose": {
+    hu: "Kinek az előzménye?",
+    en: "Whose history?",
+  },
+  "elozmeny.own": {
+    hu: "Ez a beteg, a TAJ-száma alapján",
+    en: "This patient, by insurance number",
+  },
+  "elozmeny.sample": {
+    hu: "Mintabeteg: {n}",
+    en: "Sample patient: {n}",
+  },
+  "elozmeny.basis": {
+    hu: "Miért kérdezi le?",
+    en: "Why are you querying?",
+  },
+  "elozmeny.basis.kezeles": {
+    hu: "Kezelés: csak azt mutatja, amit a beteg nem zárolt",
+    en: "Treatment: shows only what the patient has not restricted",
+  },
+  "elozmeny.basis.surgos": {
+    hu: "Sürgősségi ellátás: a zárolt iratokat is mutatja",
+    en: "Emergency care: also shows restricted records",
+  },
+  "elozmeny.reason": {
+    hu: "Indok (naplózzuk)",
+    en: "Reason (logged)",
+  },
+  "elozmeny.query": {
+    hu: "Előzmények lekérdezése",
+    en: "Query history",
+  },
+  "elozmeny.querying": {
+    hu: "Lekérdezés folyamatban…",
+    en: "Querying…",
+  },
+  "elozmeny.logged": {
+    hu: "Minden lekérdezés bekerül a naplóba az Ön nevével. Az eredményt a rendszer nem tárolja.",
+    en: "Every query is logged under your name. The result is not stored.",
+  },
+  "elozmeny.foreign": {
+    hu: "Ez egy mintabeteg előzménye, nem a megnyitott betegé. Az esetbe csak akkor vehető át, ha a megnyitott beteg TAJ-száma {t}.",
+    en: "This is a sample patient's history, not the open patient's. It can only be added to the case if the open patient's insurance number is {t}.",
+  },
+  "elozmeny.sum": {
+    hu: "{n} irat, {i} intézmény, {a} és {b} között.",
+    en: "{n} records from {i} institutions, between {a} and {b}.",
+  },
+  "elozmeny.sumNone": {
+    hu: "Az EESZT egyetlen iratot sem adott vissza. Ez nem jelenti azt, hogy a betegnek nincs betegsége vagy allergiája.",
+    en: "No records were returned. This does not mean the patient has no illness or allergy.",
+  },
+  "elozmeny.now": {
+    hu: "Ezt azonnal tudni kell",
+    en: "Know this first",
+  },
+  "elozmeny.diff": {
+    hu: "Eltérések",
+    en: "Discrepancies",
+  },
+  "elozmeny.diffNote": {
+    hu: "A rendszer nem dönti el, melyik az igaz. Az eltérés lehet tévedés, elfelejtett adat vagy hibás irat is.",
+    en: "The system does not decide which is right. A discrepancy may be a mistake, something forgotten or a wrong record.",
+  },
+  "elozmeny.diff.case": {
+    hu: "Az esetben: {m}: {v} ({e}). Az iratokban: {c}.",
+    en: "In the case: {m}: {v} ({e}). In the records: {c}.",
+  },
+  "elozmeny.diff.sources": {
+    hu: "Az iratok ellentmondanak egymásnak: {c}.",
+    en: "The records contradict each other: {c}.",
+  },
+  "elozmeny.by.patient": {
+    hu: "a beteg mondta",
+    en: "reported by the patient",
+  },
+  "elozmeny.by.other": {
+    hu: "rögzített adat",
+    en: "recorded value",
+  },
+  "elozmeny.emptyList": {
+    hu: "nincs megadva",
+    en: "none given",
+  },
+  "elozmeny.multi": {
+    hu: "{n}: {f} különböző felíró az elmúlt {d} napban.",
+    en: "{n}: {f} different prescribers in the last {d} days.",
+  },
+  "elozmeny.gaps": {
+    hu: "Ami ebből hiányozhat",
+    en: "What may be missing",
+  },
+  "elozmeny.gap.modul": {
+    hu: "Nem válaszolt: {m}. Az ott tárolt adatok hiányoznak.",
+    en: "No response from: {m}. Data held there is missing.",
+  },
+  "elozmeny.gap.zarolt": {
+    hu: "{n} iratot a beteg zárolt. Sürgősségi ellátásban, indokkal ezek is lekérdezhetők.",
+    en: "{n} records are restricted by the patient. They can be queried in emergency care with a reason.",
+  },
+  "elozmeny.gap.hibas": {
+    hu: "{n} irat dátuma jövőbeli vagy olvashatatlan, ezért kimaradt.",
+    en: "{n} records have a future or unreadable date and were left out.",
+  },
+  "elozmeny.gap.ures": {
+    hu: "Nincs irat erről: {m}. Ettől még lehet, ezért kérdezni és vizsgálni kell.",
+    en: "No record of: {m}. It may still exist, so ask and examine.",
+  },
+  "elozmeny.gap.always": {
+    hu: "A beteg azt is letilthatja, hogy a zárolás ténye látszódjon. A papíron maradt, magánellátásban vagy külföldön keletkezett adat szintén hiányozhat.",
+    en: "The patient may also hide the fact that records are restricted. Data on paper, from private care or from abroad may be missing too.",
+  },
+  "elozmeny.mod.eprofil": {
+    hu: "eProfil",
+    en: "eProfile",
+  },
+  "elozmeny.mod.esemeny": {
+    hu: "eseménykatalógus",
+    en: "event catalogue",
+  },
+  "elozmeny.mod.dokumentum": {
+    hu: "dokumentumok",
+    en: "documents",
+  },
+  "elozmeny.mod.recept": {
+    hu: "receptek",
+    en: "prescriptions",
+  },
+  "elozmeny.g.allergia": {
+    hu: "Allergia",
+    en: "Allergies",
+  },
+  "elozmeny.g.betegseg": {
+    hu: "Betegségek",
+    en: "Conditions",
+  },
+  "elozmeny.g.gyogyszer": {
+    hu: "Gyógyszerek",
+    en: "Medication",
+  },
+  "elozmeny.g.beavatkozas": {
+    hu: "Műtétek és szülések",
+    en: "Surgery and births",
+  },
+  "elozmeny.g.eszkoz": {
+    hu: "Beültetett eszköz",
+    en: "Implanted devices",
+  },
+  "elozmeny.g.vercsoport": {
+    hu: "Vércsoport",
+    en: "Blood group",
+  },
+  "elozmeny.g.labor": {
+    hu: "Laboreredmények",
+    en: "Lab results",
+  },
+  "elozmeny.st.gyanu": {
+    hu: "gyanú",
+    en: "suspected",
+  },
+  "elozmeny.st.cafolt": {
+    hu: "kivizsgálva, nem igazolódott",
+    en: "investigated, not confirmed",
+  },
+  "elozmeny.st.ellentmondo": {
+    hu: "ellentmondó iratok",
+    en: "conflicting records",
+  },
+  "elozmeny.bloodNote": {
+    hu: "Csak tájékoztatás. Az esetbe saját vércsoport-eredmény kerüljön, vérátömlesztés erre nem alapozható.",
+    en: "For information only. Enter your own blood group result in the case; do not base a transfusion on this.",
+  },
+  "elozmeny.rx.dispensed": {
+    hu: "utoljára kiváltva: {d}",
+    en: "last dispensed: {d}",
+  },
+  "elozmeny.rx.old": {
+    hu: "régen váltotta ki",
+    en: "not dispensed recently",
+  },
+  "elozmeny.rx.never": {
+    hu: "felírták, de nem váltotta ki",
+    en: "prescribed but never dispensed",
+  },
+  "elozmeny.rx.prescribers": {
+    hu: "{n} felíró",
+    en: "{n} prescribers",
+  },
+  "elozmeny.lab.alacsony": {
+    hu: "alacsony",
+    en: "low",
+  },
+  "elozmeny.lab.magas": {
+    hu: "magas",
+    en: "high",
+  },
+  "elozmeny.sources": {
+    hu: "{n} forrás",
+    en: "{n} sources",
+  },
+  "elozmeny.timeline": {
+    hu: "Minden irat időrendben ({n})",
+    en: "All records by date ({n})",
+  },
+  "elozmeny.take": {
+    hu: "Átveszem az esetbe",
+    en: "Add to case",
+  },
+  "elozmeny.taken": {
+    hu: "Az esetben van",
+    en: "In the case",
+  },
+  "elozmeny.listFirst": {
+    hu: "Előbb erősítse meg az esetben már szereplő allergiákat, utána vehető át.",
+    en: "Confirm the allergies already in the case first, then this can be added.",
+  },
+  "elozmeny.atLeast": {
+    hu: "az iratok szerint legalább {n}",
+    en: "at least {n} according to the records",
+  },
+  "elozmeny.unsigned": {
+    hu: "Szakorvosi jóváhagyásra váró összegzési szabályok alapján. A döntéshez nézze meg a forrást.",
+    en: "Based on summary rules awaiting specialist approval. Check the source before deciding.",
+  },
   "beteg.title": {
     hu: "Betegek",
     en: "Patients",

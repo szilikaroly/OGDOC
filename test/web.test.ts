@@ -344,7 +344,7 @@ test("más nevében nem lehet írni: a beteg, a készülék és az ismeretlen er
 
 test("a téves bejegyzés visszavonható: indokkal, egyszer, és az előzményben ott marad", async () => {
   type E = { ok: boolean; bejegyzesek: Array<{ entryId: string; value: { value: number }; visszavonva: { reason: string } | null }> };
-  const elozmeny = async () => (await kap("/api/elozmeny?eset=eset-demo&id=vitals.temp", K.anna)).body as E;
+  const elozmeny = async () => (await kap("/api/bejegyzesek?eset=eset-demo&id=vitals.temp", K.anna)).body as E;
   const von = (token: string, bejegyzes: string, indok: string) =>
     post("/api/visszavonas", token, { eset: "eset-demo", id: "vitals.temp", bejegyzes, indok });
   await ir(K.anna, "vitals.temp", 36.7);

@@ -166,6 +166,7 @@ import { rendszerAllapot } from "../core/ett/allapot.ts";
 import {
   csatlakozhato, kapuAllas, loadCsatlakozas, merleg as eesztMerleg, validateCsatlakozas,
 } from "../core/eeszt/csatlakozas.ts";
+import { loadElozmenySzabalyok, loadMintak, validateElozmeny } from "../core/eeszt/elozmeny.ts";
 import {
   merleg as helyiMerleg, validateHelyi,
 } from "../core/us/helyi.ts";
@@ -360,6 +361,8 @@ const issues = [
   // Az EESZT-csatlakozás: a beadvány KIFELÉ ír, ezért a hitelesítés hiánya
   // itt belső kockázatból külsővé válik.
   ...validateCsatlakozas(eesztCs, ettBiz),
+  ...validateElozmeny(loadElozmenySzabalyok("registry/eeszt/elozmeny-szabalyok.json"),
+    loadMintak("registry/eeszt/elozmeny-mintak.json"), reg, Object.keys(tables.find((t) => t.id === "tbl.bno")?.rows ?? {})),
   // A pilot: az első lépés, ami VALÓDI BETEGADATOT érint. A kapu itt nem egy
   // rossz számot állít meg, hanem azt, hogy visszafordíthatatlan adat kerüljön
   // egy olyan rendszerbe, ami még nem tudja megvédeni — és külön kimondja, ha
