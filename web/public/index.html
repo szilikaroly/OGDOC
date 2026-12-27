@@ -131,6 +131,8 @@
       <a href="/" id="vissza" data-i18n="beteg.back">← Betegek</a>
       <b id="savNev"></b> <span id="savAdat"></span> <span id="savHely"></span>
       <span class="jel nyitott" id="savTobb" data-i18n="beteg.multiple" hidden></span>
+      <button id="elozmenyNyit" type="button" class="apro" aria-haspopup="dialog" hidden><span data-i18n="elozmeny.open">EESZT-előzmények</span>
+        <span class="jel" id="elozmenyJel"></span></button>
       <details id="mozgatas">
         <summary data-i18n="beteg.move">Áthelyezés, elbocsátás</summary>
         <form id="mozgatUrlap">
@@ -259,6 +261,15 @@
     <button type="submit" class="fo-gomb" data-i18n="auth.change">Csere</button>
   </form>
 </div>
+
+<!-- ── EESZT-ELŐZMÉNYEK: a tartalmát az elozmeny.js építi, bezáráskor kiürül ── -->
+<dialog id="elozmeny" class="elozmeny" aria-labelledby="elozmenyCim">
+  <header class="elozmeny-fej">
+    <div><h2 id="elozmenyCim" data-i18n="elozmeny.title">EESZT-előzmények</h2><p id="elozmenyKi"></p></div>
+    <button id="elozmenyZar" type="button" data-i18n="elozmeny.close">Bezárás</button>
+  </header>
+  <div id="elozmenyTest"></div>
+</dialog>
 
 <!-- ── ADMIN PANEL ──────────────────────────────────────────────────── -->
 <div id="adminTakaro" class="takaro" hidden>

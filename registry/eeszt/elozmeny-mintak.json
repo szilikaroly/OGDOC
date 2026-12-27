@@ -1,0 +1,741 @@
+{
+  "id": "eeszt.elozmeny.mintak",
+  "note": "KITALÁLT BETEGEK az összegzőablak kipróbálásához. Név, TAJ, intézmény, orvos és lelet mind kitalált. A `napja` azt mondja meg, hány napja történt, hogy a minta ne évüljön el. A `korlatozott` irat csak sürgősségi lekérdezésben jön vissza; a `jelezheto` azt, hogy a beteg engedi-e, hogy a zárolás ténye látszódjon.",
+  "mintak": [
+    {
+      "id": "minta.eszmeletlen",
+      "taj": "222222220",
+      "nev": "Minta Eszter",
+      "szuletes": "1994-03-12",
+      "cim": {
+        "hu": "Eszméletlen várandós",
+        "en": "Unconscious pregnant patient"
+      },
+      "leiras": {
+        "hu": "Mentő hozza, kikérdezni nem lehet. Két intézmény iratai és a receptek adják ki, mit kell tudni róla.",
+        "en": "Brought in by ambulance, cannot be interviewed. Records from two hospitals and prescriptions tell the story."
+      },
+      "modulok": [
+        {
+          "id": "eprofil",
+          "allapot": "ok"
+        },
+        {
+          "id": "esemeny",
+          "allapot": "ok"
+        },
+        {
+          "id": "dokumentum",
+          "allapot": "ok"
+        },
+        {
+          "id": "recept",
+          "allapot": "ok"
+        }
+      ],
+      "rekordok": [
+        {
+          "id": "esz-1",
+          "modul": "eprofil",
+          "fajta": "eprofil",
+          "napja": 400,
+          "intezmeny": "Minta Háziorvosi Praxis",
+          "szerzo": "dr. Szintetikus Szilárd",
+          "cim": "eProfil",
+          "tetelek": [
+            {
+              "tipus": "allergia",
+              "allergen": "allergen.penicillin",
+              "nev": "Penicillin",
+              "allapot": "ismert",
+              "reakcio": "anaphylaxis",
+              "sulyossag": "eletveszelyes"
+            },
+            {
+              "tipus": "diagnozis",
+              "kod": "G4030",
+              "nev": "Általánosult idiopathiás epilepsia"
+            },
+            {
+              "tipus": "vercsoport",
+              "abo": "A",
+              "rhd": "neg"
+            }
+          ]
+        },
+        {
+          "id": "esz-2",
+          "modul": "dokumentum",
+          "fajta": "zarojelentes",
+          "napja": 1460,
+          "intezmeny": "Próba Egyetemi Klinika",
+          "szerzo": "dr. Kitalált Katalin",
+          "cim": "Zárójelentés, szülészet",
+          "szoveg": "Harántfekvés miatt császármetszés, a műtét utáni vérzés gyógyszerre szűnt.",
+          "tetelek": [
+            {
+              "tipus": "beavatkozas",
+              "fajta": "cs",
+              "nev": "Császármetszés",
+              "napja": 1465
+            },
+            {
+              "tipus": "diagnozis",
+              "kod": "O8210",
+              "nev": "Szülés császármetszéssel"
+            },
+            {
+              "tipus": "diagnozis",
+              "kod": "O7210",
+              "nev": "Egyéb vérzés közvetlenül a szülés után"
+            },
+            {
+              "tipus": "vercsoport",
+              "abo": "A",
+              "rhd": "neg"
+            }
+          ]
+        },
+        {
+          "id": "esz-3",
+          "modul": "dokumentum",
+          "fajta": "mutetiLeiras",
+          "napja": 1465,
+          "intezmeny": "Próba Egyetemi Klinika",
+          "szerzo": "dr. Kitalált Katalin",
+          "cim": "Műtéti leírás",
+          "szoveg": "Alsó harántmetszés, a méh egy rétegben zárva.",
+          "tetelek": [
+            {
+              "tipus": "beavatkozas",
+              "fajta": "cs",
+              "nev": "Császármetszés",
+              "napja": 1465
+            }
+          ]
+        },
+        {
+          "id": "esz-4",
+          "modul": "dokumentum",
+          "fajta": "zarojelentes",
+          "napja": 820,
+          "intezmeny": "Minta Megyei Kórház",
+          "szerzo": "dr. Próba Péter",
+          "cim": "Zárójelentés, belgyógyászat",
+          "szoveg": "CT-vel igazolt kétoldali tüdőembólia. Hat hónapos véralvadásgátló kezelés.",
+          "tetelek": [
+            {
+              "tipus": "diagnozis",
+              "kod": "I2690",
+              "nev": "Tüdőembolia heveny cor pulmonale említése nélkül"
+            }
+          ]
+        },
+        {
+          "id": "esz-5",
+          "modul": "recept",
+          "fajta": "recept",
+          "napja": 24,
+          "intezmeny": "Példa Szakrendelő",
+          "szerzo": "dr. Példa Piroska",
+          "cim": "Recept",
+          "tetelek": [
+            {
+              "tipus": "gyogyszer",
+              "atc": "B01AB05",
+              "nev": "Enoxaparin",
+              "adagolas": "napi 1 × 40 mg bőr alá",
+              "kivaltvaNapja": 22
+            }
+          ]
+        },
+        {
+          "id": "esz-6",
+          "modul": "recept",
+          "fajta": "recept",
+          "napja": 35,
+          "intezmeny": "Minta Háziorvosi Praxis",
+          "szerzo": "dr. Szintetikus Szilárd",
+          "cim": "Recept",
+          "tetelek": [
+            {
+              "tipus": "gyogyszer",
+              "atc": "N03AX09",
+              "nev": "Lamotrigin",
+              "adagolas": "napi 2 × 100 mg",
+              "kivaltvaNapja": 33
+            }
+          ]
+        },
+        {
+          "id": "esz-7",
+          "modul": "dokumentum",
+          "fajta": "ambulansLap",
+          "napja": 60,
+          "intezmeny": "Példa Szakrendelő",
+          "szerzo": "dr. Példa Piroska",
+          "cim": "Terhesgondozás, ambuláns lap",
+          "szoveg": "Terheléses vércukorvizsgálatot kértünk, eredménye még nincs.",
+          "tetelek": [
+            {
+              "tipus": "diagnozis",
+              "kod": "O2440",
+              "nev": "Terhesség alatt jelentkező cukorbetegség (gestatiós diabetes)",
+              "allapot": "gyanu"
+            },
+            {
+              "tipus": "labor",
+              "nev": "Hemoglobin",
+              "ertek": "104",
+              "egyseg": "g/l",
+              "jelzes": "alacsony"
+            },
+            {
+              "tipus": "labor",
+              "nev": "Thrombocyta",
+              "ertek": "212",
+              "egyseg": "G/l"
+            }
+          ]
+        },
+        {
+          "id": "esz-8",
+          "modul": "dokumentum",
+          "fajta": "laborlelet",
+          "napja": 21,
+          "intezmeny": "Példa Szakrendelő",
+          "szerzo": "dr. Példa Piroska",
+          "cim": "Laborlelet",
+          "tetelek": [
+            {
+              "tipus": "labor",
+              "nev": "Hemoglobin",
+              "ertek": "98",
+              "egyseg": "g/l",
+              "jelzes": "alacsony"
+            },
+            {
+              "tipus": "labor",
+              "nev": "Thrombocyta",
+              "ertek": "188",
+              "egyseg": "G/l"
+            }
+          ]
+        },
+        {
+          "id": "esz-8",
+          "modul": "dokumentum",
+          "fajta": "laborlelet",
+          "napja": 21,
+          "intezmeny": "Példa Szakrendelő",
+          "szerzo": "dr. Példa Piroska",
+          "cim": "Laborlelet",
+          "tetelek": [
+            {
+              "tipus": "labor",
+              "nev": "Hemoglobin",
+              "ertek": "98",
+              "egyseg": "g/l",
+              "jelzes": "alacsony"
+            },
+            {
+              "tipus": "labor",
+              "nev": "Thrombocyta",
+              "ertek": "188",
+              "egyseg": "G/l"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "minta.demens",
+      "taj": "333333330",
+      "nev": "Próba Piroska",
+      "szuletes": "1947-09-02",
+      "cim": {
+        "hu": "Demens beteg",
+        "en": "Patient with dementia"
+      },
+      "leiras": {
+        "hu": "Vérzés miatt hozzák a gondozóházból, a kórelőzményét nem tudja elmondani. Az iratok egy ponton ellentmondanak egymásnak.",
+        "en": "Brought from a care home with bleeding, cannot give a history. The records contradict each other on one point."
+      },
+      "modulok": [
+        {
+          "id": "eprofil",
+          "allapot": "ok"
+        },
+        {
+          "id": "esemeny",
+          "allapot": "ok"
+        },
+        {
+          "id": "dokumentum",
+          "allapot": "ok"
+        },
+        {
+          "id": "recept",
+          "allapot": "ok"
+        }
+      ],
+      "rekordok": [
+        {
+          "id": "dem-1",
+          "modul": "eprofil",
+          "fajta": "eprofil",
+          "napja": 900,
+          "intezmeny": "Minta Háziorvosi Praxis",
+          "szerzo": "dr. Szintetikus Szilárd",
+          "cim": "eProfil",
+          "tetelek": [
+            {
+              "tipus": "allergia",
+              "allergen": "allergen.penicillin",
+              "nev": "Penicillin",
+              "allapot": "ismert",
+              "reakcio": "rash",
+              "sulyossag": "enyhe"
+            },
+            {
+              "tipus": "diagnozis",
+              "kod": "F0010",
+              "nev": "Demencia Alzheimer-betegségben, késői kezdettel"
+            },
+            {
+              "tipus": "diagnozis",
+              "kod": "I48H0",
+              "nev": "Pitvari fibrillatio és flutter"
+            },
+            {
+              "tipus": "implantatum",
+              "nev": "Ritmusszabályozó"
+            }
+          ]
+        },
+        {
+          "id": "dem-2",
+          "modul": "dokumentum",
+          "fajta": "zarojelentes",
+          "napja": 1200,
+          "intezmeny": "Minta Megyei Kórház",
+          "szerzo": "dr. Próba Péter",
+          "cim": "Zárójelentés, kardiológia",
+          "szoveg": "Kétüregű ritmusszabályozó beültetése szövődmény nélkül.",
+          "tetelek": [
+            {
+              "tipus": "diagnozis",
+              "kod": "I48H0",
+              "nev": "Pitvari fibrillatio és flutter"
+            },
+            {
+              "tipus": "diagnozis",
+              "kod": "Z9500",
+              "nev": "Ritmusszabályozóval élő személy"
+            },
+            {
+              "tipus": "beavatkozas",
+              "fajta": "egyeb",
+              "nev": "Ritmusszabályozó beültetése",
+              "napja": 1203
+            }
+          ]
+        },
+        {
+          "id": "dem-3",
+          "modul": "dokumentum",
+          "fajta": "ambulansLap",
+          "napja": 310,
+          "intezmeny": "Próba Egyetemi Klinika",
+          "szerzo": "dr. Kitalált Katalin",
+          "cim": "Allergológiai vizsgálat",
+          "szoveg": "Bőrteszt és szájon át adott provokáció negatív: a penicillinallergia nem igazolódott.",
+          "tetelek": [
+            {
+              "tipus": "allergia",
+              "allergen": "allergen.penicillin",
+              "nev": "Penicillin",
+              "allapot": "cafolt"
+            }
+          ]
+        },
+        {
+          "id": "dem-4",
+          "modul": "recept",
+          "fajta": "recept",
+          "napja": 28,
+          "intezmeny": "Minta Háziorvosi Praxis",
+          "szerzo": "dr. Szintetikus Szilárd",
+          "cim": "Recept",
+          "tetelek": [
+            {
+              "tipus": "gyogyszer",
+              "atc": "B01AF02",
+              "nev": "Apixaban",
+              "adagolas": "napi 2 × 5 mg",
+              "kivaltvaNapja": 27
+            }
+          ]
+        },
+        {
+          "id": "dem-5",
+          "modul": "recept",
+          "fajta": "recept",
+          "napja": 28,
+          "intezmeny": "Minta Háziorvosi Praxis",
+          "szerzo": "dr. Szintetikus Szilárd",
+          "cim": "Recept",
+          "tetelek": [
+            {
+              "tipus": "gyogyszer",
+              "atc": "A10BA02",
+              "nev": "Metformin",
+              "adagolas": "napi 2 × 500 mg",
+              "kivaltvaNapja": 27
+            }
+          ]
+        },
+        {
+          "id": "dem-6",
+          "modul": "recept",
+          "fajta": "recept",
+          "napja": 45,
+          "intezmeny": "Minta Háziorvosi Praxis",
+          "szerzo": "dr. Szintetikus Szilárd",
+          "cim": "Recept",
+          "tetelek": [
+            {
+              "tipus": "gyogyszer",
+              "atc": "L02BA01",
+              "nev": "Tamoxifen",
+              "adagolas": "napi 1 × 20 mg",
+              "kivaltvaNapja": null
+            }
+          ]
+        },
+        {
+          "id": "dem-7",
+          "modul": "dokumentum",
+          "fajta": "zarojelentes",
+          "napja": 2300,
+          "intezmeny": "Próba Egyetemi Klinika",
+          "szerzo": "dr. Kitalált Katalin",
+          "cim": "Zárójelentés, onkológia",
+          "szoveg": "Emlőmegtartó műtét, sugárkezelés, ezután tamoxifen.",
+          "tetelek": [
+            {
+              "tipus": "diagnozis",
+              "kod": "C5040",
+              "nev": "Az emlő felső-külső negyedének rosszindulatú daganata"
+            },
+            {
+              "tipus": "beavatkozas",
+              "fajta": "egyeb",
+              "nev": "Emlőműtét",
+              "napja": 2310
+            }
+          ]
+        },
+        {
+          "id": "dem-8",
+          "modul": "dokumentum",
+          "fajta": "ambulansLap",
+          "napja": 140,
+          "intezmeny": "Példa Szakrendelő",
+          "szerzo": "dr. Példa Piroska",
+          "cim": "Belgyógyászati ambuláns lap",
+          "tetelek": [
+            {
+              "tipus": "diagnozis",
+              "kod": "E1190",
+              "nev": "Nem-insulin-dependens cukorbetegség szövődmények nélkül"
+            },
+            {
+              "tipus": "diagnozis",
+              "kod": "I10H0",
+              "nev": "Magasvérnyomás-betegség (elsődleges)"
+            },
+            {
+              "tipus": "diagnozis",
+              "kod": "N1880",
+              "nev": "Egyéb krónikus veseelégtelenség"
+            }
+          ]
+        },
+        {
+          "id": "dem-9",
+          "modul": "dokumentum",
+          "fajta": "laborlelet",
+          "napja": 139,
+          "intezmeny": "Példa Szakrendelő",
+          "szerzo": "dr. Példa Piroska",
+          "cim": "Laborlelet",
+          "tetelek": [
+            {
+              "tipus": "labor",
+              "nev": "Kreatinin",
+              "ertek": "128",
+              "egyseg": "µmol/l",
+              "jelzes": "magas"
+            },
+            {
+              "tipus": "labor",
+              "nev": "eGFR",
+              "ertek": "36",
+              "egyseg": "ml/min/1,73 m²",
+              "jelzes": "alacsony"
+            },
+            {
+              "tipus": "labor",
+              "nev": "Hemoglobin",
+              "ertek": "121",
+              "egyseg": "g/l"
+            }
+          ]
+        },
+        {
+          "id": "dem-10",
+          "modul": "dokumentum",
+          "fajta": "laborlelet",
+          "napja": 420,
+          "intezmeny": "Példa Szakrendelő",
+          "szerzo": "dr. Példa Piroska",
+          "cim": "Laborlelet",
+          "tetelek": [
+            {
+              "tipus": "labor",
+              "nev": "Kreatinin",
+              "ertek": "109",
+              "egyseg": "µmol/l",
+              "jelzes": "magas"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "minta.ellentmondo",
+      "taj": "444444440",
+      "nev": "Példa Petra",
+      "szuletes": "1991-11-23",
+      "cim": {
+        "hu": "Ellentmondó anamnézis",
+        "en": "Conflicting history"
+      },
+      "leiras": {
+        "hu": "Erős fájdalmat panaszol, és minden kérdésre nemmel felel. Az iratok mást mutatnak, és egy részük zárolt.",
+        "en": "Reports severe pain and denies everything. The records say otherwise, and some of them are restricted."
+      },
+      "modulok": [
+        {
+          "id": "eprofil",
+          "allapot": "ok"
+        },
+        {
+          "id": "esemeny",
+          "allapot": "hiba"
+        },
+        {
+          "id": "dokumentum",
+          "allapot": "ok"
+        },
+        {
+          "id": "recept",
+          "allapot": "ok"
+        }
+      ],
+      "rekordok": [
+        {
+          "id": "ell-1",
+          "modul": "recept",
+          "fajta": "recept",
+          "napja": 12,
+          "intezmeny": "Példa Szakrendelő",
+          "szerzo": "dr. Példa Piroska",
+          "cim": "Recept",
+          "tetelek": [
+            {
+              "tipus": "gyogyszer",
+              "atc": "N02AX02",
+              "nev": "Tramadol",
+              "adagolas": "szükség szerint, naponta legfeljebb 4 × 50 mg",
+              "kivaltvaNapja": 12
+            }
+          ]
+        },
+        {
+          "id": "ell-2",
+          "modul": "recept",
+          "fajta": "recept",
+          "napja": 31,
+          "intezmeny": "Minta Megyei Kórház",
+          "szerzo": "dr. Próba Péter",
+          "cim": "Recept",
+          "tetelek": [
+            {
+              "tipus": "gyogyszer",
+              "atc": "N02AX02",
+              "nev": "Tramadol",
+              "adagolas": "szükség szerint, naponta legfeljebb 4 × 50 mg",
+              "kivaltvaNapja": 30
+            }
+          ]
+        },
+        {
+          "id": "ell-3",
+          "modul": "recept",
+          "fajta": "recept",
+          "napja": 47,
+          "intezmeny": "Minta Háziorvosi Praxis",
+          "szerzo": "dr. Szintetikus Szilárd",
+          "cim": "Recept",
+          "tetelek": [
+            {
+              "tipus": "gyogyszer",
+              "atc": "N02AX02",
+              "nev": "Tramadol",
+              "adagolas": "napi 2 × 100 mg",
+              "kivaltvaNapja": 46
+            }
+          ]
+        },
+        {
+          "id": "ell-4",
+          "modul": "recept",
+          "fajta": "recept",
+          "napja": 20,
+          "intezmeny": "Minta Háziorvosi Praxis",
+          "szerzo": "dr. Szintetikus Szilárd",
+          "cim": "Recept",
+          "tetelek": [
+            {
+              "tipus": "gyogyszer",
+              "atc": "N05BA12",
+              "nev": "Alprazolam",
+              "adagolas": "napi 2 × 0,5 mg",
+              "kivaltvaNapja": 20
+            }
+          ]
+        },
+        {
+          "id": "ell-5",
+          "modul": "recept",
+          "fajta": "recept",
+          "napja": 8,
+          "intezmeny": "Próba Egyetemi Klinika",
+          "szerzo": "dr. Kitalált Katalin",
+          "cim": "Recept",
+          "tetelek": [
+            {
+              "tipus": "gyogyszer",
+              "atc": "N05BA12",
+              "nev": "Alprazolam",
+              "adagolas": "napi 3 × 0,5 mg",
+              "kivaltvaNapja": 7
+            }
+          ]
+        },
+        {
+          "id": "ell-6",
+          "modul": "dokumentum",
+          "fajta": "zarojelentes",
+          "napja": 2050,
+          "intezmeny": "Minta Megyei Kórház",
+          "szerzo": "dr. Próba Péter",
+          "cim": "Zárójelentés, szülészet",
+          "tetelek": [
+            {
+              "tipus": "beavatkozas",
+              "fajta": "cs",
+              "nev": "Császármetszés",
+              "napja": 2054
+            },
+            {
+              "tipus": "diagnozis",
+              "kod": "O2440",
+              "nev": "Terhesség alatt jelentkező cukorbetegség (gestatiós diabetes)"
+            }
+          ]
+        },
+        {
+          "id": "ell-7",
+          "modul": "dokumentum",
+          "fajta": "zarojelentes",
+          "napja": 980,
+          "intezmeny": "Próba Egyetemi Klinika",
+          "szerzo": "dr. Kitalált Katalin",
+          "cim": "Zárójelentés, szülészet",
+          "tetelek": [
+            {
+              "tipus": "beavatkozas",
+              "fajta": "cs",
+              "nev": "Ismételt császármetszés",
+              "napja": 984
+            }
+          ]
+        },
+        {
+          "id": "ell-8",
+          "modul": "dokumentum",
+          "fajta": "ambulansLap",
+          "napja": 95,
+          "intezmeny": "Minta Megyei Kórház",
+          "szerzo": "dr. Próba Péter",
+          "cim": "Sürgősségi ambuláns lap",
+          "szoveg": "Ibuprofen után csalánkiütést említ.",
+          "tetelek": [
+            {
+              "tipus": "allergia",
+              "allergen": "allergen.nsaid",
+              "nev": "Nem szteroid gyulladáscsökkentő",
+              "allapot": "ismert",
+              "reakcio": "urticaria",
+              "sulyossag": "enyhe"
+            },
+            {
+              "tipus": "diagnozis",
+              "kod": "G4300",
+              "nev": "Migrén aura nélkül [közönséges migrén]"
+            }
+          ]
+        },
+        {
+          "id": "ell-9",
+          "modul": "dokumentum",
+          "fajta": "ambulansLap",
+          "napja": 260,
+          "intezmeny": "Próba Egyetemi Klinika",
+          "szerzo": "dr. Kitalált Katalin",
+          "cim": "Addiktológiai ambuláns lap",
+          "korlatozott": true,
+          "jelezheto": true,
+          "tetelek": [
+            {
+              "tipus": "diagnozis",
+              "kod": "F1120",
+              "nev": "Opiátok okozta dependencia (szindróma)"
+            }
+          ]
+        },
+        {
+          "id": "ell-10",
+          "modul": "dokumentum",
+          "fajta": "ambulansLap",
+          "napja": 700,
+          "intezmeny": "Próba Egyetemi Klinika",
+          "szerzo": "dr. Kitalált Katalin",
+          "cim": "Pszichiátriai ambuláns lap",
+          "korlatozott": true,
+          "jelezheto": false,
+          "tetelek": [
+            {
+              "tipus": "diagnozis",
+              "kod": "F4110",
+              "nev": "Generalizált szorongás"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

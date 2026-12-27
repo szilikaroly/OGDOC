@@ -112,6 +112,9 @@ minden ilyen elutasítás ugyanabba az auditnaplóba kerül, `denied` művelette
 | `POST /api/athelyezes`, `/api/elbocsatas` | igen | a fekvés változása; elbocsátás után az eset lezárul |
 | `GET /api/case?eset=…` | igen | az eset — olvasási joggal |
 | `POST /api/value`, `/api/nyugta` | igen | egy érték vagy „Láttam” rögzítése a törzsben megnevezett `eset`-re |
+| `GET /api/eeszt/allapot` | igen | él-e az EESZT-kapcsolat, és mi hiányzik hozzá |
+| `POST /api/eeszt/elozmeny` | igen, **klinikus** | az EESZT-előzmények összegzése; naplózott, nem tárolt |
+| `POST /api/eeszt/atvetel` | igen, **klinikus** | egy tétel átvétele az esetbe; az értéket a kiszolgáló kérdezi le újra |
 | `GET /api/audit` | igen, **auditor vagy DPO** | az auditnapló |
 | `POST /api/torles/elonezet` | igen, **DPO** | mi történne — semmit nem változtat |
 | `GET /api/torles/visszavonas?eset=…` | igen | a kutatási visszavonás kétágú hatása |
@@ -144,6 +147,7 @@ másikhoz egy javított szám.
 | `api.ts` | szállítás-független nézetépítés | **változatlanul átmegy** |
 | `tarolo-api.ts` | a tároló és a webes réteg összekötése | **változatlanul átmegy** |
 | `auth-api.ts` | bejelentkezés, jelszócsere, admin panel | süti-alapú munkamenet |
+| `elozmeny-api.ts` | az EESZT-előzmények lekérdezése és átvétele | a `eles` forrás helyére a valódi kapcsolat kerül |
 | `kulcsok.ts` | fejlesztői kulcstár és naplónyelő | **cserélendő** HSM/KMS-re |
 | `server.ts` | Node-`http` kiszolgáló | eldobandó |
 | `public/app.js` | generikus renderer — **egyetlen mezőnevet sem ismer** | React-komponensre cserélendő |

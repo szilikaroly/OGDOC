@@ -544,6 +544,41 @@ a.munka-cim { display: inline-block; text-decoration: none; }
 #mozgatas[open] { flex: 1 0 100%; }
 #mozgatUrlap { display: grid; gap: .5rem; max-width: 34rem; padding: .6rem 0; }
 .sorban { display: flex; align-items: center; gap: .5rem; }
+/* ── EESZT-ELŐZMÉNYEK ─────────────────────────────────────────────────── */
+.elozmeny { width: min(56rem, calc(100vw - 1.5rem)); max-height: 92dvh; padding: 0; overflow: auto;
+  background: var(--lap); color: var(--tinta); border: 1px solid var(--vonal); border-radius: 10px; box-shadow: var(--arny); }
+.elozmeny::backdrop { background: rgb(20 20 25 / .55); }
+.elozmeny-fej { position: sticky; top: 0; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 1rem; padding: .9rem 1.2rem; background: var(--lap); border-bottom: 1px solid var(--vonal); }
+.elozmeny-fej h2 { margin: 0; font-size: 1.1rem; text-transform: none; letter-spacing: -.005em; color: var(--tinta); }
+.elozmeny-fej p { margin: .1rem 0 0; color: var(--tinta-2); font-size: .88rem; }
+#elozmenyTest { padding: .9rem 1.2rem 1.4rem; }
+#elozmenyTest .uzenet { margin: 0 0 .7rem; }
+#elozmenyTest :is(ul) { margin: .3rem 0; padding-left: 1.15rem; }
+#elozmenyTest li { margin: .25rem 0; }
+.elozmeny summary { cursor: pointer; color: var(--kek-tinta); font-size: .82rem; }
+.elozmeny .src, .elozmeny .hint { color: var(--halvany); font-size: .82rem; }
+.elozmeny-kerdes { display: grid; gap: .6rem; justify-items: start; margin: .8rem 0; padding: .8rem .9rem;
+  background: var(--lap-2); border-radius: var(--r-2); }
+.elozmeny-kerdes > label { display: grid; gap: .25rem; width: 100%; max-width: 34rem; font-size: .86rem; }
+.elozmeny-kerdes fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: .3rem; font-size: .9rem; }
+.elozmeny-kerdes legend { padding: 0; font-size: .86rem; margin-bottom: .2rem; }
+.elozmeny-kerdes input[type=radio] { width: auto; flex: none; margin: 0; }
+.elozmeny-kerdes p { margin: 0; }
+.elozmeny-kerdes p:empty { display: none; }
+.elozmeny-ki-sor { font-weight: 650; margin: 0 0 .3rem; }
+.elozmeny-resz { margin: 1.1rem 0 0; }
+.elozmeny-resz h3 { margin: 0 0 .3rem; font-size: .95rem; }
+:is(.elozmeny-azonnal, .elozmeny-elteres, .elozmeny-hiany) { padding: .7rem .9rem; border-radius: var(--r-2); }
+.elozmeny-azonnal { background: var(--crit-halk); } .elozmeny-azonnal h3 { color: var(--crit); }
+.elozmeny-elteres { background: var(--watch-halk); } .elozmeny-elteres h3 { color: var(--watch); }
+.elozmeny-hiany { background: var(--lap-2); font-size: .88rem; }
+.elozmeny-sor { padding: .5rem 0; border-top: 1px solid var(--vonal-2); }
+.elozmeny-sorfej { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }
+.elozmeny-sorfej > :is(button, .jel.el) { margin-left: auto; }
+.elozmeny-sor .t { font-size: .88rem; color: var(--tinta-2); }
+.elozmeny-irat { margin: .4rem 0 .4rem .9rem; font-size: .86rem; }
+.elozmeny-idorend { margin-top: 1.2rem; }
 @media (max-width: 1000px) { .beteg-lap { grid-template-columns: minmax(0,1fr); padding: .85rem; } }
 @media (max-width: 620px) {
   .beteg-tabla, .beteg-tabla :is(tbody, tr, td) { display: block; }
@@ -551,4 +586,4 @@ a.munka-cim { display: inline-block; text-decoration: none; }
   .beteg-tabla td { border: 0; padding: .15rem .7rem; }
   .beteg-tabla tr { border-bottom: 1px solid var(--vonal); padding: .5rem 0; }
 }
-@media print { #mozgatas, #vissza { display: none; } .beteg-sav { position: static; border: 0; } }
+@media print { #mozgatas, #vissza, #elozmenyNyit { display: none; } .beteg-sav { position: static; border: 0; } }
