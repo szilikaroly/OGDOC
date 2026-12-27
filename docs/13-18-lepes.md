@@ -52,11 +52,12 @@ Ez a lista tizennyolc lépés, négy hullámban. Mindegyiknél négy dolog van:
 > [`fejlesztes/40-web-tarolo.md`](fejlesztes/40-web-tarolo.md).
 >
 > **Ami továbbra is nyitva van:** a `KeyStore` mögé HSM vagy KMS kell (a
-> kulcs tartóssága szándékosan nem ezé a rétegé), és **nincs HITELESÍTÉS**: a
-> cselekvőt egy kérésfejléc állítja, amit senki nem ellenőriz. A kiszolgáló
-> ezért `OGDOC_SYNTHETIC=1` nélkül el sem indul. A rendszer tehát **még mindig
-> nem futhat valódi betegadaton** — de már nem a tároló és nem a webes réteg
-> miatt, hanem azért, mert a „ki vagy te” kérdésre nincs válasz.
+> kulcs tartóssága szándékosan nem ezé a rétegé). **A hitelesítés azóta
+> megvan** jelszóval, munkamenettel és kötelező első jelszócserével
+> (`core/auth/`); hiányzik mögüle az SSO vagy kártyás azonosítás és a második
+> tényező. A kiszolgáló `OGDOC_SYNTHETIC=1` nélkül csak akkor indul el, ha az
+> éles üzem minden feltétele teljesül (`GET /api/kapu`). A rendszer tehát **még
+> mindig nem futhat valódi betegadaton**.
 
 **Mit.** A `core/store.ts` ma két műveletet tud: betölt és ment. Titkosítás,
 jogosultságkezelés és auditnapló szándékosan nincs benne — a réteg a

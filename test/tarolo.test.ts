@@ -14,7 +14,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomBytes } from "node:crypto";
@@ -31,6 +31,7 @@ import {
 } from "../core/store/hozzaferes.ts";
 import type { KeyRef } from "../core/crypto/types.ts";
 import { FileHorgonyTar } from "../core/pilot/horgony.ts";
+import { archiveHealth } from "../web/tarolo-api.ts";
 
 const NOW = "2026-09-04T10:00:00.000Z";
 const now = () => NOW;
@@ -559,4 +560,28 @@ test("ha csak a SORVÉGE hiányzik, a bejegyzés teljes, és megmarad", async ()
   const r = await s.read("eset-1", ANNA);
   assert.equal(r.ok && r.entries, 2);
   assert.equal(existsSync(`${fajl}.csonka`), false);
+});
+
+test("a LEVÁGOTT VÉG és az eltűnt fájl az archívum ellenőrzésén is hiba, nem csak megnyitáskor", async () => {
+  const { s, fajl } = fajlosTarolo();
+  for (let i = 0; i < 5; i++) await s.write("eset-1", ANNA, pulzus(80 + i));
+  assert.equal((await archiveHealth(s, ["eset-1"])).ok, true);
+  const sorok = readFileSync(fajl, "utf8").trimEnd().split("\n");
+  writeFileSync(fajl, sorok.slice(0, 3).join("\n") + "\n");
+  const h = await archiveHealth(s, ["eset-1"]);
+  assert.equal(h.ok, false);
+  assert.match(h.why, /2 bejegyzés HIÁNYZIK/);
+
+  rmSync(fajl);
+  assert.equal((await archiveHealth(s, ["eset-1"])).ok, false);
+  assert.equal((await s.read("eset-1", ANNA)).ok, false, "az elveszett eset üresnek látszott");
+  assert.equal((await s.write("eset-1", ANNA, pulzus(90))).ok, false, "az elveszett eset újrakezdődött");
+});
+
+test("horgony nélkül az archívum ellenőrzése megmondja, mit NEM tud", async () => {
+  const { s } = mk({});
+  await s.write("eset-1", ANNA, pulzus(80));
+  const h = await archiveHealth(s, ["eset-1"]);
+  assert.equal(h.ok, true);
+  assert.match(h.why, /1 láncnak nincs horgonya/);
 });

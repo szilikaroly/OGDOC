@@ -366,7 +366,7 @@ a 10 tétel összege, egyenként 0–4 pont (0–40)
 | `prom.bssr.q9` | — | igen | A beteg saját válasza. |
 | `prom.bssr.q10` | — | igen | A beteg saját válasza. |
 
-**Forrás** — Hollins Martin CJ, Martin CR. Development and psychometric properties of the Birth Satisfaction Scale-Revised (BSS-R). Midwifery 2014;30(6):610-619 · PMID 23976427
+**Forrás** — Hollins Martin CJ, Martin CR. Development and psychometric properties of the Birth Satisfaction Scale-Revised (BSS-R). Midwifery 2014;30(6):610-619 · PMID 24252712
 
 **Ellenőrzés** — Tíz tétel összeadása. A fordított tételek besorolása a törzsben van.
 
@@ -676,7 +676,7 @@ testsúlysáv szerint: < 50 kg → 20 mg · 50–90 kg → 40 mg · 91–130 kg 
 
 **Ellenőrzés** — Sávos táblázat, nem illesztett képlet: a sávhatárok az ajánlásból szó szerint átvehetők, nincs mit visszaszámolni.
 
-> **Amit tudni kell** — A TESTSÚLY A TERHESSÉG ALATT VÁLTOZIK: a korai terhességben mért súly alapján beállított adag a terminusra alul dozírozhat, ezért az adag újraértékelendő. Elhízásnál (BMI ≥ 35) egyes szerzők 0,5 mg/kg 12 óránkénti adagolást javasolnak (Overcash 2015, PMID 26658126) — ez MÁSIK séma, nem ennek a kalkulátornak a kimenete, és a rendszer nem keveri a kettőt. Beszűkült vesefunkciónál (CrCl < 30) a profilaktikus adag is csökkentendő, és anti-Xa szint mérése mérlegelendő.
+> **Amit tudni kell** — A TESTSÚLY A TERHESSÉG ALATT VÁLTOZIK: a korai terhességben mért súly alapján beállított adag a terminusra alul dozírozhat, ezért az adag újraértékelendő. Kóros elhízásnál (BMI ≥ 40), császármetszés után 0,5 mg/kg 12 óránként jobban elérte a cél anti-Xa szintet (Overcash 2015, PMID 26000508) — ez MÁSIK séma, nem ennek a kalkulátornak a kimenete, és a rendszer nem keveri a kettőt. Beszűkült vesefunkciónál (CrCl < 30) a profilaktikus adag is csökkentendő, és anti-Xa szint mérése mérlegelendő.
 
 ---
 
@@ -1638,7 +1638,7 @@ GA[nap] = 40,9041 + 3,21585·√CRL + 0,348956·CRL   (CRL mm-ben, 15–95 mm k�
 |---|---|---|---|
 | `us.crl` | mm | igen | A magzat fej-far hossza. |
 
-**Forrás** — Papageorghiou AT, Kennedy SH, Salomon LJ et al. International standards for early fetal size and pregnancy dating based on ultrasound measurement of crown–rump length in the first trimester of pregnancy. Ultrasound Obstet Gynecol 2014;44:641–8. © University of Oxford. · PMID 25184867
+**Forrás** — Papageorghiou AT, Kennedy SH, Salomon LJ et al. International standards for early fetal size and pregnancy dating based on ultrasound measurement of crown–rump length in the first trimester of pregnancy. Ultrasound Obstet Gynecol 2014;44:641–8. © University of Oxford. · PMID 25044000
 
 **Miért áll kapu mögött** — A képlet a hivatalos INTERGROWTH-21st datáló számolótáblából (v1.1) került át, de az együtthatókat még nem vetette össze senki az elsődleges közleménnyel. A DATÁLÁS A TERHESSÉG LEGNAGYOBB HATÁSÚ EGYETLEN SZÁMA: a gesztációs kor minden későbbi percentilist, minden ablakot és az indukció idejét is eltolja.
 
@@ -1739,7 +1739,7 @@ thrombocyta (>185→0 · 100–185→1 · 50–100→2 · <50→1) + fibrinogén
 | x < 26 | nem utal terhességi DIC-re | normal |
 | 26 ≤ x | terhességi DIC — hematológiai konzílium, célzott pótlás | redflag |
 
-**Forrás** — Erez O, Novack L, Beer-Weisel R et al. DIC score in pregnant women — a population based modification of the ISTH score. PLoS One 2014;9(4):e93240 · PMID 24728050
+**Forrás** — Erez O, Novack L, Beer-Weisel R et al. DIC score in pregnant women — a population based modification of the ISTH score. PLoS One 2014;9(4):e93240 · PMID 24728139
 
 **Miért áll kapu mögött** — A PONTHATÁROK ÉS A PONTÉRTÉKEK nincsenek visszaellenőrizve az elsődleges közleménnyel. A szerkezet (három paraméter, sávos pontozás, 26-os vágóérték) biztos, a konkrét sávhatárok nem — és itt a sávhatár a lényeg: a fibrinogén 25 pontot ér 2 g/L alatt, tehát egyetlen rosszul megválasztott határ a teljes pontszámot átbillenti.
 

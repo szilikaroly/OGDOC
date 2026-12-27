@@ -60,7 +60,7 @@ import {
   visszavonasElonezet, nyugtaz,
 } from "./tarolo-api.ts";
 import {
-  betegTorles, esetIr, esetLista, esetOlvas, FajlNyilvantartas, felvetel, helyLista, mozgat,
+  betegTorles, esetElozmeny, esetIr, esetLista, esetOlvas, esetVisszavon, FajlNyilvantartas, felvetel, helyLista, mozgat,
   type EsetKornyezet,
 } from "./esetek-api.ts";
 import { Nyilvantartas } from "../core/nyilvantartas/nyilvantartas.ts";
@@ -185,6 +185,27 @@ const store = new SecureCaseStore({
 const KORNYEZET: EsetKornyezet = { reg, store, nyil, auth: AUTH, sink, panasz: PANASZ, kapcsolatok,
   atvitel: loadAtvitel(join(ROOT, "registry", "nyilvantartas", "atvitel.json")) };
 
+/** A KÉRÉS hibája: a hívónak szól, nem a kiszolgáló meghibásodása. */
+class KeresHiba extends Error {
+  status: number;
+  constructor(status: number, message: string) { super(message); this.status = status; }
+}
+
+/** Minden válaszon: idegen forrásból nem töltődik semmi, és a lap nem keretezhető. */
+const BIZTONSAGI_FEJLEC = {
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "no-referrer",
+  "content-security-policy":
+    "default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+};
+
+/**
+ * MILYEN EREDETTEL írhat a felület. A bejelentkezett ellátó a saját nevében
+ * rögzít, vagy a rendszer javaslatát fogadja el; a beteg, a készülék és az
+ * import nevében nem írhat, mert a feloldás az eredetre épít.
+ */
+const FELULETI_EREDET = ["clinician", "prefilled"];
+
 const MIME: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -198,23 +219,46 @@ function json(
   res.writeHead(status, {
     "content-type": "application/json; charset=utf-8",
     "content-length": Buffer.byteLength(s),
-    "x-content-type-options": "nosniff",
-    "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+    ...BIZTONSAGI_FEJLEC,
     // A felület ebből tudja, hogy figyelmeztető sávot kell mutatnia.
     "x-ogdoc-synthetic": "1",
   });
   res.end(s);
 }
 
-async function body(req: import("node:http").IncomingMessage): Promise<unknown> {
+async function body(req: import("node:http").IncomingMessage): Promise<Record<string, unknown>> {
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const c of req) {
     size += (c as Buffer).length;
-    if (size > 64 * 1024) throw new Error("túl nagy kérés");
+    if (size > 64 * 1024) throw new KeresHiba(413, "Túl nagy kérés: legfeljebb 64 kB küldhető.");
     chunks.push(c as Buffer);
   }
-  return chunks.length ? JSON.parse(Buffer.concat(chunks).toString("utf8")) : {};
+  if (!chunks.length) return {};
+  let b: unknown;
+  try { b = JSON.parse(Buffer.concat(chunks).toString("utf8")); }
+  catch { throw new KeresHiba(400, "A kérés törzse nem érvényes JSON."); }
+  if (b === null || typeof b !== "object" || Array.isArray(b)) {
+    throw new KeresHiba(400, "A kérés törzse JSON-objektum kell legyen.");
+  }
+  return b as Record<string, unknown>;
+}
+
+function cim(nyers: string): URL {
+  // Az URL-értelmező kivételt dob a hibás útvonalra (pl. „//”).
+  try { return new URL(nyers, `http://localhost:${PORT}`); }
+  catch { throw new KeresHiba(400, "Érvénytelen útvonal."); }
+}
+
+function dekodol(s: string): string {
+  try { return decodeURIComponent(s); }
+  catch { throw new KeresHiba(400, "Érvénytelen útvonal."); }
+}
+
+function szoveg(b: Record<string, unknown>, kulcs: string): string {
+  const v = b[kulcs] ?? "";
+  if (typeof v !== "string") throw new KeresHiba(400, `A(z) „${kulcs}” mező szöveg kell legyen.`);
+  return v;
 }
 
 /**
@@ -235,12 +279,13 @@ function wantedLang(url: URL, header?: string): Lang {
 }
 
 const server = createServer(async (req, res) => {
-  const url = new URL(req.url ?? "/", `http://localhost:${PORT}`);
-  const path = url.pathname;
-  const lang = wantedLang(url, req.headers["accept-language"]);
   const traceId = randomUUID();
 
   try {
+    const url = cim(req.url ?? "/");
+    const path = url.pathname;
+    const lang = wantedLang(url, req.headers["accept-language"]);
+
     /* ── Cselekvő nélkül is kiszolgálható: a séma, nem az adat ──────── */
 
     if (path === "/api/formspec") return json(res, 200, formSpec(reg, lang, modulcimek, funkciok));
@@ -259,8 +304,8 @@ const server = createServer(async (req, res) => {
     /* ── HITELESÍTÉS ────────────────────────────────────────────────── */
 
     if (path === "/api/auth/belepes" && req.method === "POST") {
-      const b = await body(req) as { felhasznalonev?: string; jelszo?: string };
-      const v = belepes(AUTH, b.felhasznalonev ?? "", b.jelszo ?? "", MOST());
+      const b = await body(req);
+      const v = belepes(AUTH, szoveg(b, "felhasznalonev"), szoveg(b, "jelszo"), MOST());
       if (v.sutiToken !== undefined) sutitKuld(res, v.sutiToken, TLS);
       return json(res, v.status, v.body);
     }
@@ -272,8 +317,8 @@ const server = createServer(async (req, res) => {
     }
 
     if (path === "/api/auth/jelszo" && req.method === "POST") {
-      const b = await body(req) as { regi?: string; uj?: string };
-      const v = jelszocsere(AUTH, req, b.regi ?? "", b.uj ?? "", MOST());
+      const b = await body(req);
+      const v = jelszocsere(AUTH, req, szoveg(b, "regi"), szoveg(b, "uj"), MOST());
       if (v.sutiToken !== undefined) sutitKuld(res, v.sutiToken, TLS);
       return json(res, v.status, v.body);
     }
@@ -284,7 +329,7 @@ const server = createServer(async (req, res) => {
     }
 
     if (path.startsWith("/api/doc/")) {
-      const id = decodeURIComponent(path.slice("/api/doc/".length));
+      const id = dekodol(path.slice("/api/doc/".length));
       if (!reg.get(id)) return json(res, 404, { error: `ismeretlen változó: ${id}` });
       return json(res, 200, docFor(reg, id, lang));
     }
@@ -402,17 +447,44 @@ const server = createServer(async (req, res) => {
     if (path === "/api/value" && req.method === "POST") {
       if (!s.ok) return json(res, s.status, { error: s.error });
       const b = await body(req) as
-        { eset?: unknown; id?: string; value?: unknown; provenance?: string; scope?: unknown; t?: unknown };
+        { eset?: unknown; id?: unknown; value?: unknown; provenance?: unknown; scope?: unknown; t?: unknown };
       if (typeof b.eset !== "string" || !b.eset) return json(res, 400, NINCS_ESET);
       if (typeof b.id !== "string") return json(res, 400, { error: "hiányzó id" });
       if (b.scope != null && typeof b.scope !== "string") return json(res, 400, { error: "hibás scope" });
       if (b.t != null && typeof b.t !== "string") return json(res, 400, { error: "hibás időpont" });
+      const provenance = b.provenance ?? "clinician";
+      if (typeof provenance !== "string" || !FELULETI_EREDET.includes(provenance)) {
+        return json(res, 400, { ok: false, error: `Ezzel az eredettel innen nem rögzíthető adat: ${String(provenance)}.` });
+      }
       const r = await esetIr(KORNYEZET, b.eset, s.who,
-        { id: b.id, value: b.value, provenance: b.provenance, scope: b.scope, t: b.t },
+        { id: b.id, value: b.value, provenance, scope: b.scope, t: b.t },
         lang, MOST());
       if (r.ok) return json(res, 200, { ok: true, ...r.body });
       // Az ÉRVÉNYESSÉGI elutasítás 200-as: a felületnek üzenetet kell mutatnia,
       // nem hibaoldalt. A JOGOSULTSÁGI elutasítás 403 — az más ügy.
+      return json(res, r.status, { ok: false, error: r.error, ...("kind" in r ? { kind: r.kind } : {}) });
+    }
+
+    /* ── EGY MEZŐ BEJEGYZÉSEI, ÉS A TÉVES VISSZAVONÁSA ──────────────── */
+
+    if (path === "/api/elozmeny") {
+      if (!s.ok) return json(res, s.status, { error: s.error });
+      const eset = url.searchParams.get("eset"), id = url.searchParams.get("id");
+      if (!eset) return json(res, 400, NINCS_ESET);
+      if (!id) return json(res, 400, { error: "hiányzó id" });
+      const r = await esetElozmeny(KORNYEZET, eset, s.who, id);
+      if (r.ok) return json(res, 200, { ok: true, ...r.body });
+      return json(res, r.status, { ok: false, error: r.error, ...("kind" in r ? { kind: r.kind } : {}) });
+    }
+
+    if (path === "/api/visszavonas" && req.method === "POST") {
+      if (!s.ok) return json(res, s.status, { error: s.error });
+      const b = await body(req);
+      const eset = szoveg(b, "eset"), id = szoveg(b, "id"), bejegyzes = szoveg(b, "bejegyzes");
+      if (!eset) return json(res, 400, NINCS_ESET);
+      if (!id || !bejegyzes) return json(res, 400, { error: "hiányzó id vagy bejegyzés" });
+      const r = await esetVisszavon(KORNYEZET, eset, s.who, { id, bejegyzes, indok: szoveg(b, "indok") }, lang, MOST());
+      if (r.ok) return json(res, 200, { ok: true, ...r.body });
       return json(res, r.status, { ok: false, error: r.error, ...("kind" in r ? { kind: r.kind } : {}) });
     }
 
@@ -507,12 +579,13 @@ const server = createServer(async (req, res) => {
     const data = await readFile(file);
     res.writeHead(200, {
       "content-type": MIME[extname(file)] ?? "application/octet-stream",
-      "x-content-type-options": "nosniff",
+      ...BIZTONSAGI_FEJLEC,
     });
     res.end(data);
   } catch (e) {
     const code = (e as { code?: string }).code;
-    if (code === "ENOENT") return json(res, 404, { error: "nincs ilyen útvonal" });
+    if (e instanceof KeresHiba) return json(res, e.status, { ok: false, error: e.message });
+    if (code === "ENOENT" || code === "EISDIR" || code === "ENOTDIR") return json(res, 404, { error: "nincs ilyen útvonal" });
     return json(res, 500, { error: e instanceof Error ? e.message : String(e) });
   }
 });

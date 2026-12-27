@@ -161,6 +161,40 @@ export const UI: Record<string, I18n> = {
     en: "The „admin” account still has the password „admin” — change it first.",
   },
 
+  /* ── BEJEGYZÉSEK ÉS VISSZAVONÁS ──────────────────────────────────── */
+  "elozmeny.open":        { hu: "Bejegyzések", en: "Entries" },
+  "elozmeny.note": {
+    hu: "Elírt értéknél rögzítse a helyeset. Visszavonni azt kell, ami rossz mezőbe vagy " +
+        "rossz beteghez került: a naplóban megmarad, de többé nem számít.",
+    en: "For a mistyped value, enter the correct one. Withdraw an entry made in the wrong field " +
+        "or for the wrong patient: it stays in the log but no longer counts.",
+  },
+  "elozmeny.none":        { hu: "Ennél a mezőnél nincs bejegyzés.", en: "This field has no entries." },
+  "elozmeny.by":          { hu: "rögzítette: {n}, {t}", en: "recorded by {n}, {t}" },
+  "elozmeny.measured":    { hu: "mérés ideje: {t}", en: "measured: {t}" },
+  "elozmeny.withdraw":    { hu: "Visszavonás", en: "Withdraw" },
+  "elozmeny.reason":      { hu: "Miért téves?", en: "Why is it wrong?" },
+  "elozmeny.sure":        { hu: "Visszavonom", en: "Withdraw entry" },
+  "elozmeny.withdrawn":   { hu: "Visszavonta: {n}, {t}. Indok: {r}", en: "Withdrawn by {n}, {t}. Reason: {r}" },
+
+  /* ── AUDITNAPLÓ ──────────────────────────────────────────────────── */
+  "audit.title":          { hu: "Auditnapló", en: "Audit log" },
+  "audit.note":           { hu: "A legutóbbi {n} esemény. Leletet nem tartalmaz.",
+                            en: "The latest {n} events. It contains no clinical values." },
+  "audit.filter":         { hu: "Szűrés névre, esetre, mezőre", en: "Filter by name, case or field" },
+  "audit.when":           { hu: "Mikor", en: "When" },
+  "audit.who":            { hu: "Ki", en: "Who" },
+  "audit.what":           { hu: "Művelet", en: "Action" },
+  "audit.case":           { hu: "Eset", en: "Case" },
+  "audit.why":            { hu: "Jogalap vagy elutasítás oka", en: "Basis or reason for refusal" },
+  "audit.read":           { hu: "olvasás", en: "read" },
+  "audit.write":          { hu: "írás", en: "write" },
+  "audit.export":         { hu: "export", en: "export" },
+  "audit.print":          { hu: "nyomtatás", en: "print" },
+  "audit.delete":         { hu: "törlés", en: "delete" },
+  "audit.login":          { hu: "belépés", en: "sign-in" },
+  "audit.denied":         { hu: "elutasítva", en: "refused" },
+
   /* ── ADMIN PANEL ─────────────────────────────────────────────────── */
   "admin.title":          { hu: "Adminisztráció", en: "Administration" },
   "admin.close":          { hu: "Bezár", en: "Close" },

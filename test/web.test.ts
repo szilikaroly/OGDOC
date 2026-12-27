@@ -13,6 +13,7 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { get as httpGet } from "node:http";
 import type { ChildProcess } from "node:child_process";
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -307,6 +308,58 @@ test("jogosultság nélkül az írás 403, és NEM keletkezik bejegyzés", async
   const utana = await kap("/api/case?eset=eset-demo", K.anna);
   assert.equal((utana.body as { entries: number }).entries, n,
     "elutasított írás után is nőtt a napló");
+});
+
+test("a hibás kérés 400-as, és a kiszolgáló utána is él", async () => {
+  const nyers = (path: string, body: string) => fetch(BASE + path, {
+    method: "POST", headers: { "content-type": "application/json" }, body });
+  for (const rossz of ["{", "null", "[1]", JSON.stringify({ felhasznalonev: 5, jelszo: {} })]) {
+    assert.equal((await nyers("/api/auth/belepes", rossz)).status, 400, rossz);
+  }
+  assert.equal((await nyers("/api/auth/belepes", JSON.stringify({ jelszo: "x".repeat(70_000) }))).status, 413);
+  assert.equal((await kap("/api/doc/%E0%A4%A")).status, 400);
+  // A „//” útvonalat a fetch nem küldi el, a nyers kapcsolat igen.
+  const allapot = await new Promise<number>((res, rej) =>
+    httpGet({ host: "127.0.0.1", port: new URL(BASE).port, path: "//" }, (r) => { r.resume(); res(r.statusCode!); }).on("error", rej));
+  assert.equal(allapot, 400);
+  assert.equal((await kap("/api/kapu")).status, 200);
+});
+
+test("a főoldal is küldi a tartalombiztonsági fejlécet", async () => {
+  const csp = (await fetch(BASE + "/")).headers.get("content-security-policy") ?? "";
+  assert.match(csp, /default-src 'self'/);
+  assert.match(csp, /frame-ancestors 'none'/);
+});
+
+test("más nevében nem lehet írni: a beteg, a készülék és az ismeretlen eredet elutasítva", async () => {
+  for (const provenance of ["patient", "device", "imported", "derived", "barmi", 3]) {
+    const r = await post("/api/value", K.anna, { eset: "eset-demo", id: "vitals.pulse", value: 80, provenance });
+    assert.equal(r.status, 400, String(provenance));
+  }
+  // Előtöltésként csak a rendszer élő javaslata fogadható el.
+  const r = await post("/api/value", K.anna,
+    { eset: "eset-demo", id: "vitals.pulse", value: 80, provenance: "prefilled" });
+  assert.equal((r.body as { ok: boolean }).ok, false);
+});
+
+test("a téves bejegyzés visszavonható: indokkal, egyszer, és az előzményben ott marad", async () => {
+  type E = { ok: boolean; bejegyzesek: Array<{ entryId: string; value: { value: number }; visszavonva: { reason: string } | null }> };
+  const elozmeny = async () => (await kap("/api/elozmeny?eset=eset-demo&id=vitals.temp", K.anna)).body as E;
+  const von = (token: string, bejegyzes: string, indok: string) =>
+    post("/api/visszavonas", token, { eset: "eset-demo", id: "vitals.temp", bejegyzes, indok });
+  await ir(K.anna, "vitals.temp", 36.7);
+  await ir(K.anna, "vitals.temp", 39.4);
+  const cel = (await elozmeny()).bejegyzesek[0];
+  assert.equal(cel.value.value, 39.4);
+  assert.equal((await von(K.anna, cel.entryId, " ") .then((r) => r.body as E)).ok, false, "indok nélkül is ment");
+  assert.equal((await von(K.auditor, cel.entryId, "x")).status, 403);
+  const r = await von(K.anna, cel.entryId, "másik beteg lázlapja");
+  const v = r.body as { ok: boolean; values: Array<{ id: string; value: unknown }> };
+  assert.equal(v.ok, true);
+  assert.equal(v.values.find((x) => x.id === "vitals.temp")?.value, 36.7);
+  assert.deepEqual((r.body as { visszavont: string[] }).visszavont, ["vitals.temp"]);
+  assert.equal((await elozmeny()).bejegyzesek[0].visszavonva?.reason, "másik beteg lázlapja");
+  assert.equal((await von(K.anna, cel.entryId, "még egyszer").then((x) => x.body as E)).ok, false);
 });
 
 test("az ÉRVÉNYESSÉGI elutasítás 200-as — üzenet, nem hibaoldal", async () => {

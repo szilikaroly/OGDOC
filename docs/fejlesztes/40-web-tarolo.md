@@ -43,31 +43,16 @@ indítanak valódi fájlrendszerre, és nem a függvényeket hívják közvetlen
 
 ---
 
-## Ami NEM lett éles: a hitelesítés
+## A hitelesítés
 
-A `core/store/` saját dokumentációja kimondja: *„Nem hitelesít. A »ki vagy te«
-kérdést a gazdának kell megválaszolnia."* A webes réteg ezt a hiányt **nem
-pótolja, hanem megnevezi**:
+Az első változatban a cselekvőt egy ellenőrizetlen kérésfejléc állította. **Ez
+megszűnt:** jelszavas belépés, munkamenet-süti és kötelező első jelszócsere van
+(`core/auth/`, `web/auth-api.ts`). Hiányzik mögüle az SSO vagy kártyás
+azonosítás és a második tényező.
 
-- a cselekvőt egyetlen kérésfejléc (`x-ogdoc-actor`) állítja;
-- azt senki nem ellenőrzi;
-- a jogosultsági réteg hibátlanul működik — **csak épp arról dönt, akinek a
-  kérés mondja magát.**
-
-### A kapu
-
-A kiszolgáló `OGDOC_SYNTHETIC=1` nélkül **el sem indul**, és az üzenet
-elmagyarázza, mi hiányzik. Ez nem README-be írt figyelmeztetés: aki elindítja,
-kénytelen elolvasni.
-
-Miért kapu, és nem bejelentkező képernyő? Mert egy bejelentkező képernyő
-**elfedné** a hiányt: úgy nézne ki, mintha hitelesítés volna. A csonk
-megnevezve kevésbé veszélyes, mint a csonk elfedve.
-
-### A cselekvőválasztó sem bejelentkezés
-
-A felület legördülője minden cselekvő mellé odaírja, **mit mutat be** — mert a
-lista nem felhasználólista, hanem a jogosultsági réteg bemutatója.
+A kiszolgáló `OGDOC_SYNTHETIC=1` nélkül csak akkor indul el, ha az éles üzem
+minden feltétele teljesül. Hogy most melyik hiányzik, azt a `GET /api/kapu`
+mondja meg.
 
 ---
 
@@ -84,6 +69,31 @@ A regiszter érvényességi ellenőrzése **a naplózás előtt** fut le: érvé
 A tároló háromféle bukása külön státuszt kap, mert a teendő mindháromnál más:
 `denied` → 403 · `corrupt` → 409 (mentésből visszaállítani) · `unreadable` →
 410 (a kulcs megsemmisült — a törlés így néz ki).
+
+A **hibás kérés** (rossz JSON, nem szöveg a felhasználónév, értelmezhetetlen
+útvonal) 400-as, a túl nagy 413-as. Az 500 a kiszolgáló saját hibája.
+
+---
+
+## Téves bejegyzés visszavonása
+
+Az elírt értéket új érték javítja. A **rossz mezőbe vagy rossz beteghez** írt
+adatot vissza kell tudni vonni: `GET /api/elozmeny` felsorolja a mező
+bejegyzéseit, `POST /api/visszavonas` egyet visszavon, kötelező indokkal.
+
+A napló nem módosul: új, `withdraw` műveletű bejegyzés kerül a végére, amely az
+eredetire mutat. A visszajátszás ettől kihagyja az értéket, a képernyőn áthúzva
+marad ott, a visszavonó nevével és az indokkal. Visszavonni az tud, aki az
+esetbe írhat. A beteg utolsó neve nem vonható vissza, csak javítható.
+
+---
+
+## Milyen eredettel írhat a felület
+
+A feloldás az eredetre épít, ezért azt nem mondhatja meg bárki. HTTP-n két
+eredet fogadható el: `clinician`, és `prefilled`, de az utóbbi csak akkor, ha a
+rendszer éppen azt az értéket javasolja. A beteg, a készülék és az import
+nevében ezen az úton nem lehet írni.
 
 ---
 
@@ -117,6 +127,9 @@ A `GET /api/archive` **nem kér cselekvőt**, és nem ad vissza tartalmat. Az
 üzemeltetőnek és a mentésellenőrzőnek nincs joga a lelethez, de kell tudnia,
 hogy a mentés ép — és ez a rejtjelezett alakon, kulcs nélkül ellenőrizhető.
 
+A levágott véget a lánc maga nem mutatja meg, ezért a végpont a horgonnyal is
+összeveti, és külön kiírja, hány láncnak nincs horgonya.
+
 ---
 
 ## Mit bizonyít a teszt
@@ -144,7 +157,7 @@ hogy a mentés ép — és ez a rejtjelezett alakon, kulcs nélkül ellenőrizhe
 | | |
 |---|---|
 | a tároló összekötése | `web/tarolo-api.ts` |
-| a hitelesítés határa | `web/session.ts` |
+| a hitelesítés | `web/auth-api.ts`, `core/auth/` |
 | fejlesztői kulcstár, naplónyelő | `web/kulcsok.ts` |
 | kiszolgáló | `web/server.ts` |
 | auditolvasási jog | `core/store/hozzaferes.ts` → `canReadAudit` |
@@ -157,9 +170,8 @@ kizárja.
 
 ## Ami továbbra is nyitva van
 
-**A hitelesítés.** Ez a réteg nem pótolja; a kapu megakadályozza, hogy
-véletlenül élesnek higgyük. Valódi betegadathoz SSO vagy kártyás azonosítás
-kell, ami a cselekvőt HITELESÍTI, mielőtt a jogosultsági réteg dönt róla.
+**A második tényező és az SSO vagy kártyás azonosítás.** A jelszavas belépés
+működik, valódi betegadathoz önmagában nem elég.
 
 **A kulcsőrzés.** A `FileKeyStore` a kulcsokat a titkosított adat *mellé* írja —
 éles rendszerben pontosan az, amit nem szabad. A csere egyetlen `KeyStore`

@@ -41,6 +41,7 @@
       <b id="enNev">—</b>
       <span class="en-jog" id="enJog"></span>
       <button id="adminGomb" type="button" data-i18n="auth.admin" hidden>Admin</button>
+      <button id="auditGomb" type="button" data-i18n="audit.title" hidden>Auditnapló</button>
       <button id="kilepGomb" type="button" data-i18n="auth.signOut">Kilépés</button>
     </div>
     <label class="nyelv">
@@ -269,6 +270,19 @@
     </div>
     <p class="hint" data-i18n="admin.intro"></p>
     <div id="adminTest"></div>
+  </div>
+</div>
+
+<!-- ── AUDITNAPLÓ: csak auditornak és adatvédelmi tisztviselőnek ──────── -->
+<div id="auditTakaro" class="takaro" hidden>
+  <div class="admin" role="dialog" aria-labelledby="auditCim" aria-modal="true">
+    <div class="adminFej">
+      <h2 id="auditCim" data-i18n="audit.title">Auditnapló</h2>
+      <button id="auditZar" type="button" data-i18n="admin.close">Bezár</button>
+    </div>
+    <p class="hint" id="auditNote"></p>
+    <input id="auditSzuro" type="search" autocomplete="off" data-i18n-placeholder="audit.filter" data-i18n-label="audit.filter">
+    <div id="auditTest"></div>
   </div>
 </div>
 </body>

@@ -190,6 +190,22 @@ test("a SÍRKÖVEK TÚLÉLIK a tömörítést — a törölt adat nem támad fel
   assert.match(snap.erased[0].reason, /törlési kérelme/);
 });
 
+test("a VISSZAVONÁS egy bejegyzést hagy ki, a naplóban minden megmarad", () => {
+  const alap = append(build(), { caseId: "e1", actor: "dr. Teszt", op: "write", at: T(8),
+    variableId: "vitals.pulse", value: val(180, T(8)), entryId: "teves" });
+  const von = (log: JournalEntry[], reason = "másik beteg", target = "teves", variableId = "vitals.pulse") =>
+    append(log, { caseId: "e1", actor: "dr. Teszt", op: "withdraw", at: T(9), variableId, target, reason });
+  const log = von(alap);
+  assert.deepEqual(replay(log).state.values, replay(build()).state.values);
+  assert.equal(replay(log, alap.length).state.values["vitals.pulse"].at(-1)!.value, 180, "a korábbi állapot is visszaállítható");
+  assert.equal(log.length, alap.length + 1);
+  assert.equal(verifyChain(log).ok, true);
+  assert.throws(() => von(alap, " "), /indoklás/);
+  assert.throws(() => von(alap, "x", "nincs"), /Nincs ilyen/);
+  assert.throws(() => von(alap, "x", "teves", "vitals.temp"), /Nincs ilyen/);
+  assert.throws(() => von(log), /már visszavonták/);
+});
+
 /* ── 5. HELYREÁLLÍTÁSI PRÓBA ────────────────────────────────────────── */
 
 test("a próba a lánc ellenőrzésével KEZDŐDIK, nem az összehasonlítással", () => {

@@ -42,6 +42,7 @@ export interface AppendInput {
   at: string;
   variableId?: string;
   value?: Value;
+  target?: string;
   ctx?: CaseState["ctx"];
   reason?: string;
   /** Csak teszthez: determinisztikus azonosító. */
@@ -74,6 +75,17 @@ export function append(log: JournalEntry[], input: AppendInput): JournalEntry[] 
     throw new Error("Az írás bejegyzéséhez változó és érték kell.");
   }
 
+  if (input.op === "withdraw") {
+    if (!input.reason?.trim()) throw new Error("A visszavonáshoz indoklás kell.");
+    const cel = log.find((e) => e.entryId === input.target);
+    if (!cel || cel.op !== "write" || cel.variableId !== input.variableId) {
+      throw new Error("Nincs ilyen bejegyzés ennél a mezőnél.");
+    }
+    if (log.some((e) => e.op === "withdraw" && e.target === input.target)) {
+      throw new Error("Ezt a bejegyzést már visszavonták.");
+    }
+  }
+
   const prev = log[log.length - 1];
   const base: Omit<JournalEntry, "hash"> = {
     seq: prev ? prev.seq + 1 : 1,
@@ -85,6 +97,7 @@ export function append(log: JournalEntry[], input: AppendInput): JournalEntry[] 
     prevHash: prev ? prev.hash : GENESIS,
     ...(input.variableId ? { variableId: input.variableId } : {}),
     ...(input.value ? { value: input.value } : {}),
+    ...(input.target ? { target: input.target } : {}),
     ...(input.ctx ? { ctx: input.ctx } : {}),
     ...(input.reason ? { reason: input.reason } : {}),
   };
@@ -222,10 +235,14 @@ export function replay(log: JournalEntry[], upToSeq = Infinity): ReplayResult {
   const erased: ReplayResult["erased"] = [];
   let ctx: CaseState["ctx"] = { encounter: "ambulatory", now: "" };
   let seq = 0;
+  // A visszavont bejegyzés úgy számít, mintha meg sem történt volna; a naplóban
+  // ettől még ott áll, a visszavonójával és az indokával együtt.
+  const visszavont = new Set(log.filter((e) => e.op === "withdraw" && e.seq <= upToSeq).map((e) => e.target));
 
   for (const e of log) {
     if (e.seq > upToSeq) break;
     seq = e.seq;
+    if (visszavont.has(e.entryId)) continue;
     if (e.op === "context" && e.ctx) { ctx = e.ctx; continue; }
     if (e.op === "write" && e.variableId && e.value) {
       (values[e.variableId] ??= []).push(e.value);
