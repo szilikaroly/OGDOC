@@ -15,6 +15,7 @@ import { recompute, setValue } from "../core/derive/engine.ts";
 import { ertekelMeres, meresek } from "../core/ui/meres.ts";
 import { helyiTartomanyok, type KorhaziSav, type Tartomany } from "../core/lab/korhazi.ts";
 import type { CaseState } from "../core/types.ts";
+import { meresIdeje } from "../web/api.ts";
 import type { Azonositott } from "../web/auth-api.ts";
 import {
   tartomanyJovahagy, tartomanyLista, tartomanyUj, tartomanyVisszavon, type TartomanyKornyezet,
@@ -134,6 +135,71 @@ test("az epikrízis ugyanazt a tartományt használja, mint a felület", () => {
   assert.match(szoveg(null, 4.6), /TSH[^"]*a referencia felett/);
   assert.doesNotMatch(szoveg(h, 4.6), /TSH[^"]*felett/);
   assert.match(szoveg(h, 6), /TSH[^"]*a kórház tartománya felett \(A reagens: 0.3–5\)/);
+});
+
+/* ── CIKLUSFÁZIS ─────────────────────────────────────────────────────── */
+
+const FSH = () => helyi(tart({ valtozo: "lab.fsh", savok: [
+  nt(3.5, 12.5, { fazis: "follicularis" }), nt(1.7, 7.7, { fazis: "lutealis" }), nt(25, 130, { fazis: "postmenopauza" })] }));
+const fshNal = (...irasok: Iras[]) => ertekelMeres(reg, eset(NEM_TERHES, ...irasok), "lab.fsh", "hu", FSH());
+const D10 = "2026-12-10T08:00:00.000Z", D26 = "2026-12-26T08:00:00.000Z";
+
+test("a mintavétel napjára rögzített fázis kiválasztja a sávot", () => {
+  const ezzel = (kod: string) => fshNal(["lab.fsh", 10, D26], ["ctx.cyclePhase", kod, "2026-12-26T15:00:00.000Z"]);
+  assert.equal(ezzel("follicularis").allapot, "savban");
+  assert.deepEqual(ezzel("lutealis").sav, { low: 1.7, high: 7.7, fajta: "referencia" });
+  assert.equal(ezzel("lutealis").allapot, "referencianKivul");
+  for (const kod of ["unk", "indeterminate"]) assert.equal(ezzel(kod).allapot, "nemErtekelheto");
+  assert.match(ezzel("indeterminate").miert, /nem besorolható/);
+  assert.match(ezzel("ovulacios").miert, /erre a ciklusfázisra \(ovuláció\) nincs megadva/);
+  assert.equal(ezzel("ovulacios").fazis!.kod, "ovulacios");
+});
+
+test("a fázis más napra nem vihető át, a postmenopauza is csak előre", () => {
+  const nal = (kod: string, mikor: string) =>
+    fshNal(["lab.fsh", 10, D26], ["ctx.cyclePhase", kod, mikor]).fazis!.kod;
+  assert.equal(nal("follicularis", D10), null);
+  assert.equal(nal("postmenopauza", D10), "postmenopauza");
+  assert.equal(nal("postmenopauza", MOST), null);
+  assert.equal(fshNal(["lab.fsh", 10, D26], ["ctx.cyclePhase", "postmenopauza", D10],
+    ["ctx.cyclePhase", "lutealis", "2026-12-20T08:00:00.000Z"]).fazis!.kod, null);
+});
+
+test("azonos időpontra írt új fázis a régit javítja", () => {
+  assert.equal(fshNal(["lab.fsh", 10, D26], ["ctx.cyclePhase", "lutealis", D26],
+    ["ctx.cyclePhase", "follicularis", D26]).allapot, "savban");
+  // Aznapi másik mintához írt bejegyzés nem írja felül azt, ami erre szól.
+  assert.equal(fshNal(["lab.fsh", 10, D26], ["ctx.cyclePhase", "follicularis", D26],
+    ["ctx.cyclePhase", "lutealis", "2026-12-26T12:00:00.000Z"]).fazis!.kod, "follicularis");
+});
+
+test("a nap a budapesti naptár szerinti, és a ciklusnap 1-től számol", () => {
+  // 23:30 UTC télen már a következő nap Budapesten.
+  const ejfelUtan = "2026-12-25T23:30:00.000Z";
+  const m = fshNal(["lab.fsh", 10, ejfelUtan], ["ctx.cyclePhase", "follicularis", D26], ["ctx.lmp", "2026-12-24"]);
+  assert.deepEqual(m.fazis, { t: ejfelUtan, kod: "follicularis", ciklusnap: 3 });
+  assert.equal(fshNal(["lab.fsh", 10, D10], ["ctx.lmp", "2026-12-24"]).fazis!.ciklusnap, null);
+});
+
+test("fázis nélküli tartománynál és terhesnél nincs fáziskérdés", () => {
+  assert.equal(amh(eset(NEM_TERHES, ["lab.amh", 6]), helyi(tart({}))).fazis, null);
+  assert.equal(ertekelMeres(reg, eset(["lab.fsh", 10]), "lab.fsh", "hu", FSH()).fazis, null);
+  assert.equal(fshNal(["lab.fsh", 10]).fazis!.kod, null);
+});
+
+test("trend: minden pont a saját fázisa sávján, és a fázisváltás ki van mondva", () => {
+  const sor = (...f: Iras[]) => idosorok(reg, eset(NEM_TERHES, ["lab.fsh", 5, D10], ["lab.fsh", 7, D26], ...f), null, "hu", FSH())
+    .find((x) => x.id === "lab.fsh")!;
+  const s = sor(["ctx.cyclePhase", "follicularis", D10], ["ctx.cyclePhase", "lutealis", D26]);
+  assert.deepEqual(s.pontok.map((p) => p.sav?.high), [12.5, 7.7]);
+  assert.equal(s.fazisValtas, true);
+  assert.equal(sor(["ctx.cyclePhase", "follicularis", D10]).fazisValtas, false);
+  assert.equal(sor(["ctx.cyclePhase", "follicularis", D10], ["ctx.cyclePhase", "unk", D26]).fazisValtas, false);
+});
+
+test("a fázis a minta idejére rögzíthető, a jövőbe nem", () => {
+  assert.equal(meresIdeje(reg, "ctx.cyclePhase", D10, MOST), D10);
+  assert.throws(() => meresIdeje(reg, "ctx.cyclePhase", "2027-01-01T00:00:00Z", MOST), /jövőben/);
 });
 
 /* ── ADMIN VÉGPONTOK ─────────────────────────────────────────────────── */

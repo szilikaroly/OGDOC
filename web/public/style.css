@@ -340,6 +340,8 @@ main {
 .skala.korhazi { height: auto; }
 .skala.korhazi .skala-felirat { position: static; display: block; white-space: normal; padding-top: 1.05rem; }
 .skala.korhazi.nemErtekelheto .skala-felirat { padding-top: .1rem; }
+.fazis { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .5rem; font-size: .78rem; }
+.fazis select { max-width: 16rem; }
 
 /* ── MODULOK ──────────────────────────────────────────────────────────── */
 .effort { font-size: .86rem; color: var(--halvany); margin: 0 0 .9rem; }
