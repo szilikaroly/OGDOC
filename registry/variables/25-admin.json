@@ -57,6 +57,34 @@
     }
   },
   {
+    "id": "patient.name",
+    "version": 1,
+    "status": "active",
+    "label": {
+      "hu": "A beteg neve",
+      "en": "Patient name"
+    },
+    "module": "admin",
+    "datatype": "text",
+    "phi": true,
+    "audit": true,
+    "provenanceAllowed": [
+      "clinician",
+      "imported"
+    ],
+    "documentation": {
+      "definition": {
+        "hu": "A beteg viselt neve. Közvetlen azonosító: az exportból és a lekérdezőből kimarad."
+      },
+      "whyItMatters": {
+        "hu": "A beteget a neve és a születési dátuma együtt azonosítja a képernyőn. A név önmagában nem elég."
+      },
+      "pitfalls": {
+        "hu": "A betegé, nem az eseté: javítása a beteg minden esetében egyszerre látszik."
+      }
+    }
+  },
+  {
     "id": "patient.taj",
     "version": 1,
     "status": "active",
@@ -100,6 +128,31 @@
       },
       "pitfalls": {
         "hu": "Belső bejegyzés: csak a munkalista írja. A kulcs az értéket is tartalmazza, ezért az exportból kimarad."
+      }
+    }
+  },
+  {
+    "id": "atvitel.javaslat",
+    "version": 1,
+    "status": "active",
+    "label": {
+      "hu": "Korábbi esetből rákérdezendő adat",
+      "en": "Earlier case data to re-ask"
+    },
+    "module": "admin",
+    "datatype": "text",
+    "cardinality": "series",
+    "belso": true,
+    "phi": true,
+    "documentation": {
+      "definition": {
+        "hu": "A beteg korábbi esetéből származó adat, amelyet újra meg kell kérdezni: a mező azonosítója és az akkori érték."
+      },
+      "whyItMatters": {
+        "hu": "A „nem volt” és a darabszám a korábbi eset óta változhatott. Elfogadásig ezért nem számít értéknek."
+      },
+      "pitfalls": {
+        "hu": "Belső bejegyzés: csak a felvétel írja. Klinikai értéket tartalmaz, ezért az exportból kimarad."
       }
     }
   }

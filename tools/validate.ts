@@ -12,6 +12,7 @@ import { loadDocuments } from "../core/docs/registry.ts";
 import { validateCalculators } from "../core/calc/run.ts";
 import { loadComplaints } from "../core/complaints/registry.ts";
 import { validateMunkalista } from "../core/munkalista/munkalista.ts";
+import { loadAtvitel, validateAtvitel } from "../core/nyilvantartas/atvitel.ts";
 import { loadDeltaKeszlet, validateDeltaKeszlet } from "../core/idosor/delta.ts";
 import { loadPanaszSzabalyok, validatePanaszSzabalyok } from "../core/complaints/jelzesek.ts";
 import { loadNormograms } from "../core/us/normogram.ts";
@@ -318,6 +319,7 @@ const issues = [
   ...complaints.validate(reg),
   ...validateMunkalista(reg),
   ...validateDeltaKeszlet(deltaKeszlet, reg),
+  ...validateAtvitel(loadAtvitel("registry/nyilvantartas/atvitel.json"), reg),
   ...validatePanaszSzabalyok(panaszSzabalyok, reg, complaints),
   ...normograms.validate(reg),
   ...validateCatalogue(catalogue),

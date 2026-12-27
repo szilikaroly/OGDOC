@@ -59,6 +59,42 @@
 <p class="uzenet" id="langWarn" hidden></p>
 <p class="uzenet uzenet-tilt" id="denied" hidden></p>
 
+<!-- A BETEGEK LAPJA: ez nyílik belépés után. Egy eset megnyitása ÚJ
+     OLDALBETÖLTÉS (?eset=…), nem csere: így az előző beteg egyetlen értéke
+     sem maradhat a mezőkben. -->
+<section id="betegLap" class="beteg-lap" aria-labelledby="betegCim" hidden>
+  <div class="beteg-fo">
+    <div class="beteg-fej">
+      <h1 id="betegCim" data-i18n="beteg.title">Betegek</h1>
+      <input id="betegKeres" type="search" autocomplete="off" spellcheck="false"
+        data-i18n-placeholder="beteg.search" data-i18n-label="beteg.search">
+      <button id="ujBeteg" type="button" class="fo-gomb" aria-expanded="false" aria-controls="felvetelUrlap"
+        data-i18n="beteg.admit" hidden>Új felvétel</button>
+    </div>
+    <form id="felvetelUrlap" class="panel felvetel" hidden>
+      <h2 data-i18n="beteg.admit">Új felvétel</h2>
+      <p class="hint" data-i18n="beteg.synthetic"></p>
+      <label><span data-i18n="beteg.name">Név</span> <input name="nev" autocomplete="off" maxlength="120" required></label>
+      <label><span data-i18n="beteg.birth">Születési dátum</span> <input name="szuletes" type="date" autocomplete="off"></label>
+      <label><span data-i18n="beteg.taj">TAJ-szám</span> <input name="taj" inputmode="numeric" autocomplete="off" maxlength="11"></label>
+      <label><span data-i18n="beteg.place">Hely</span> <select name="hely" required></select></label>
+      <label id="felvetelEllatas"><span></span> <select name="ellatas"></select></label>
+      <div class="gombsor">
+        <button type="submit" class="fo-gomb" data-i18n="beteg.admitButton">Felvétel</button>
+        <button type="button" id="felvetelMegse" data-i18n="beteg.cancel">Mégse</button>
+      </div>
+      <div id="felvetelValasz" role="alert"></div>
+    </form>
+    <p class="hint" id="betegDb" role="status"></p>
+    <div id="betegTabla"></div>
+  </div>
+  <aside class="panel" aria-labelledby="kozosCim">
+    <h2 id="kozosCim" data-i18n="munka.all">Minden beteg munkalistája</h2>
+    <p class="hint" data-i18n="munka.allNote"></p>
+    <div id="kozosMunka"></div>
+  </aside>
+</section>
+
 <main hidden>
   <nav id="navigator" class="navigator" aria-label="Modulok">
     <!-- A FELADAT DÖNTI EL, MI VAN NYITVA ÉS ELÖL — a jogosultság azt, mi
@@ -90,6 +126,24 @@
   </nav>
 
   <section id="form" class="fo" aria-label="Űrlap" data-i18n-label="form.title">
+    <!-- KINÉL VAGYUNK: név és születési dátum együtt, görgetés közben is. -->
+    <div class="beteg-sav" id="betegSav">
+      <a href="/" id="vissza" data-i18n="beteg.back">← Betegek</a>
+      <b id="savNev"></b> <span id="savAdat"></span> <span id="savHely"></span>
+      <span class="jel nyitott" id="savTobb" data-i18n="beteg.multiple" hidden></span>
+      <details id="mozgatas">
+        <summary data-i18n="beteg.move">Áthelyezés, elbocsátás</summary>
+        <form id="mozgatUrlap">
+          <label><span data-i18n="beteg.orderedBy">Elrendelte</span> <input name="elrendelte" required></label>
+          <label><span data-i18n="beteg.newPlace">Új hely</span> <select name="hova"></select></label>
+          <div class="gombsor"><button type="submit" name="mit" value="athelyezes" data-i18n="beteg.transfer">Áthelyezés</button></div>
+          <p class="hint" id="elbocsatasNote"></p>
+          <label class="sorban"><input type="checkbox" name="biztos"> <span data-i18n="beteg.dischargeSure"></span></label>
+          <div class="gombsor"><button type="submit" name="mit" value="elbocsatas" data-i18n="beteg.discharge">Elbocsátás</button></div>
+          <div class="err" id="mozgatHiba" role="alert"></div>
+        </form>
+      </details>
+    </div>
     <!-- ÁLLANDÓ KONTEXTUSFEJ: terhes-e, hányadik hét, terminus — mindig
          látszik, mert minden más ezen múlik (referenciák, küszöbök). -->
     <div class="kontextus" id="kontextusCsik" hidden></div>

@@ -145,7 +145,10 @@ Kintlévő leletek, átnézésre váró import, ki nem vett riasztás, beragadt 
 - **Átnézendő:** a betegtől kapott, meg nem erősített adat. A dokumentumból kiolvasott javaslatokat a mag már kezeli,
   a webes réteg viszont még nem tárol importot, ezért ott ilyen tétel nem jelenik meg.
 
-Hiányzik: a beragadt kimenő üzenetek sora, és az eseteken átívelő lista (a webes réteg egyetlen esetet kezel).
+A betegek lapján ugyanez a három sor minden olyan nyitott esetre együtt is látszik, amelyhez a felhasználónak joga
+van: a legrégebben váró van elöl, a tétel a mezőhöz visz, a „Láttam” az eset megnyitása után adható.
+
+Hiányzik: a beragadt kimenő üzenetek sora.
 
 ---
 
