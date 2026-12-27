@@ -12,6 +12,7 @@ import type { Registry } from "../core/registry.ts";
 import type { CaseState } from "../core/types.ts";
 import type { ComplaintDict } from "../core/complaints/registry.ts";
 import { panaszJelzesek, type PanaszJelzes, type PanaszSzabalyok } from "../core/complaints/jelzesek.ts";
+import { datalasKerdesek, type DatalasSzabalyok } from "../core/datalas/kerdesek.ts";
 import { idosorok, idosoros, type Idosor } from "../core/idosor/idosor.ts";
 import { meresiGyanuk, type MeresiGyanu } from "../core/idosor/gyanu.ts";
 import { ellentmondoEredmenyek, type DeltaKeszlet, type EllentmondoEredmeny } from "../core/idosor/delta.ts";
@@ -47,6 +48,8 @@ export interface PanaszKeszlet {
   dict: ComplaintDict;
   szabalyok: PanaszSzabalyok;
   delta?: DeltaKeszlet;
+  /** Mikor kérdezzen rá a rendszer a terhességi korra. */
+  datalas?: DatalasSzabalyok;
   /** A kórház saját labortartományai, már az esethez kötve (`esetKeszlet`). */
   helyi?: HelyiTartomanyok;
 }
@@ -99,7 +102,10 @@ export interface CaseView {
 
 /** Az esetek közötti lista ennyit kér egy esetből; a teljes nézet is ebből épül. */
 export function esetMunka(reg: Registry, state: CaseState, lang: "hu" | "en", panasz: PanaszKeszlet | null) {
-  const jelzesek = panasz ? panaszJelzesek(reg, panasz.dict, panasz.szabalyok, state, lang) : [];
+  const jelzesek = panasz ? [
+    ...panaszJelzesek(reg, panasz.dict, panasz.szabalyok, state, lang),
+    ...(panasz.datalas ? datalasKerdesek(reg, panasz.datalas, state, lang) : []),
+  ] : [];
   const sorok = idosorok(reg, state, panasz?.delta ?? null, lang, panasz?.helyi ?? null);
   const ellentmondok = panasz?.delta ? ellentmondoEredmenyek(reg, state, panasz.delta, lang) : [];
   return {

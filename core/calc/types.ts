@@ -88,6 +88,11 @@ export interface CalcDef {
      * kapott.
      */
     isDate?: boolean;
+    /**
+     * A kimenet KÓD: a számítás a kód SORSZÁMÁT adja ebben a listában. A
+     * felirat a célmező értékkészletéből jön, itt nem ismétlődik.
+     */
+    codes?: string[];
   };
   /** Emberi olvasatra szánt képlet — a doksiba ez kerül. */
   formula: string;

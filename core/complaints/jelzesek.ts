@@ -87,7 +87,7 @@ export function panaszAllapot(reg: Registry, state: CaseState, id: string): Pana
 
 export interface PanaszJelzes {
   id: string;
-  fajta: "panasz" | "par" | "idoablak" | "ellentmondas";
+  fajta: "panasz" | "par" | "idoablak" | "ellentmondas" | "datalas";
   /**
    * `fennall`         a feltételek teljesülnek
    * `kerdezendo`      egy tünet megvan, a párját még nem kérdezték meg
@@ -220,7 +220,7 @@ export function panaszJelzesek(
   }
 
   const rang = { fennall: 0, nemEldontheto: 1, kerdezendo: 2 };
-  const fajta = { par: 0, idoablak: 1, panasz: 2, ellentmondas: 3 };
+  const fajta = { par: 0, idoablak: 1, panasz: 2, ellentmondas: 3, datalas: 4 };
   return out.sort((a, b) => rang[a.allapot] - rang[b.allapot] || fajta[a.fajta] - fajta[b.fajta]);
 }
 

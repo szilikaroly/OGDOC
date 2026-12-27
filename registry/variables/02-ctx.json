@@ -62,19 +62,35 @@
       },
       {
         "code": "ivf",
-        "label_hu": "IVF"
+        "label_hu": "IVF",
+        "opens": [
+          "ctx.ivfTransferDate",
+          "ctx.ivfEmbryoAge"
+        ]
       },
       {
         "code": "icsi",
-        "label_hu": "ICSI"
+        "label_hu": "ICSI",
+        "opens": [
+          "ctx.ivfTransferDate",
+          "ctx.ivfEmbryoAge"
+        ]
       },
       {
         "code": "fet",
-        "label_hu": "Fagyasztott embrió-transzfer (FET)"
+        "label_hu": "Fagyasztott embrió-transzfer (FET)",
+        "opens": [
+          "ctx.ivfTransferDate",
+          "ctx.ivfEmbryoAge"
+        ]
       },
       {
         "code": "donor",
-        "label_hu": "Donor ivarsejt vagy embrió"
+        "label_hu": "Donor ivarsejt vagy embrió",
+        "opens": [
+          "ctx.ivfTransferDate",
+          "ctx.ivfEmbryoAge"
+        ]
       }
     ],
     "documentation": {
@@ -182,10 +198,10 @@
     },
     "documentation": {
       "definition": {
-        "hu": "A Naegele-szabály szerinti várható szülési időpont."
+        "hu": "A terhesség számítási kezdőnapja + 280 nap."
       },
       "pitfalls": {
-        "hu": "28 napos ciklust feltételez. Korai UH esetén annak a dátuma az elsődleges."
+        "hu": "A terhességi korral azonos forrásból számol. Ha a forrás az utolsó menstruáció, 28 napos ciklust feltételez."
       }
     }
   },
@@ -294,7 +310,7 @@
     "derivation": {
       "kind": "computed",
       "explain": {
-        "hu": "Az utolsó menstruációból számolva. IVF-nél a transzfer dátuma, egyébként a korai CRL pontosabb — a precedenciát a 02. modul kezeli."
+        "hu": "A számítási kezdőnaptól eltelt idő. A kezdőnap forrása sorrendben: IVF-transzfer, korai CRL, utolsó menstruáció; a sorrend aláírásáig csak az utolsó menstruáció."
       },
       "calc": "calc.ga.lmp"
     },
@@ -338,6 +354,13 @@
         "label_hu": "Nem meghatározható"
       }
     ],
+    "derivation": {
+      "kind": "computed",
+      "explain": {
+        "hu": "Az első forrás, amelyik teljes. A számítás aláírásáig üres: addig a kor mindig az utolsó menstruációból jön."
+      },
+      "calc": "calc.datalas.forras"
+    },
     "documentation": {
       "definition": {
         "hu": "Melyik forrásból számoltuk a terhességi kort."
@@ -347,6 +370,89 @@
       },
       "pitfalls": {
         "hu": "A precedencia klinikai konszenzus, nem tetszés kérdése: IVF-transzfer → korai CRL → LMP → késői biometria. A forrás MINDIG látszik a felületen; enélkül egy retrospektív adat nem értelmezhető."
+      }
+    }
+  },
+  {
+    "id": "ctx.gaStart",
+    "version": 1,
+    "status": "active",
+    "label": {
+      "hu": "A terhesség számítási kezdőnapja",
+      "en": "Dating start day"
+    },
+    "module": "ctx",
+    "datatype": "date",
+    "derivation": {
+      "kind": "computed",
+      "explain": {
+        "hu": "Az első teljes forrásból: IVF-transzfer, korai CRL, utolsó menstruáció. A sorrend számításának aláírásáig mindig az utolsó menstruáció."
+      },
+      "calc": "calc.datalas.kezdet",
+      "kapuig": "ctx.lmp"
+    },
+    "documentation": {
+      "definition": {
+        "hu": "Az a nap, amelyre 28 napos ciklusnál az utolsó menstruáció első napja esne a választott forrás szerint."
+      },
+      "whyItMatters": {
+        "hu": "A terhességi kor és a várható szülési időpont egyaránt ebből a napból számol, ezért a kettő nem mondhat ellent egymásnak."
+      },
+      "pitfalls": {
+        "hu": "NEM a beteg által mondott utolsó menstruáció. Az a `ctx.lmp` mezőben változatlanul megmarad."
+      }
+    }
+  },
+  {
+    "id": "ctx.ivfTransferDate",
+    "version": 1,
+    "status": "active",
+    "label": {
+      "hu": "Embriótranszfer napja",
+      "en": "Embryo transfer date"
+    },
+    "module": "ctx",
+    "datatype": "date",
+    "domain": {
+      "past": true
+    },
+    "documentation": {
+      "definition": {
+        "hu": "Az a nap, amikor a terhességet eredményező embriót beültették."
+      },
+      "whyItMatters": {
+        "hu": "Az embriókorral együtt a terhességi kor legpontosabb forrása, minden mást megelőz."
+      },
+      "pitfalls": {
+        "hu": "Embriókor nélkül nem számol. Több transzfer után annak a napja kell, amelyikből a terhesség lett."
+      }
+    }
+  },
+  {
+    "id": "ctx.ivfEmbryoAge",
+    "version": 1,
+    "status": "active",
+    "label": {
+      "hu": "Embriókor a transzfer napján",
+      "en": "Embryo age at transfer"
+    },
+    "module": "ctx",
+    "datatype": "quantity",
+    "unit": "d",
+    "domain": {
+      "min": 1,
+      "max": 7,
+      "step": 1
+    },
+    "documentation": {
+      "definition": {
+        "hu": "Hány napos volt az embrió a transzferkor (blasztocisztánál jellemzően 5)."
+      },
+      "whyItMatters": {
+        "hu": "A 3 és az 5 napos embrió között két nap különbség van a várható szülési időpontban."
+      },
+      "pitfalls": {
+        "hu": "Fagyasztott embriónál is a fejlődési napok száma, nem a fagyasztás óta eltelt idő."
       }
     }
   },

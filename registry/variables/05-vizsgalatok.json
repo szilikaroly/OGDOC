@@ -7330,6 +7330,32 @@
     }
   },
   {
+    "id": "us.crl.first.date",
+    "version": 1,
+    "status": "active",
+    "label": {
+      "hu": "Az első trimeszteri CRL-mérés napja",
+      "en": "Date of the first-trimester CRL scan"
+    },
+    "module": "imaging",
+    "datatype": "date",
+    "domain": {
+      "past": true
+    },
+    "cardinality": "one",
+    "documentation": {
+      "definition": {
+        "hu": "Az a nap, amikor a terminust adó CRL-t mérték."
+      },
+      "whyItMatters": {
+        "hu": "A CRL a vizsgálat napján érvényes kort adja meg. A mai kor ebből és az azóta eltelt napokból számol."
+      },
+      "pitfalls": {
+        "hu": "Nem a rögzítés napja. Dátum nélkül a CRL nem datál, és a rendszer az utolsó menstruációnál marad."
+      }
+    }
+  },
+  {
     "id": "us.dv.pi",
     "version": 1,
     "status": "active",

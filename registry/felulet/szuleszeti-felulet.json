@@ -752,11 +752,11 @@
         },
         {
           "label": "Ultrahang dátuma",
-          "variable": null
+          "variable": "us.crl.first.date"
         },
         {
           "label": "CRL",
-          "variable": null
+          "variable": "us.crl.first"
         },
         {
           "label": "Ciklusok jellege",

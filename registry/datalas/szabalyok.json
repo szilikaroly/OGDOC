@@ -1,0 +1,25 @@
+{
+  "id": "datalas",
+  "label": { "hu": "Datálási kérdések küszöbei" },
+  "note": "Mikor kérdezzen rá a rendszer a terhességi korra. A rákérdezést és a 44 hetes határt a tulajdonos döntötte el (2026-12-27). A méret és a dátum közötti eltérés napjai SZAKORVOSI JÓVÁHAGYÁSRA VÁRÓ JAVASLATOK: az ACOG 700 táblázata azt mondja meg, mekkora eltérésnél indokolt az utolsó menstruáció helyett az ultrahanggal datálni. Itt ugyanez a határ csak kérdést vált ki, a kort nem írja át.",
+  "menstruacio": { "maxHet": 44, "dontes": { "ki": "Károly (tulajdonos)", "mikor": "2026-12-27" } },
+  "elteres": {
+    "crl": [
+      { "eddigNap": 62, "tobbMint": 5 },
+      { "eddigNap": null, "tobbMint": 7 }
+    ],
+    "biometria": [
+      { "eddigNap": 111, "tobbMint": 7 },
+      { "eddigNap": 153, "tobbMint": 10 },
+      { "eddigNap": 195, "tobbMint": 14 },
+      { "eddigNap": null, "tobbMint": 21 }
+    ],
+    "forras": {
+      "elsodleges": "ACOG Committee Opinion 700 (2017), 1. táblázat, doi:10.1097/AOG.0000000000002046",
+      "megnezve": "A táblázat az University of Iowa családorvosi oldalának másolatából, gépi kivonatban olvasva; aláírás előtt az eredetivel össze kell vetni.",
+      "note": "A CRL-sorok a forrásban 13 hét 6 napig tartanak. Ha az utolsó menstruáció szerint a terhesség a CRL napján ennél idősebb, a 7 napos határt visszük tovább: ez a mi kiterjesztésünk."
+    },
+    "verification": "assumed",
+    "alairas": null
+  }
+}

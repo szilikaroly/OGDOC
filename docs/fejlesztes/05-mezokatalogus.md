@@ -72,11 +72,11 @@ kizárja a valós beteget, adatvesztést okoz, mert a klinikus máshova írja be
 ## 5. A katalógus
 
 
-**912 változó**, 46 modulban.
+**916 változó**, 46 modulban.
 
 | Jellemző | Darab | Arány |
 |---|---:|---:|
-| levezetett (`computed`) | 48 | 5% |
+| levezetett (`computed`) | 50 | 5% |
 | előtöltött (`prefill`) | 6 | 1% |
 | tükör (`aliasOf`) | 12 | 1% |
 | beteg-azonosító (`phi`) | 5 | 1% |
@@ -171,7 +171,7 @@ A szabad szöveges mezők aránya **5%** — a `docs/11-strukturalt-adat.md` cé
 | `compl.verbatim` | A beteg saját szavai | text | — | — | — | — | — |
 | `sym.chestPainDyspnea` | Mellkasi fájdalom vagy nehézlégzés | bool | — | — | — | — | — |
 
-### `ctx` — 21 mező
+### `ctx` — 24 mező
 
 | Azonosító | Név | Típus | Egység | Tartomány | Levezetés | Feltölti ezeket | Jelölés |
 |---|---|---|---|---|---|---|---|
@@ -183,8 +183,11 @@ A szabad szöveges mezők aránya **5%** — a `docs/11-strukturalt-adat.md` cé
 | `ctx.eduLevel` | Képzettségi szint | coded | — | 4 kód | — | — | — |
 | `ctx.encounter` | Ellátási esemény típusa | coded | — | 6 kód | — | — | — |
 | `ctx.ga` | Gesztációs kor | quantity | wk | 0–45 | `calc.ga.lmp` | `diet.energyTarget` | — |
-| `ctx.gaSource` | A gesztációs kor forrása | coded | — | 5 kód | — | — | — |
-| `ctx.lmp` | Utolsó menstruáció első napja | date | — | — | — | `ctx.edd` `ctx.ga` | — |
+| `ctx.gaSource` | A gesztációs kor forrása | coded | — | 5 kód | `calc.datalas.forras` ⛔ | — | — |
+| `ctx.gaStart` | A terhesség számítási kezdőnapja | date | — | — | `calc.datalas.kezdet` ⛔ | `ctx.edd` `ctx.ga` | — |
+| `ctx.ivfEmbryoAge` | Embriókor a transzfer napján | quantity | d | 1–7 | — | `ctx.gaSource` `ctx.gaStart` | — |
+| `ctx.ivfTransferDate` | Embriótranszfer napja | date | — | — | — | `ctx.gaSource` `ctx.gaStart` | — |
+| `ctx.lmp` | Utolsó menstruáció első napja | date | — | — | — | `ctx.gaSource` `ctx.gaStart` | — |
 | `ctx.multiple` | Többes terhesség — chorionicitás és amnionicitás | coded | — | 5 kód | — | `hx.eeszt.multiple` | — |
 | `ctx.now` | Vizsgálat időpontja | datetime | — | — | — | `ctx.ga` `labour.hour` `patient.age` `status.obs.membranes.hours` | — |
 | `ctx.parity.gravida` | Gravida | quantity | 1 | 0–25 | — | — | — |
@@ -532,7 +535,7 @@ A szabad szöveges mezők aránya **5%** — a `docs/11-strukturalt-adat.md` cé
 | `hx.sys.uterineAnomaly` | Méhfejlődési rendellenesség | tristate | — | 3 kód | — | — | — |
 | `hx.sys.vte` | Korábbi thrombosis vagy embólia | tristate | — | 3 kód | — | — | — |
 
-### `imaging` — 65 mező
+### `imaging` — 66 mező
 
 | Azonosító | Név | Típus | Egység | Tartomány | Levezetés | Feltölti ezeket | Jelölés |
 |---|---|---|---|---|---|---|---|
@@ -567,7 +570,8 @@ A szabad szöveges mezők aránya **5%** — a `docs/11-strukturalt-adat.md` cé
 | `us.cervicalLength` | Méhnyakhossz | quantity | mm | 0–70 | — | — | sorozat |
 | `us.cpr` | Cerebro-placentáris arány | quantity | 1 | 0–10 | `calc.cpr` | — | — |
 | `us.crl` | CRL — ülőmagasság | quantity | mm | 1–120 | — | `us.ga.crl` | sorozat |
-| `us.crl.first` | CRL — az első trimeszteri mérés | quantity | mm | 1–90 | — | — | — |
+| `us.crl.first` | CRL — az első trimeszteri mérés | quantity | mm | 1–90 | — | `ctx.gaSource` `ctx.gaStart` | — |
+| `us.crl.first.date` | Az első trimeszteri CRL-mérés napja | date | — | — | — | `ctx.gaSource` `ctx.gaStart` | — |
 | `us.dv.pi` | Ductus venosus PI | quantity | 1 | 0–5 | — | — | sorozat |
 | `us.endometrium.pattern` | Endometrium jellege | coded | — | 6 kód | — | — | sorozat |
 | `us.endometrium.thickness` | Endometrium-vastagság | quantity | mm | 0–60 | — | — | sorozat |
@@ -1100,17 +1104,17 @@ A szabad szöveges mezők aránya **5%** — a `docs/11-strukturalt-adat.md` cé
 | `status.endo.virilization.sign` | Virilizációs jel | coded | — | 5 kód | — | — | — |
 | `status.endo.waist` | Derékkörfogat | quantity | cm | 40–200 | — | `status.endo.whr` | — |
 | `status.endo.whr` | Derék–csípő arány | quantity | 1 | 0.5–2 | `calc.whr` | — | — |
-| `status.fert.fg.arm` | Ferriman–Gallwey — felkar | coded | — | 4 kód | — | `status.fert.fg.total` | — |
-| `status.fert.fg.chest` | Ferriman–Gallwey — mellkas | coded | — | 4 kód | — | `status.fert.fg.total` | — |
-| `status.fert.fg.chin` | Ferriman–Gallwey — áll | coded | — | 4 kód | — | `status.fert.fg.total` | — |
-| `status.fert.fg.lowerAbdomen` | Ferriman–Gallwey — alhas | coded | — | 4 kód | — | `status.fert.fg.total` | — |
-| `status.fert.fg.lowerBack` | Ferriman–Gallwey — ágyéki-keresztcsonti terület | coded | — | 4 kód | — | `status.fert.fg.total` | — |
-| `status.fert.fg.thigh` | Ferriman–Gallwey — comb | coded | — | 4 kód | — | `status.fert.fg.total` | — |
+| `status.fert.fg.arm` | Ferriman–Gallwey — felkar | coded | — | 5 kód | — | `status.fert.fg.total` | — |
+| `status.fert.fg.chest` | Ferriman–Gallwey — mellkas | coded | — | 5 kód | — | `status.fert.fg.total` | — |
+| `status.fert.fg.chin` | Ferriman–Gallwey — áll | coded | — | 5 kód | — | `status.fert.fg.total` | — |
+| `status.fert.fg.lowerAbdomen` | Ferriman–Gallwey — alhas | coded | — | 5 kód | — | `status.fert.fg.total` | — |
+| `status.fert.fg.lowerBack` | Ferriman–Gallwey — ágyéki-keresztcsonti terület | coded | — | 5 kód | — | `status.fert.fg.total` | — |
+| `status.fert.fg.thigh` | Ferriman–Gallwey — comb | coded | — | 5 kód | — | `status.fert.fg.total` | — |
 | `status.fert.fg.total` | Ferriman–Gallwey összpontszám | quantity | {pont} | 0–36 | `calc.ferrimanGallwey` | — | — |
 | `status.fert.fg.treated` | Szőrtelenítő kezelés alatt áll | bool | — | — | — | — | — |
-| `status.fert.fg.upperAbdomen` | Ferriman–Gallwey — felhas | coded | — | 4 kód | — | `status.fert.fg.total` | — |
-| `status.fert.fg.upperBack` | Ferriman–Gallwey — hát felső része | coded | — | 4 kód | — | `status.fert.fg.total` | — |
-| `status.fert.fg.upperLip` | Ferriman–Gallwey — felső ajak | coded | — | 4 kód | — | `status.fert.fg.total` | — |
+| `status.fert.fg.upperAbdomen` | Ferriman–Gallwey — felhas | coded | — | 5 kód | — | `status.fert.fg.total` | — |
+| `status.fert.fg.upperBack` | Ferriman–Gallwey — hát felső része | coded | — | 5 kód | — | `status.fert.fg.total` | — |
+| `status.fert.fg.upperLip` | Ferriman–Gallwey — felső ajak | coded | — | 5 kód | — | `status.fert.fg.total` | — |
 | `status.fert.galactorrhoea` | Galactorrhoea | coded | — | 4 kód | — | — | — |
 | `status.fert.galactorrhoea.character` | Váladék jellege | coded | — | 5 kód | — | — | — |
 | `status.fert.galactorrhoea.side` | Galactorrhoea — melyik oldal | coded | — | 3 kód | — | — | — |
@@ -1230,7 +1234,7 @@ A szabad szöveges mezők aránya **5%** — a `docs/11-strukturalt-adat.md` cé
 
 ## 6. Lefedettség
 
-A tervezett **~4035** változóból **912** van meg (22.6%).
+A tervezett **~4035** változóból **916** van meg (22.7%).
 Ez szándékos: a mag **helyességét** bizonyítja, nem a lefedettséget. A hiányzó
 mezők felvétele mechanikus munka, amihez a `04-modul-csontvaz.md` adja az eljárást.
 

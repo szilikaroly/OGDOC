@@ -134,3 +134,22 @@ sorában — a 8. lépés valódi haladásmérője, nem a hét kapu.
 
 A `npm run validate` záró sora:
 `7 kalkulátor kapu mögött, 0 aláírva, 36 öröklött, 1 nem monoton pontsorral`.
+
+---
+
+## Három tétel, ami egyszerre nyílik: a terhességi kor forrása
+
+A sorrendet (IVF-transzfer → korai CRL → utolsó menstruáció → késői biometria) a
+tulajdonos 2026-12-27-én jóváhagyta. A számítás kész, de három kalkulátor aláírása
+kell hozzá: `calc.datalas.forras`, `calc.datalas.kezdet` és `calc.ga.crl.ig21`.
+**A tartalmi jóváhagyás nem aláírás:** az aláíró kijelölt szerepben, tételesen veti
+össze a számokat a forrással.
+
+Aláírásig a `ctx.gaStart` az utolsó menstruációt veszi át (`derivation.kapuig`), tehát
+a kor és a várható szülési időpont pontosan úgy számol, mint korábban. Ha közben van
+teljes IVF- vagy CRL-adat, a datálási kérdések (`core/datalas/kerdesek.ts`) kimondják,
+hogy a kor még nem abból jön.
+
+Amit az összevetéshez elő lehetett készíteni: a CRL-képlet együtthatói egyeznek a
+közlemény kivonatában álló egyenlettel (PMID 25044000), a kezdőnap számítása pedig az
+ACOG 700 két IVF-példájával (5 napos embrió: +261 nap, 3 napos: +263 nap).

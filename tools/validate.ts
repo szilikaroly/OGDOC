@@ -15,6 +15,7 @@ import { validateMunkalista } from "../core/munkalista/munkalista.ts";
 import { loadAtvitel, validateAtvitel } from "../core/nyilvantartas/atvitel.ts";
 import { loadDeltaKeszlet, validateDeltaKeszlet } from "../core/idosor/delta.ts";
 import { loadPanaszSzabalyok, validatePanaszSzabalyok } from "../core/complaints/jelzesek.ts";
+import { loadDatalasSzabalyok, validateDatalasSzabalyok } from "../core/datalas/kerdesek.ts";
 import { loadNormograms } from "../core/us/normogram.ts";
 import { catalogueStamp, loadChartCatalogue, validateCatalogue } from "../core/us/katalogus.ts";
 import { loadUiMap, validateUiMap, auditFields } from "../core/ui/felulet.ts";
@@ -192,6 +193,7 @@ const reg = loadRegistry("registry/variables");
 const docs = loadDocuments("registry/documents/core.json");
 const complaints = loadComplaints("registry/complaints");
 const panaszSzabalyok = loadPanaszSzabalyok("registry/panaszjelzes/szabalyok.json");
+const datalas = loadDatalasSzabalyok("registry/datalas/szabalyok.json");
 const deltaKeszlet = loadDeltaKeszlet("registry/labor/delta-check.json");
 const normograms = loadNormograms("registry/normogramok");
 const catalogue = loadChartCatalogue("registry/normogramok/katalogus.json");
@@ -322,6 +324,7 @@ const issues = [
   ...validateDeltaKeszlet(deltaKeszlet, reg),
   ...validateAtvitel(loadAtvitel("registry/nyilvantartas/atvitel.json"), reg),
   ...validatePanaszSzabalyok(panaszSzabalyok, reg, complaints),
+  ...validateDatalasSzabalyok(datalas),
   ...normograms.validate(reg),
   ...validateCatalogue(catalogue),
   ...validateUiMap(uiMap, reg),

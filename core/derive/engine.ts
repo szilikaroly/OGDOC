@@ -10,6 +10,7 @@ import { DerivationGraph } from "./graph.ts";
 import { durationMs, resolve, rosterOf, scopesOf, usable } from "./resolve.ts";
 import type { Resolved } from "./resolve.ts";
 import { runCalc } from "../calc/run.ts";
+import { CALC_BY_ID } from "../calc/defs.ts";
 import { lookupCode } from "../coding/tables.ts";
 
 export { resolve, usable, durationMs, scopesOf, rosterOf };
@@ -137,6 +138,17 @@ export function recompute(reg: Registry, state: CaseState): CaseState {
     // EGY képlet egy fogalomhoz: a számítást a kalkulátor-réteg végzi, azzal a
     // két kapuval együtt, amit ott kényszerítünk ki (hiányzó bemenet, és
     // ellenőrizetlen konstans). Itt nincs párhuzamos képlet-tábla.
+    const zart = dv.kapuig && !CALC_BY_ID.get(dv.calc)?.verified;
+    if (zart) {
+      const v = resolve(reg, next, dv.kapuig!);
+      if (v.state !== "ok") { delete next.values[id]; continue; }
+      next.values[id] = [{
+        value: v.value, unit: def.unit ?? null, t: state.ctx.now,
+        recordedAt: state.ctx.now, provenance: "derived", confidence: "estimated",
+        sourceRef: dv.kapuig!,
+      }];
+      continue;
+    }
     const r = runCalc(reg, next, dv.calc);
     if (r.status !== "ok") {
       delete next.values[id];             // nincs érték — és nem is nulla

@@ -11,7 +11,7 @@
 import { atvett } from "../nyilvantartas/atvitel.ts";
 import type { Registry } from "../registry.ts";
 import type { CaseState, I18n, Lang, Recommendation } from "../types.ts";
-import { resolve } from "../derive/resolve.ts";
+import { resolve, rosterOf, usable } from "../derive/resolve.ts";
 import { findingState, effectiveFinding } from "./disclosure.ts";
 import { DerivationGraph } from "../derive/graph.ts";
 
@@ -58,6 +58,25 @@ export interface ActiveRecommendation extends Recommendation {
   text: string;
 }
 
+const FEJFAJAS = ["compl.gen.headache", "compl.neuro.headache.visual"];
+const LATASZAVAR = ["compl.gen.visualDisturbance", "compl.neuro.headache.visual"];
+
+/**
+ * MAGAS VÉRNYOMÁS FEJFÁJÁSSAL ÉS LÁTÁSZAVARRAL terhesen vagy gyermekágyban:
+ * azonnali orvosi vizsgálat (tulajdonosi döntés, 2026-12-27). Nem kell hozzá
+ * súlyos tartományú vérnyomás: a két tünet mellett a 158/98 sem várhat.
+ */
+function azonnaliHypertonia(reg: Registry, state: CaseState): string | null {
+  const helyzet = usable(reg, state, "ctx.pregnant") === "pos"
+    || usable(reg, state, "ctx.pathway") === "postpartum";
+  if (!helyzet) return null;
+  const panasz = rosterOf(reg, state, "compl.active");
+  if (![FEJFAJAS, LATASZAVAR].every((t) => t.some((id) => panasz.includes(id)))) return null;
+  const magas = (id: string, h: number) => Number(usable(reg, state, id) ?? NaN) >= h;
+  return magas("vitals.bp.systolic", 140) ? "vitals.bp.systolic"
+    : magas("vitals.bp.diastolic", 90) ? "vitals.bp.diastolic" : null;
+}
+
 /**
  * A klinikusnak szóló javaslatok a rögzített leletekből.
  *
@@ -69,6 +88,15 @@ export function recommendations(
   reg: Registry, state: CaseState, lang: Lang = "hu",
 ): ActiveRecommendation[] {
   const out: ActiveRecommendation[] = [];
+  const azonnal = azonnaliHypertonia(reg, state);
+  if (azonnal) {
+    const what = {
+      hu: "Azonnali orvosi vizsgálat: magas vérnyomás fejfájással és látászavarral",
+      en: "Immediate medical assessment: high blood pressure with headache and visual disturbance",
+    };
+    out.push({ when: "always", kind: "referral", what, urgency: "urgent", text: L(what, lang)!,
+      from: azonnal, fromLabel: L(reg.get(azonnal)!.label, lang) ?? azonnal });
+  }
   for (const d of reg.all()) {
     if (d.aliasOf || !d.recommends?.length) continue;
     const st = findingState(reg, state, d.id);
@@ -81,6 +109,8 @@ export function recommendations(
         if (st === "omitted") continue;          // kimaradtból nem következtetünk
         if (st !== r.when) continue;
       }
+      // Az azonnali vizsgálat mellett a halasztott ellenőrzés ellentmondás volna.
+      if (azonnal && r.kind === "followup" && r.targetCode === "vitals.bp") continue;
       const text = L(r.what, lang);
       if (!text) continue;
       out.push({

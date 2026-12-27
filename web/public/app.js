@@ -1217,7 +1217,7 @@ function terhessegiKor(het) {
   const w = Math.floor(het), d = Math.round((het - w) * 7);
   return T("ctx.weeksDays", { w, d: d === 7 ? 6 : d });
 }
-const KONTEXTUS_MEZOK = ["ctx.pregnant", "ctx.ga", "ctx.edd", "ctx.lmp", "ctx.multiple", "ctx.encounter"];
+const KONTEXTUS_MEZOK = ["ctx.pregnant", "ctx.ga", "ctx.gaSource", "ctx.edd", "ctx.lmp", "ctx.multiple", "ctx.encounter"];
 function kontextusKiir(view) {
   const csik = $("#kontextusCsik");
   if (!csik) return;
