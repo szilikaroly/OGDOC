@@ -92,10 +92,18 @@ test("delta-határ csoportonként: rutin 10%, speciális 20%, a vitálisoké egy
   // [mező, előző, pontosan a határon, épp azon túl]
   for (const [id, elozo, hataron, tul] of [["vitals.pulse", 100, 114, 115], ["vitals.pulse", 100, 86, 85],
     ["vitals.bp.systolic", 100, 119, 120], ["vitals.bp.diastolic", 100, 126, 127],
-    ["vitals.rr", 25, 34, 35], ["vitals.spo2", 100, 90, 89], ["vitals.temp", 40, 36, 35.9]] as const) {
+    ["vitals.rr", 25, 34, 35]] as const) {
     assert.equal(d(id, elozo, hataron).allapot, "belul", id);
     assert.equal(d(id, elozo, tul).allapot, "kivul", id);
   }
+  // Fix lépés: a határ elérése már jelez.
+  for (const [id, elozo, alatta, eleri] of [["vitals.temp", 37, 37.9, 38], ["vitals.temp", 38.1, 37.2, 37.1],
+    ["vitals.spo2", 98, 96, 95], ["vitals.spo2", 92, 94, 95]] as const) {
+    assert.equal(d(id, elozo, alatta).allapot, "belul", id);
+    assert.equal(d(id, elozo, eleri).allapot, "kivul", id);
+  }
+  assert.equal(d("vitals.temp", 37, 38.2).egyseg, "Cel");
+  assert.equal(d("vitals.temp", 37, 38.2).valtozas!.toFixed(1), "1.2");
   assert.equal(d("lab.k", 4, 4.4).allapot, "belul", "pontosan 10%, kerekítési hibával együtt is");
   assert.equal(d("lab.ferritin", 50, 60).allapot, "belul");
   assert.equal(d("lab.ferritin", 50, 61).allapot, "kivul");

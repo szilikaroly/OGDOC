@@ -978,13 +978,12 @@ const meows: CalcDef = {
     unit: "{trigger}", digits: 0,
     bands: [
       { max: 1, label: { hu: "nincs kiváltó paraméter" }, severity: "normal" },
-      { min: 1, max: 2, label: { hu: "egy sárga kiváltó — ismételt mérés" }, severity: "watch" },
+      { min: 1, max: 2, label: { hu: "egy enyhébb (sárga) eltérés — ismételt mérés" }, severity: "watch" },
       { min: 2, label: { hu: "kettő vagy több kiváltó — sürgős orvosi értékelés" }, severity: "redflag" },
     ],
-    // EGYETLEN SÚLYOS ELTÉRÉS IS ELÉG (Károly döntése, 2026-12-25): azonnali
-    // értékelés ÉS ismételt mérés. A közlemény szabálya is egy piros vagy két
-    // sárga jelzés. A kiváltók közül kettőnél a sárga tartomány is számít
-    // (szisztolés 151–160, pulzus 40–49); a többinél a kiváltó határ a piros.
+    // EGYETLEN SÚLYOS (piros) ELTÉRÉS IS ELÉG: azonnali értékelés ÉS ismételt
+    // mérés (tulajdonosi döntés, 2026-12-25). A közlemény szabálya is egy piros
+    // vagy két sárga jelzés; a sárga tartomány 2026-12-27 óta számít.
     bandByInputs: (n, [sys, dia, pulse, rr, temp, spo2]) => {
       const piros = sys < 90 || sys > 160 || dia > 100 || pulse < 40 || pulse > 120
         || rr < 10 || rr > 30 || temp < 35 || temp > 38 || spo2 < 95;
@@ -998,11 +997,12 @@ const meows: CalcDef = {
     },
   },
   formula:
-    "a tartományon kívüli („kiváltó”) paraméterek SZÁMA: RR sys < 90 vagy > 150 · " +
-    "RR dia > 100 · pulzus < 50 vagy > 120 · légzésszám < 10 vagy > 30 · " +
+    "a sárga vagy piros tartományba eső paraméterek SZÁMA. PIROS: RR sys < 90 vagy > 160 · " +
+    "RR dia > 100 · pulzus < 40 vagy > 120 · légzésszám < 10 vagy > 30 · " +
     "hőmérséklet < 35 vagy > 38 · SpO₂ < 95%. " +
-    "EGYETLEN SÚLYOS eltérés is azonnali orvosi értékelést és ismételt mérést kér; " +
-    "súlyos minden kiváltó, kivéve a 151–160-as szisztolét és a 40–49-es pulzust",
+    "SÁRGA: RR sys 90–100 vagy 150–160 · RR dia 90–100 · pulzus 40–50 vagy 100–120 · " +
+    "légzésszám 21–30 · hőmérséklet 35–36. " +
+    "Egy piros vagy két sárga orvosi értékelést kér; az egyetlen piros ismételt mérést is",
   source: {
     cite: "Singh S, McGlennan A, England A, Simons R. A validation study of the " +
           "CEMACH recommended modified early obstetric warning system (MEOWS). " +
@@ -1012,22 +1012,26 @@ const meows: CalcDef = {
   verified: true,
   verifiedNote:
     "KÜSZÖBSZÁMLÁLÁS, nem illesztett modell: a paraméterek tartományon kívülre " +
-    "esését számolja. A küszöbök a CEMACH-ajánlásból származnak, és a helyi " +
+    "esését számolja. A küszöbök a CEMACH-ajánlásból származnak (a táblázat: " +
+    "Friedman AM és mtsai 2018, PMC5910060, 1. táblázat), és a helyi " +
     "protokoll felülírhatja őket — ezért a tábla a képletben, nem elrejtve.",
   caveats: {
     hu: "A MEOWS ÉRZÉKENY, DE NEM SPECIFIKUS: vajúdás alatt a fájdalom és az " +
         "erőlködés miatt a pulzus és a légzésszám élettanilag is kiléphet a " +
         "sávból. A pontszám a KLINIKAI ÉRTÉKELÉST indítja el, nem helyettesíti. " +
+        "A közlemény szerint a felvettek 30%-a jelzett, és a jelzettek 39%-ában " +
+        "volt valódi szövődmény. A táblázat fájdalom- és tudatállapot-sora itt " +
+        "NEM számít bele. " +
         "És fordítva: a fiatal terhes sokáig kompenzál — a normális MEOWS nem " +
         "zárja ki a súlyos állapotot.",
   },
   fn: (sys, dia, pulse, rr, temp, spo2) => {
     let n = 0;
-    if (sys < 90 || sys > 150) n++;
-    if (dia > 100) n++;
-    if (pulse < 50 || pulse > 120) n++;
-    if (rr < 10 || rr > 30) n++;
-    if (temp < 35 || temp > 38) n++;
+    if (sys <= 100 || sys >= 150) n++;
+    if (dia >= 90) n++;
+    if (pulse <= 50 || pulse >= 100) n++;
+    if (rr < 10 || rr >= 21) n++;
+    if (temp <= 36 || temp > 38) n++;
     if (spo2 < 95) n++;
     return n;
   },
