@@ -1,0 +1,487 @@
+{
+  "id": "eeszt.elozmeny",
+  "label": {
+    "hu": "EESZT-előzmények összegzése"
+  },
+  "allapot": "alairatlan",
+  "note": "SZAKORVOSI JÓVÁHAGYÁSRA VÁRÓ JAVASLAT. Azt mondja meg, melyik diagnóziskód melyik kórelőzmény-mezőnek felel meg, és mi kerüljön az összegzés tetejére. Kezelési javaslatot nem tartalmaz. A hiányzó kód sosem jelent nemleges választ. A többértelmű kódok (pl. Z95.2 műbillentyű: a típusa nem derül ki) szándékosan nem kapnak mezőt, csak a listán látszanak.",
+  "korabbiTerhessegNap": 300,
+  "frissGyogyszerNap": 180,
+  "tobbFeliro": {
+    "nap": 90,
+    "legalabb": 2,
+    "atc": [
+      {
+        "elotag": "N02A",
+        "nev": {
+          "hu": "Opioid fájdalomcsillapító",
+          "en": "Opioid analgesic"
+        }
+      },
+      {
+        "elotag": "N05BA",
+        "nev": {
+          "hu": "Benzodiazepin típusú szorongásoldó",
+          "en": "Benzodiazepine anxiolytic"
+        }
+      },
+      {
+        "elotag": "N05C",
+        "nev": {
+          "hu": "Altató, nyugtató",
+          "en": "Hypnotic or sedative"
+        }
+      }
+    ]
+  },
+  "azonnal": {
+    "atc": [
+      {
+        "elotag": "B01A",
+        "nev": {
+          "hu": "Véralvadásra ható szer",
+          "en": "Antithrombotic"
+        }
+      },
+      {
+        "elotag": "A10",
+        "nev": {
+          "hu": "Vércukorcsökkentő",
+          "en": "Glucose-lowering drug"
+        }
+      },
+      {
+        "elotag": "N03A",
+        "nev": {
+          "hu": "Epilepszia elleni szer",
+          "en": "Antiepileptic"
+        }
+      },
+      {
+        "elotag": "H02A",
+        "nev": {
+          "hu": "Szisztémás szteroid",
+          "en": "Systemic corticosteroid"
+        }
+      },
+      {
+        "elotag": "N02A",
+        "nev": {
+          "hu": "Opioid",
+          "en": "Opioid"
+        }
+      }
+    ],
+    "bno": [
+      {
+        "elotag": "G40",
+        "nev": {
+          "hu": "Epilepszia",
+          "en": "Epilepsy"
+        }
+      },
+      {
+        "elotag": "I26",
+        "nev": {
+          "hu": "Korábbi tüdőembólia",
+          "en": "Previous pulmonary embolism"
+        }
+      },
+      {
+        "elotag": "Z950",
+        "nev": {
+          "hu": "Ritmusszabályozó",
+          "en": "Pacemaker"
+        }
+      },
+      {
+        "elotag": "Z952",
+        "nev": {
+          "hu": "Műbillentyű",
+          "en": "Prosthetic heart valve"
+        }
+      },
+      {
+        "elotag": "D66",
+        "nev": {
+          "hu": "Vérzékenység",
+          "en": "Bleeding disorder"
+        }
+      },
+      {
+        "elotag": "D67",
+        "nev": {
+          "hu": "Vérzékenység",
+          "en": "Bleeding disorder"
+        }
+      },
+      {
+        "elotag": "D680",
+        "nev": {
+          "hu": "Vérzékenység",
+          "en": "Bleeding disorder"
+        }
+      },
+      {
+        "elotag": "N18",
+        "nev": {
+          "hu": "Krónikus vesebetegség",
+          "en": "Chronic kidney disease"
+        }
+      }
+    ]
+  },
+  "bno": [
+    {
+      "bno": "E10",
+      "valtozo": "hx.sys.dm1",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "E11",
+      "valtozo": "hx.sys.dm2",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "I10",
+      "valtozo": "hx.sys.htn",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "G40",
+      "valtozo": "hx.sys.epilepsy",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "I26",
+      "valtozo": "hx.sys.vte",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "I801",
+      "valtozo": "hx.sys.vte",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "I802",
+      "valtozo": "hx.sys.vte",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "I82",
+      "valtozo": "hx.sys.vte",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "N18",
+      "valtozo": "hx.sys.renal",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "J45",
+      "valtozo": "hx.sys.asthma",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "E03",
+      "valtozo": "hx.sys.thyroid.hypo",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "E05",
+      "valtozo": "hx.sys.thyroid.hyper",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "K50",
+      "valtozo": "hx.sys.ibd",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "K51",
+      "valtozo": "hx.sys.ibd",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "K900",
+      "valtozo": "hx.sys.celiac",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "N80",
+      "valtozo": "hx.sys.endometriosis",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "D25",
+      "valtozo": "hx.sys.myoma",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "E282",
+      "valtozo": "hx.sys.pcos",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "G43",
+      "valtozo": "hx.sys.migraine",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "G473",
+      "valtozo": "hx.sys.osa",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "D66",
+      "valtozo": "hx.sys.bleedingDisorder",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "D67",
+      "valtozo": "hx.sys.bleedingDisorder",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "D680",
+      "valtozo": "hx.sys.bleedingDisorder",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "F32",
+      "valtozo": "hx.psy.depression",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "F33",
+      "valtozo": "hx.psy.depression",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "F31",
+      "valtozo": "hx.psy.bipolar",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "F40",
+      "valtozo": "hx.psy.anxiety",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "F41",
+      "valtozo": "hx.psy.anxiety",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "F50",
+      "valtozo": "hx.psy.eatingDisorder",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "O244",
+      "valtozo": "hx.repro.gdm",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ],
+      "korabbiTerhesseg": true
+    },
+    {
+      "bno": "O14",
+      "valtozo": "hx.repro.preeclampsia",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ],
+      "korabbiTerhesseg": true
+    },
+    {
+      "bno": "O60",
+      "valtozo": "hx.repro.prevBirth.preterm",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ],
+      "korabbiTerhesseg": true
+    },
+    {
+      "bno": "O72",
+      "valtozo": "hx.repro.prevBirth.pph",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ],
+      "korabbiTerhesseg": true
+    },
+    {
+      "bno": "O00",
+      "valtozo": "hx.repro.loss.ectopic",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ],
+      "korabbiTerhesseg": true
+    },
+    {
+      "bno": "O01",
+      "valtozo": "hx.repro.loss.mola",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ],
+      "korabbiTerhesseg": true
+    },
+    {
+      "bno": "F530",
+      "valtozo": "hx.psy.prevPPD",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ],
+      "korabbiTerhesseg": true
+    },
+    {
+      "bno": "F172",
+      "valtozo": "hx.life.smoking",
+      "ertek": "current",
+      "ellentmond": [
+        "never"
+      ]
+    },
+    {
+      "bno": "F11",
+      "valtozo": "hx.life.drugs",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "F12",
+      "valtozo": "hx.life.drugs",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "F14",
+      "valtozo": "hx.life.drugs",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "F15",
+      "valtozo": "hx.life.drugs",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "F16",
+      "valtozo": "hx.life.drugs",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    },
+    {
+      "bno": "F19",
+      "valtozo": "hx.life.drugs",
+      "ertek": "pos",
+      "ellentmond": [
+        "neg"
+      ]
+    }
+  ]
+}

@@ -63,6 +63,13 @@ import {
   betegTorles, EgeszFajl, esetIr, esetKeszlet, esetLista, esetOlvas, FajlNyilvantartas, felvetel, helyLista, mozgat,
   type EsetKornyezet,
 } from "./esetek-api.ts";
+import {
+  elozmenyAllapot, elozmenyAtvetel, elozmenyLekerdezes, type ElozmenyKornyezet,
+} from "./elozmeny-api.ts";
+import { csatlakozhato, kapuAllas, loadCsatlakozas } from "../core/eeszt/csatlakozas.ts";
+import { loadElozmenySzabalyok, loadMintak, MintaForras } from "../core/eeszt/elozmeny.ts";
+import { rendszerAllapot } from "../core/ett/allapot.ts";
+import { bizonyitekok } from "../core/ett/dosszie.ts";
 import { Nyilvantartas } from "../core/nyilvantartas/nyilvantartas.ts";
 import {
   adminAttekintes, azonosit, belepes, betolt, en as enVegpont, felhasznaloAllapot,
@@ -196,6 +203,20 @@ const TARTOMANY: TartomanyKornyezet = {
 const KORNYEZET: EsetKornyezet = { reg, store, nyil, auth: AUTH, sink, panasz: PANASZ, kapcsolatok,
   tartomanyok: () => TARTOMANY.tar.load() ?? [],
   atvitel: loadAtvitel(join(ROOT, "registry", "nyilvantartas", "atvitel.json")) };
+
+/* ── EESZT-ELŐZMÉNYEK ───────────────────────────────────────────────── */
+
+// A KAPUK ÉLŐ BIZONYÍTÉKBÓL jönnek, ugyanabból, mint az `npm run eeszt`. A
+// valódi kapcsolat az `eles` helyére kerül; addig az ablak próbamódban él.
+const eesztKapuk = kapuAllas(loadCsatlakozas(join(ROOT, "registry/eeszt/csatlakozas.json")),
+  bizonyitekok(rendszerAllapot(ROOT)));
+const SZINTETIKUS = !KAPU.elesRe;
+const ELOZMENY: ElozmenyKornyezet = {
+  szabalyok: loadElozmenySzabalyok(join(ROOT, "registry/eeszt/elozmeny-szabalyok.json")),
+  kapuk: eesztKapuk, csatlakozhato: csatlakozhato(eesztKapuk), szintetikusUzem: SZINTETIKUS,
+  minta: SZINTETIKUS ? new MintaForras(loadMintak(join(ROOT, "registry/eeszt/elozmeny-mintak.json"))) : null,
+  eles: null,
+};
 
 const MIME: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -398,6 +419,24 @@ const server = createServer(async (req, res) => {
       const b = await body(req) as Record<string, unknown>;
       const v = path === "/api/felvetel" ? await felvetel(KORNYEZET, z, s.who, b, MOST())
         : mozgat(KORNYEZET, s.who, path === "/api/athelyezes" ? "A02" : "A03", b, MOST());
+      return json(res, v.status, v.body);
+    }
+
+    if (path === "/api/eeszt/allapot") {
+      if (!s.ok) return json(res, s.status, { error: s.error });
+      const v = elozmenyAllapot(ELOZMENY, lang);
+      return json(res, v.status, v.body);
+    }
+
+    if (["/api/eeszt/elozmeny", "/api/eeszt/atvetel"].includes(path) && req.method === "POST") {
+      if (!s.ok) return json(res, s.status, { error: s.error });
+      if (!String(req.headers["content-type"] ?? "").includes("application/json")) {
+        return json(res, 415, { ok: false, error: "A lekérdezéshez `application/json` törzs kell." });
+      }
+      const b = await body(req) as Record<string, unknown>;
+      const v = await (path === "/api/eeszt/elozmeny" ? elozmenyLekerdezes : elozmenyAtvetel)(
+        KORNYEZET, ELOZMENY, s.who, b, lang, MOST());
+      res.setHeader("cache-control", "no-store");
       return json(res, v.status, v.body);
     }
 
