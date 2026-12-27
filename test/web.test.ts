@@ -93,7 +93,7 @@ async function post(path: string, token: string | undefined, adat: unknown) {
 const kap = (path: string, token?: string) => hivas(path, token);
 
 async function ir(token: string, id: string, value: unknown): Promise<Valasz> {
-  const x = await post("/api/value", token, { id, value });
+  const x = await post("/api/value", token, { eset: "eset-demo", id, value });
   return { status: x.status, body: x.body };
 }
 
@@ -224,13 +224,13 @@ test("a szereplők létrejönnek, megbízással", async () => {
 });
 
 test("cselekvő nélkül nincs adat — és nincs alapértelmezett felhasználó", async () => {
-  const r = await kap("/api/case");
+  const r = await kap("/api/case?eset=eset-demo");
   assert.equal(r.status, 401);
   assert.match((r.body as { error: string }).error, /NEM választ alapértelmezett/);
 });
 
 test("ismeretlen munkamenet nem esik vissza semmilyen szerepkörre", async () => {
-  const r = await kap("/api/case", "hamis-token-ami-nem-letezik");
+  const r = await kap("/api/case?eset=eset-demo", "hamis-token-ami-nem-letezik");
   assert.equal(r.status, 401);
 });
 
@@ -246,20 +246,20 @@ test("a hibás jelszó és a nem létező név UGYANAZT mondja", async () => {
 });
 
 test("SZEREPKÖR: az auditor nem olvashat leletet", async () => {
-  const r = await kap("/api/case", K.auditor);
+  const r = await kap("/api/case?eset=eset-demo", K.auditor);
   assert.equal(r.status, 403);
   assert.equal((r.body as { kind: string }).kind, "denied");
   assert.match((r.body as { error: string }).error, /auditor auditnaplót olvas, leletet nem/);
 });
 
 test("ELLÁTÁSI KAPCSOLAT: a diploma nem ad jogot", async () => {
-  const r = await kap("/api/case", K.imre);
+  const r = await kap("/api/case?eset=eset-demo", K.imre);
   assert.equal(r.status, 403);
   assert.match((r.body as { error: string }).error, /nincs ellátási kapcsolat/);
 });
 
 test("IDŐABLAK: a lejárt megbízás nem ad jogot — és MEGNEVEZI a valódi okot", async () => {
-  const r = await kap("/api/case", K.rezso);
+  const r = await kap("/api/case?eset=eset-demo", K.rezso);
   assert.equal(r.status, 403);
   // Korábban itt a `decide()` „MÁR NEM ÉL” üzenete állt. Most a megbízás jár
   // le előbb, és a rendszer ezt mondja ki — mert ez a valódi ok. A rossz okot
@@ -270,7 +270,7 @@ test("IDŐABLAK: a lejárt megbízás nem ad jogot — és MEGNEVEZI a valódi o
 });
 
 test("élő kapcsolattal az olvasás megy, és HORDOZZA A JOGALAPOT", async () => {
-  const r = await kap("/api/case", K.anna);
+  const r = await kap("/api/case?eset=eset-demo", K.anna);
   assert.equal(r.status, 200);
   const b = r.body as { basis: string; caseId: string; breakGlass: boolean };
   assert.match(b.basis, /ellátási kapcsolat/);
@@ -298,13 +298,13 @@ test("az írás átmegy a tárolón, és a levezetés utána lefut", async () =>
 });
 
 test("jogosultság nélkül az írás 403, és NEM keletkezik bejegyzés", async () => {
-  const elotte = await kap("/api/case", K.anna);
+  const elotte = await kap("/api/case?eset=eset-demo", K.anna);
   const n = (elotte.body as { entries: number }).entries;
 
   const r = await ir(K.imre, "vitals.pulse", 88);
   assert.equal(r.status, 403);
 
-  const utana = await kap("/api/case", K.anna);
+  const utana = await kap("/api/case?eset=eset-demo", K.anna);
   assert.equal((utana.body as { entries: number }).entries, n,
     "elutasított írás után is nőtt a napló");
 });
@@ -323,6 +323,34 @@ test("levezetett mezőre írni nem lehet — és ez sem 500-as", async () => {
   assert.equal(r.status, 200);
   assert.equal((r.body as { ok: boolean }).ok, false);
   assert.match((r.body as { error: string }).error, /levezetett/);
+});
+
+test("melyik eset: alapértelmezés nincs, a hiányzó azonosító hiba, nem a bemutató eset", async () => {
+  assert.equal((await kap("/api/case", K.anna)).status, 400);
+  assert.equal((await post("/api/value", K.anna, { id: "vitals.pulse", value: 80 })).status, 400);
+  assert.equal((await post("/api/nyugta", K.anna, { kulcs: "x" })).status, 400);
+});
+
+test("felvétel HTTP-n: az új eset a listán van, más osztály nem látja, és a név titkosítva áll", async () => {
+  const f = await post("/api/felvetel", K.anna,
+    { nev: "Próba Piroska", szuletes: "1992-02-03", taj: "111 111 110", hely: "hely.agy.szsz2" });
+  assert.equal(f.status, 200, JSON.stringify(f.body));
+  const eset = (f.body as { eset: string }).eset;
+  const l = (await kap("/api/esetek", K.anna)).body as { esetek: Array<{ eset: string; mezok: Record<string, unknown> }> };
+  assert.equal(l.esetek.find((x) => x.eset === eset)!.mezok["patient.name"], "Próba Piroska");
+  assert.deepEqual(((await kap("/api/esetek", K.imre)).body as { esetek: unknown[] }).esetek, []);
+  assert.equal((await kap(`/api/case?eset=${eset}`, K.imre)).status, 403);
+  assert.equal((await kap("/api/esetek", K.auditor)).status, 403);
+  assert.equal((await kap("/api/esetek")).status, 401);
+  const fajlok = [join(DIR, "nyilvantartas.json"), join(DIR, "naplo", "audit.jsonl"), join(DIR, "naplo", "op.jsonl"),
+    ...readdirSync(join(DIR, "esetek")).map((x) => join(DIR, "esetek", x))];
+  for (const x of fajlok) assert.ok(!/Piroska|111111110|1992-02-03/.test(readFileSync(x, "utf8")), `azonosító nyíltan: ${x}`);
+});
+
+test("két azonos nevű felhasználó nem vehető fel: egymás betegeit is látnák", async () => {
+  const r = await post("/api/admin/felhasznalo", ADMIN,
+    { felhasznalonev: "masik.anna", nev: "dr. Minta Anna", jelszo: "hosszu kezdeti jelszo 8" });
+  assert.equal(r.status, 409);
 });
 
 /* ── 4. AZ AUDITNAPLÓ ───────────────────────────────────────────────── */
@@ -401,7 +429,7 @@ test("a lemezre írt eset TITKOSÍTVA van — a lelet nem olvasható ki belőle"
 });
 
 test("az eset ÉS a munkamenet TÚLÉLI a kiszolgáló újraindítását", async () => {
-  const elotte = await kap("/api/case", K.anna);
+  const elotte = await kap("/api/case?eset=eset-demo", K.anna);
   const n = (elotte.body as { entries: number }).entries;
 
   await leallit(proc);
@@ -410,7 +438,7 @@ test("az eset ÉS a munkamenet TÚLÉLI a kiszolgáló újraindítását", async
   // A MUNKAMENET IS TÚLÉLI. Memóriában tartott munkamenettárral egy frissítés
   // az ügyeletest is kilépteti, műszak közepén — és a fájlba mentés nem
   // gyengít, mert a tárban a token LENYOMATA áll, nem a token.
-  const utana = await kap("/api/case", K.anna);
+  const utana = await kap("/api/case?eset=eset-demo", K.anna);
   assert.equal(utana.status, 200);
   const b = utana.body as {
     entries: number; values: Array<{ id: string; value: unknown }>;
@@ -419,6 +447,8 @@ test("az eset ÉS a munkamenet TÚLÉLI a kiszolgáló újraindítását", async
   assert.equal(b.values.find((v) => v.id === "vitals.bp.systolic")?.value, 158);
   // …és a levezetett mezők ÚJRASZÁMOLVA jönnek vissza, nem a naplóból.
   assert.ok(b.values.some((v) => v.id === "vitals.map"));
+  const l = (await kap("/api/esetek", K.anna)).body as { esetek: unknown[] };
+  assert.equal(l.esetek.length, 2, "az újraindítás után nem ugyanannyi nyitott eset");
 });
 
 /* ── 6. AMIT A RÉTEG NEM ÁLLÍT MAGÁRÓL ──────────────────────────────── */
@@ -445,7 +475,7 @@ test("a kapu állapota bejelentkezés NÉLKÜL is olvasható", async () => {
 });
 
 test("a rendszergazda NEM olvashat leletet", async () => {
-  const r = await kap("/api/case", ADMIN);
+  const r = await kap("/api/case?eset=eset-demo", ADMIN);
   assert.equal(r.status, 403);
 });
 
@@ -454,7 +484,7 @@ test("a séma cselekvő nélkül is lekérhető — az adat nem", async () => {
   // nem tud bejelentkező képernyőt sem rajzolni.
   const spec = await kap("/api/formspec");
   assert.equal(spec.status, 200);
-  const eset = await kap("/api/case");
+  const eset = await kap("/api/case?eset=eset-demo");
   assert.equal(eset.status, 401);
 });
 
@@ -507,7 +537,7 @@ test("a végrehajtás 409-cel elakad — és NEM 403-cal", async () => {
 });
 
 test("az elakadt törlés után az eset ÉRINTETLEN és olvasható", async () => {
-  const r = await kap("/api/case", K.anna);
+  const r = await kap("/api/case?eset=eset-demo", K.anna);
   assert.equal(r.status, 200);
   assert.equal(
     (r.body as { values: Array<{ id: string; value: unknown }> })
@@ -515,7 +545,7 @@ test("az elakadt törlés után az eset ÉRINTETLEN és olvasható", async () =>
 });
 
 test("a VISSZAVONÁS az, ami most is teljesíthető — és megmondja, mi marad", async () => {
-  const r = await kap("/api/torles/visszavonas", K.dpo);
+  const r = await kap("/api/torles/visszavonas?eset=eset-demo", K.dpo);
   assert.equal(r.status, 200);
   const v = r.body as {
     megszunik: string[]; marad: Array<{ mi: string; miert: string }>;
@@ -530,7 +560,7 @@ test("a VISSZAVONÁS az, ami most is teljesíthető — és megmondja, mi marad"
 test("a visszavonás hatását a KEZELŐORVOS is megnézheti", async () => {
   // A betegnek magának is látnia kell, MIELŐTT dönt — a kezelőorvos pedig ez
   // alapján tud tanácsot adni. Ez nem törlési művelet, hanem tájékoztatás.
-  const r = await kap("/api/torles/visszavonas", K.anna);
+  const r = await kap("/api/torles/visszavonas?eset=eset-demo", K.anna);
   assert.equal(r.status, 200);
 });
 
@@ -553,7 +583,7 @@ test("az írás válasza LAPOSAN adja a nézetet — nincs `view` kulcs", async 
   // ad. Az `undefined` minden SIKERES íráskor TypeError-t dobott, és a
   // keresztfeltöltött mezők üresen maradtak a következő újratöltésig — az
   // érték közben elmentődött. Néma, és épp ezért rossz.
-  const r = await post("/api/value", K.anna, { id: "anthro.height", value: 168 });
+  const r = await post("/api/value", K.anna, { eset: "eset-demo", id: "anthro.height", value: 168 });
   assert.equal(r.status, 200);
   const b = r.body as Record<string, unknown>;
   assert.equal(b.ok, true);
@@ -569,7 +599,7 @@ test("a levezetett érték MÁR AZ ÍRÁS VÁLASZÁBAN benne van", async () => {
   // Enélkül a felület csak újratöltés után mutatná a BMI-t — egy
   // regiszter-vezérelt rendszernél épp a lényeg maradna el.
   const r = await post("/api/value", K.anna,
-    { id: "anthro.weight.prepregnancy", value: 64 });
+    { eset: "eset-demo", id: "anthro.weight.prepregnancy", value: 64 });
   const ertekek = (r.body as { values: Array<{ id: string; value: unknown }> }).values;
   const bmi = ertekek.find((v) => v.id === "calc.bmi" || v.id === "anthro.bmi");
   assert.ok(bmi, "a levezetett BMI hiányzik az írás válaszából");

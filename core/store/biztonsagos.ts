@@ -386,6 +386,25 @@ export class SecureCaseStore {
   }
 
   /**
+   * KORÁBBI ESET OLVASÁSA ÁTVITELHEZ, ugyanannak a betegnek az új esetébe.
+   *
+   * A korábbi ellátás lezárult, ezért ahhoz a felvevőnek nincs joga. A jogot az
+   * ÚJ eset írási joga adja, és csak erre az egy célra: a hívó felel azért,
+   * hogy a két eset ugyanazé a betegé, és hogy a felhasználó csak az átvitt
+   * mezőket kapja meg, a korábbi esetet nem.
+   */
+  async readForTransfer(korabbi: string, uj: string, who: Who): Promise<ReadResult> {
+    const d = this.ask(who, "write", uj);
+    if (!d.ok) return this.deny(who, "read", korabbi, d.why);
+    const basis = `átvitel a beteg új esetébe (${uj}); ${d.basis}`;
+    this.emit({ kind: "audit", at: this.now(), actor: who.actor, action: "read",
+      caseId: korabbi, basis, traceId: who.traceId });
+    const c = await this.chain(korabbi);
+    if (!c.ok) return { ok: false, kind: c.kind, why: c.why };
+    return { ok: true, state: replay(c.log).state, entries: c.log.length, breakGlass: false, basis };
+  }
+
+  /**
    * ÍRÁS. A meglévő lánc ellenőrzése ELŐFELTÉTEL.
    *
    * Sérült naplóhoz fűzni annyi, mint a sérülést hitelesíteni: az új

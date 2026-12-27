@@ -106,12 +106,21 @@ minden ilyen elutasítás ugyanabba az auditnaplóba kerül, `denied` művelette
 | `GET /api/doc/:id` | nem | egy mező dokumentációja |
 | `GET /api/actors` | nem | a bemutató cselekvők és a figyelmeztetés |
 | `GET /api/archive` | **nem** | az archívum épsége — a REJTJELEZETT alakon, kulcs nélkül |
-| `GET /api/case` | igen | az eset — olvasási joggal |
-| `POST /api/value` | igen | egy érték rögzítése |
+| `GET /api/esetek` | igen | a nyitott esetek, amelyekhez a kérőnek joga van, és a közös munkalista |
+| `GET /api/helyek` | igen | hova vehet fel és helyezhet át a kérő |
+| `POST /api/felvetel` | igen | új beteg vagy új eset; lehetséges kettős felvételnél 409 és kérdés |
+| `POST /api/athelyezes`, `/api/elbocsatas` | igen | a fekvés változása; elbocsátás után az eset lezárul |
+| `GET /api/case?eset=…` | igen | az eset — olvasási joggal |
+| `POST /api/value`, `/api/nyugta` | igen | egy érték vagy „Láttam” rögzítése a törzsben megnevezett `eset`-re |
 | `GET /api/audit` | igen, **auditor vagy DPO** | az auditnapló |
 | `POST /api/torles/elonezet` | igen, **DPO** | mi történne — semmit nem változtat |
-| `GET /api/torles/visszavonas` | igen | a kutatási visszavonás kétágú hatása |
+| `GET /api/torles/visszavonas?eset=…` | igen | a kutatási visszavonás kétágú hatása |
 | `POST /api/torles` | igen, **DPO** | a törlés végrehajtása |
+
+**Az esetet minden kérés megnevezi.** Nincs alapértelmezett eset: `eset` nélkül
+a válasz 400. Másik eset megnyitása teljes oldalbetöltés, így az előző beteg
+értéke nem maradhat a lapon. Részletek:
+[`40-web-tarolo.md`](../docs/fejlesztes/40-web-tarolo.md).
 
 **A kudarc megnevezett marad**, mert a teendő mindháromnál más:
 

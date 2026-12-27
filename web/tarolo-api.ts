@@ -24,12 +24,13 @@
  */
 import type { Registry } from "../core/registry.ts";
 import type { CaseState, Lang } from "../core/types.ts";
-import type { SecureCaseStore, Who } from "../core/store/biztonsagos.ts";
+import type { ReadResult, SecureCaseStore, Who } from "../core/store/biztonsagos.ts";
 import { recompute, setValue } from "../core/derive/engine.ts";
 import { DerivationGraph } from "../core/derive/graph.ts";
 import { caseView, kozvetlenulIrhato, meresIdeje } from "./api.ts";
 import type { CaseView, PanaszKeszlet } from "./api.ts";
 import { NYUGTA } from "../core/munkalista/munkalista.ts";
+import { BETEG_MEZOK } from "../core/nyilvantartas/nyilvantartas.ts";
 import type { DocumentRegistry } from "../core/docs/registry.ts";
 import {
   ertekelTorles, tanusitvany, visszavonasHatasa,
@@ -65,6 +66,28 @@ export interface CaseEnvelope extends CaseView {
 }
 
 /**
+ * AZ ESET A BETEG AZONOSÍTÓ ADATAIVAL.
+ *
+ * A név, a születési dátum és a TAJ a betegé, ezért a saját láncában áll, és
+ * olvasáskor kerül az esethez. Így egy javított születési dátum a beteg minden
+ * esetében egyszerre helyes. Két olvasás, két auditsor.
+ */
+export async function olvas(
+  store: SecureCaseStore, caseId: string, who: Who, beteg: string | null,
+): Promise<ReadResult> {
+  const r = await store.read(caseId, who);
+  if (!r.ok || !beteg) return r;
+  const b = await store.read(beteg, who);
+  if (!b.ok) return b;
+  const values = { ...r.state.values };
+  for (const id of BETEG_MEZOK) {
+    const v = [...(values[id] ?? []), ...(b.state.values[id] ?? [])];
+    if (v.length) values[id] = v;
+  }
+  return { ...r, state: { ...r.state, values } };
+}
+
+/**
  * EGY ESET BETÖLTÉSE ÉS MEGJELENÍTÉSE.
  *
  * A `recompute` a visszajátszott állapoton fut: a levezetett mezők nem a
@@ -74,8 +97,9 @@ export interface CaseEnvelope extends CaseView {
 export async function readCase(
   reg: Registry, store: SecureCaseStore, caseId: string, who: Who,
   lang: Lang = "hu", now = new Date().toISOString(), panasz: PanaszKeszlet | null = null,
+  beteg: string | null = null,
 ): Promise<StoreReply<CaseEnvelope>> {
-  const r = await store.read(caseId, who);
+  const r = await olvas(store, caseId, who, beteg);
   if (!r.ok) return hiba(r.kind, r.why);
 
   const state = recompute(reg, { ...r.state, ctx: { ...r.state.ctx, now } });
@@ -112,9 +136,10 @@ export async function writeValue(
   reg: Registry, store: SecureCaseStore, caseId: string, who: Who,
   req: { id: string; value: unknown; provenance?: string; scope?: string | null; t?: string | null },
   lang: Lang = "hu", now = new Date().toISOString(), panasz: PanaszKeszlet | null = null,
+  beteg: string | null = null,
 ): Promise<StoreReply<WriteOutcome> | { ok: false; status: 200; error: string }> {
   // 1. Beolvasás — ez egyben a jogosultság ellenőrzése is.
-  const before = await store.read(caseId, who);
+  const before = await olvas(store, caseId, who, beteg);
   if (!before.ok) return hiba(before.kind, before.why);
 
   // 2. ÉRVÉNYESSÉG. A regiszter szabályai a naplózás ELŐTT futnak le.
@@ -138,19 +163,20 @@ export async function writeValue(
   }
 
   // 3. ÍRÁS a tárolóba — innen a lánc, a titkosítás és az audit a tárolóé.
-  const w = await store.write(caseId, who, [{
-    op: "write", at: now, variableId: reg.resolvePrimary(req.id), value: ertek,
+  const id = reg.resolvePrimary(req.id);
+  const w = await store.write(beteg && BETEG_MEZOK.includes(id) ? beteg : caseId, who, [{
+    op: "write", at: now, variableId: id, value: ertek,
   }]);
   if (!w.ok) return hiba(w.kind, w.why);
 
-  const utan = await readCase(reg, store, caseId, who, lang, now, panasz);
+  const utan = await readCase(reg, store, caseId, who, lang, now, panasz, beteg);
   if (!utan.ok) return utan;
 
   return {
     ok: true, status: 200,
     body: {
       ...utan.body,
-      affected: new DerivationGraph(reg).impactOf(reg.resolvePrimary(req.id)),
+      affected: new DerivationGraph(reg).impactOf(id),
       seq: w.seq,
     },
   };
@@ -167,8 +193,9 @@ export async function nyugtaz(
   reg: Registry, store: SecureCaseStore, caseId: string, who: Who,
   kulcs: string, nev: string,
   lang: Lang = "hu", now = new Date().toISOString(), panasz: PanaszKeszlet | null = null,
+  beteg: string | null = null,
 ): Promise<StoreReply<CaseEnvelope> | { ok: false; status: 200; error: string }> {
-  const elotte = await readCase(reg, store, caseId, who, lang, now, panasz);
+  const elotte = await readCase(reg, store, caseId, who, lang, now, panasz, beteg);
   if (!elotte.ok) return elotte;
   if (!elotte.body.munkalista.nyugtazatlan.some((x) => x.kulcs === kulcs)) {
     return { ok: false, status: 200, error: "Ez a tétel már nem vár nyugtára. Frissítse az esetet." };
@@ -178,21 +205,31 @@ export async function nyugtaz(
     value: { value: kulcs, unit: null, t: now, recordedAt: now, provenance: "clinician", sourceRef: nev, scope: null },
   }]);
   if (!w.ok) return hiba(w.kind, w.why);
-  return readCase(reg, store, caseId, who, lang, now, panasz);
+  return readCase(reg, store, caseId, who, lang, now, panasz, beteg);
 }
 
 /**
- * AZ ARCHÍVUM ÉPSÉGE — kulcs és olvasási jog nélkül.
+ * AZ EGÉSZ ARCHÍVUM ÉPSÉGE — kulcs és olvasási jog nélkül.
  *
  * Az üzemeltetőnek és a mentésellenőrzőnek nincs joga a lelethez, de KELL
  * tudnia, hogy az archívum ép. Ez a végpont ezért nem kér olvasási jogot, és
  * nem is ad vissza semmit a tartalomból.
  */
 export async function archiveHealth(
-  store: SecureCaseStore, caseId: string,
-): Promise<{ caseId: string; ok: boolean; entries: number; why: string }> {
-  const r = await store.verifyArchive(caseId);
-  return { caseId, ...r };
+  store: SecureCaseStore, lancok: string[],
+): Promise<{ ok: boolean; lancok: number; entries: number; why: string }> {
+  let entries = 0;
+  const hibak: string[] = [];
+  for (const id of lancok) {
+    // Az olvashatatlan fájl kivételt dob; ez is épségi megállapítás.
+    const r = await store.verifyArchive(id)
+      .catch((e) => ({ ok: false, entries: 0, why: e instanceof Error ? e.message : String(e) }));
+    entries += r.entries;
+    if (!r.ok) hibak.push(r.why);
+  }
+  return { ok: !hibak.length, lancok: lancok.length, entries, why: hibak.length
+    ? hibak.join(" · ")
+    : `${lancok.length} lánc, ${entries} bejegyzés: hézagmentes és változatlan, A REJTJELEZETT ALAKON ellenőrizve.` };
 }
 
 

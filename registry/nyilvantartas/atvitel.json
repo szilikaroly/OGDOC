@@ -1,0 +1,35 @@
+{
+  "id": "atvitel.korabbi-eset",
+  "verzio": 1,
+  "leiras": "Mi megy át a beteg korábbi eseteiből az új esetébe. A minta végén álló .* minden alatta lévő mezőt jelent; a pontos név megelőzi a mintát.",
+  "dontes": {
+    "ki": "Károly (tulajdonos)",
+    "mikor": "2026-12-27",
+    "mit": "A vércsoport, az allergia és a kórelőzmény átkerül a beteg új esetébe.",
+    "besorolas": "A mezőnkénti besorolás fejlesztői javaslat, klinikai aláírás nélkül."
+  },
+  "alairas": null,
+  "atjon": [
+    "lab.bloodGroup.abo", "lab.bloodGroup.rhd",
+    "allergy.*", "diet.allergies.food",
+    "hx.*"
+  ],
+  "rakerdez": [
+    { "minta": "hx.repro.prevBirth.cs", "miert": "A korábbi eset szülésével eggyel nőhetett." },
+    { "minta": "hx.repro.prevBirth.vaginal", "miert": "A korábbi eset szülésével eggyel nőhetett." },
+    { "minta": "hx.repro.prevBirth.recurringIndication", "miert": "Az akkori javallatról szólt." },
+    { "minta": "hx.repro.loss.spontaneous", "miert": "A korábbi eset után változhatott." },
+    { "minta": "hx.repro.loss.missed", "miert": "A korábbi eset után változhatott." },
+    { "minta": "hx.repro.loss.induced", "miert": "A korábbi eset után változhatott." },
+    { "minta": "hx.repro.cycleLength", "miert": "Időben változó adat." },
+    { "minta": "hx.repro.contraception", "miert": "A legutóbb használt módszer változhatott." },
+    { "minta": "hx.life.*", "miert": "Jelenlegi életmód, változhatott." },
+    { "minta": "hx.supp.*", "miert": "Jelenlegi szedés, változhatott." },
+    { "minta": "hx.gyn.cervix.adequateScreening", "miert": "A megelőző tíz évre vonatkozik, az ablak elmozdult." }
+  ],
+  "nemJonAt": [
+    { "minta": "hx.repro.currentPregnancy.*", "miert": "Az akkori terhességről szól." },
+    { "minta": "hx.eeszt.*", "miert": "Az akkori várandósság rizikókódja." },
+    { "minta": "allergy.asked", "miert": "Az új esetben újra meg kell kérdezni." }
+  ]
+}

@@ -128,8 +128,13 @@ bizonyítható.
 | Útvonal | Ki | Mit tesz |
 |---|---|---|
 | `POST /api/torles/elonezet` | **DPO** | lefuttatja a kapukat, **semmit nem változtat** |
-| `GET /api/torles/visszavonas` | akinek joga van az esethez | a kétágú visszavonás hatása |
+| `GET /api/torles/visszavonas?eset=…` | akinek joga van az esethez | a kétágú visszavonás hatása |
 | `POST /api/torles` | **DPO** | végrehajtás — két független kapun át |
+
+**A beteg azonosítói.** A név, a születési dátum és a TAJ a beteg saját
+láncában áll, nem az esetében. Ha a törölt eset a beteg utolsó esete volt, a
+betegkulcs és a kettős felvételt szűrő index is megsemmisül; amíg van másik
+esete, megmarad.
 
 **A `409` nem `403`.** A DPO-nak **van** joga; az **állapot** nem engedi. A
 kettő összemosása azt sugallná, hogy több jogosultsággal a törlés menne — pedig
