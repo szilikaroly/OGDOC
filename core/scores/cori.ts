@@ -27,6 +27,7 @@
 import type { CaseState, Lang } from "../types.ts";
 import type { Registry } from "../registry.ts";
 import { runCalc } from "../calc/run.ts";
+import { CALC_BY_ID } from "../calc/defs.ts";
 import { resolve } from "../derive/resolve.ts";
 import { fullPiers } from "./fullpiers.ts";
 import { nichd } from "./nichd.ts";
@@ -83,11 +84,16 @@ export function cori(reg: Registry, state: CaseState, lang: Lang = "hu"): CoriRe
   const domains: CoriDomain[] = [];
 
   /* 1. Anyai deterioráció — MEOWS */
+  // Az értékelést kérő jelzés (egy piros vagy két sárga) senior orvost hív; a
+  // csapatriasztáshoz legalább egy piros kell. Két sárga vajúdás alatt gyakori.
   const meows = runCalc(reg, state, "calc.meows", lang);
+  const meowsDef = CALC_BY_ID.get("calc.meows")!;
+  const vanPiros = meows.status === "ok" && meowsDef.output.bandByInputs!(1,
+    meowsDef.inputs.map((i) => Number(meows.inputs[i.id]))) !== null;
   domains.push(meows.status === "ok"
     ? {
         id: "maternal", label: "Anyai deterioráció",
-        level: (meows.value >= 2 ? 4 : meows.value === 1 ? 2 : 1) as CoriLevel,
+        level: (meows.value >= 2 ? (vanPiros ? 4 : 3) : meows.value === 1 ? (vanPiros ? 3 : 2) : 1) as CoriLevel,
         why: `MEOWS ${meows.value} kiváltó paraméter`, missing: [],
       }
     : { id: "maternal", label: "Anyai deterioráció", level: null,

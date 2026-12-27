@@ -22,6 +22,7 @@ import {
   betegTorles, esetIr, esetLista, esetOlvas, FajlNyilvantartas, felvetel, helyLista, mozgat,
   type EsetKornyezet, type ListaSor,
 } from "../web/esetek-api.ts";
+import type { Tartomany } from "../core/lab/korhazi.ts";
 import type { AuthAllapot, Azonositott } from "../web/auth-api.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "registry");
@@ -56,6 +57,7 @@ function vilag() {
   const kapcsolatok = () => ["anna", "imre", "nora", "dora"].flatMap((n) =>
     beosztasbolKapcsolat(helyek, csoportok, megbizasok, nyil.fekvesek(), n, n));
   const sink = memorySink();
+  const tartomanyok: Tartomany[] = [];
   const archive = new MemoryArchive();
   const deks = new Map<string, Buffer | null>();
   const store = new SecureCaseStore({ archive, sink, relations: kapcsolatok, now: most, keys: {
@@ -65,7 +67,7 @@ function vilag() {
     },
     destroy: (id) => { deks.set(id, null); },
   } });
-  const k: EsetKornyezet = { reg, store, nyil, auth, sink, panasz, kapcsolatok,
+  const k: EsetKornyezet = { reg, store, nyil, auth, sink, panasz, kapcsolatok, tartomanyok: () => tartomanyok,
     atvitel: loadAtvitel(join(ROOT, "nyilvantartas/atvitel.json")) };
   const ki = (nev: string) => {
     const szerepek = hatalyos(csoportok, megbizasok, nev, most()).szerepek;
@@ -73,7 +75,7 @@ function vilag() {
       who: { actor: nev, roles: szerepek } as Who };
   };
   return {
-    k, nyil, archive, deks, sink, megbizasok, most, ki,
+    k, tartomanyok, nyil, archive, deks, sink, megbizasok, most, ki,
     leptet: (perc: number) => { ora += perc * 60_000; },
     felvesz: (nev: string, b: Record<string, unknown>) => felvetel(k, ki(nev).z, ki(nev).who, b, most()),
     lista: async (nev: string) => (await esetLista(k, ki(nev).z, ki(nev).who, "hu", most())).body as unknown as {
@@ -419,4 +421,18 @@ test("átvitel: más beteg esetéből semmi nem jön; a készlet hibáit a valid
   assert.deepEqual(validateAtvitel(k, reg), []);
   assert.ok(validateAtvitel({ ...k, atjon: [...k.atjon, "hx.nincsIlyen"] }, reg).length);
   assert.ok(validateAtvitel({ ...k, nemJonAt: [...k.nemJonAt, { minta: "allergy.list", miert: "x" }] }, reg).length);
+});
+
+test("a kórház labortartománya az eset nézetéig eljut, olvasáskor és íráskor is", async () => {
+  const v = vilag();
+  const eset = (await v.felvesz("anna", ALAP)).body.eset as string;
+  await v.ir("anna", eset, "ctx.pregnant", "neg");
+  v.tartomanyok.push({ id: "t", valtozo: "lab.amh", hely: "hely.telephely.fo", reagens: "A reagens", keszulek: "",
+    forras: "teszt", egyseg: "pmol/L", savok: [{ kontextus: "nonpregnant", low: 5, high: 30 }],
+    ervenyesTol: "2026-01-01T00:00:00.000Z", rogzitette: { nev: "x", mikor: v.most() }, jovahagyta: null, visszavonva: null });
+  for (const r of [await v.ir("anna", eset, "lab.amh", 3), await v.olvas("anna", eset)]) {
+    assert.ok(r.ok);
+    const m = r.body.meresek.find((x) => x.id === "lab.amh")!;
+    assert.deepEqual([m.allapot, m.korhazi?.reagens], ["referencianKivul", "A reagens"]);
+  }
 });

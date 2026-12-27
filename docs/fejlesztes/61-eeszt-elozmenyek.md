@@ -1,4 +1,4 @@
-# 60 — EESZT-előzmények: az összegzőablak
+# 61 — EESZT-előzmények: az összegzőablak
 
 *Demens, eszméletlen vagy ellentmondásosan nyilatkozó betegnél a kikérdezett
 anamnézis nem elég. Az ablak a máshol keletkezett iratokat fűzi össze.*

@@ -13,6 +13,7 @@
  */
 
 import { elozmenyAblak } from "/elozmeny.js";
+import { laborAdmin } from "./labor-admin.js";
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -794,13 +795,16 @@ function skalaPozicio(v, low, high) {
   return Math.min(0.985, Math.max(0.015, p));
 }
 
+/** Melyik reagens tartománya szerint olvastuk az értéket. */
+const korhaziForras = (k) => T("meres.korhazi", { r: k.reagens }) + (k.jovahagyva ? "" : ` · ${T("tart.notApproved")}`);
+
 function skalak(view) {
   for (const el of $$(".skala")) el.remove();
   for (const m of view.meresek ?? []) {
     const row = document.querySelector(`.field[data-id="${CSS.escape(m.id)}"]`);
     if (!row || m.value == null) continue;
     const sk = document.createElement("div");
-    sk.className = "skala " + m.allapot;
+    sk.className = "skala " + m.allapot + (m.korhazi ? " korhazi" : "");
     sk.title = m.miert;
     if (m.sav) {
       const p = skalaPozicio(m.value, m.sav.low, m.sav.high);
@@ -821,14 +825,16 @@ function skalak(view) {
       felirat.className = "skala-felirat";
       const hatar = `${m.sav.low ?? "−∞"}–${m.sav.high ?? "∞"}`;
       felirat.textContent = `${m.value}${m.unit ? " " + m.unit : ""} · ${hatar} · ` +
-        (m.sav.fajta === "referencia" ? T("meres.referencia") : T("meres.kritikusSav")) +
+        (m.korhazi ? korhaziForras(m.korhazi)
+          : m.sav.fajta === "referencia" ? T("meres.referencia") : T("meres.kritikusSav")) +
         (m.kontextus ? ` · ${m.kontextus}` : "") +
         (m.verification && m.verification !== "primary" ? ` · ${m.verification}` : "");
       sk.append(felirat);
     } else {
       const felirat = document.createElement("span");
       felirat.className = "skala-felirat";
-      felirat.textContent = `${m.value}${m.unit ? " " + m.unit : ""} · ${T("meres." + m.allapot)}`;
+      felirat.textContent = `${m.value}${m.unit ? " " + m.unit : ""} · ${T("meres." + m.allapot)}` +
+        (m.korhazi ? ` · ${m.hatar} · ${korhaziForras(m.korhazi)}` : "");
       sk.append(felirat);
     }
     row.append(sk);
@@ -868,7 +874,7 @@ function trendSor(view, id, t = null) {
     jel.className = "gyanu";
     jel.textContent = `${T("gyanu.jel")}: ` + g.okok.map((o) => T("gyanu." + o.ok, {
       a: o.sav?.[0] ?? "−∞", f: o.sav?.[1] ?? "∞",
-      v: o.ok === "ugras" ? (o.valtozas > 0 ? "+" : "−") + szam(Math.abs(o.valtozas), 0) : szam(o.masik ?? 0),
+      v: o.ok === "ugras" ? valtozasSzoveg(o.valtozas, o.egyseg) : szam(o.masik ?? 0),
     })).join("; ") + `. ${T("gyanu.teendo")}`;
     d.append(jel);
   }
@@ -981,6 +987,9 @@ const svgEl = (nev, attr, szoveg) => {
 const szam = (n, tizedes = 2) => n.toLocaleString(I18N.lang, { maximumFractionDigits: tizedes });
 const mikor = (t) => new Date(t).toLocaleString(I18N.lang, {
   year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+/** Delta-változás előjellel: százalék, vagy fix lépésnél a változó egysége. */
+const valtozasSzoveg = (v, egyseg, elojel = true) => T("delta.unit." + (egyseg ?? "percent"), {
+  v: (elojel ? (v > 0 ? "+" : "−") : "") + szam(Math.abs(v), egyseg ? 1 : 0) });
 function idokoz(nap) {
   if (nap >= 1) return T("delta.day", { n: szam(nap, 1) });
   if (nap * 24 >= 1) return T("delta.hour", { n: szam(nap * 24, 1) });
@@ -1082,13 +1091,17 @@ function idosorKiir(view) {
     resz("abra", idosorAbra(s));
     if (s.palya) resz("t", T("idosor." + s.palya.irany, { n: s.palya.db }));
     if (dc?.allapot === "kivul") {
-      resz("t", T("delta.detail", { v: (dc.valtozas > 0 ? "+" : "−") + szam(Math.abs(dc.valtozas), 0),
-        i: idokoz(dc.nap), a: "−" + Math.abs(dc.hatar[0]), f: dc.hatar[1] }));
+      resz("t", T(dc.egyseg ? "delta.detailStep" : "delta.detail", { v: valtozasSzoveg(dc.valtozas, dc.egyseg),
+        i: idokoz(dc.nap), a: valtozasSzoveg(dc.hatar[0], dc.egyseg),
+        f: valtozasSzoveg(dc.hatar[1], dc.egyseg, !dc.egyseg) }));
       resz("t", T(dc.csoport === "vitalis" ? "delta.actionVital" : "delta.action"));
       if (dc.szulesKozben) resz("t", T("delta.birth"));
       if (dc.alairatlan) resz("src", T("jelzes.alairatlan") + (dc.forras ? ` · ${T("jelzes.osszevetendo")} ${dc.forras}` : ""));
     } else if (dc && dc.nap > dc.maxNap) resz("src", T("delta.old", { n: dc.maxNap }));
     if (s.verification && s.verification !== "primary") resz("src", T("idosor.unchecked"));
+    const korhazi = new Set(s.pontok.flatMap((p) => (p.korhazi ? [korhaziForras(p.korhazi)] : [])));
+    for (const k of korhazi) resz("src", k);
+    if (s.reagensValtas) resz("t", T("idosor.reagentChange"));
     if (s.kihagyva) resz("src", T("idosor.skipped", { n: s.kihagyva }));
     const t = resz("tabla", idosorTabla(s)).firstChild;
     t.open = nyitva.has(s.id);
@@ -1527,7 +1540,17 @@ async function adminPost(path, adat) {
 }
 async function adminNyit() { $("#adminTakaro").hidden = false; await adminRajzol(); }
 
+let ADMIN_FUL = "jog";
+for (const g of $$("#adminFulek [data-ful]")) g.addEventListener("click", () => { ADMIN_FUL = g.dataset.ful; adminRajzol(); });
+
 async function adminRajzol() {
+  for (const g of $$("#adminFulek [data-ful]")) g.setAttribute("aria-pressed", String(g.dataset.ful === ADMIN_FUL));
+  $("#adminIntro").hidden = ADMIN_FUL !== "jog";
+  if (ADMIN_FUL === "labor") {
+    try { await laborAdmin($("#adminTest"), { api, adminPost, T, esc, lang: I18N.lang }); }
+    catch (e) { $("#adminTest").innerHTML = `<p class="uzenet uzenet-tilt">${esc(e.message)}</p>`; }
+    return;
+  }
   let d;
   try { d = await api("/api/admin/attekintes"); }
   catch (e) { $("#adminTest").innerHTML = `<p class="uzenet uzenet-tilt">${esc(e.message)}</p>`; return; }

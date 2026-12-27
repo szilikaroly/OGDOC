@@ -278,7 +278,11 @@
       <h2 id="adminCim" data-i18n="admin.title">Adminisztráció</h2>
       <button id="adminZar" type="button" data-i18n="admin.close">Bezár</button>
     </div>
-    <p class="hint" data-i18n="admin.intro"></p>
+    <div class="chipsor" role="group" data-i18n-label="admin.title" id="adminFulek">
+      <button type="button" class="chip" data-ful="jog" aria-pressed="true" data-i18n="admin.tabAccess">Felhasználók és megbízások</button>
+      <button type="button" class="chip" data-ful="labor" aria-pressed="false" data-i18n="tart.title">Speciális laborok normáltartománya</button>
+    </div>
+    <p class="hint" id="adminIntro" data-i18n="admin.intro"></p>
     <div id="adminTest"></div>
   </div>
 </div>

@@ -21,6 +21,7 @@ import type { Registry } from "../registry.ts";
 import { recompute } from "../derive/engine.ts";
 import { resolve } from "../derive/resolve.ts";
 import { referenciaKontextus, type ReferenciaKontextus } from "../ui/meres.ts";
+import { korhaziOlvasat, type HelyiTartomanyok } from "../lab/korhazi.ts";
 import { deltaCheck, type DeltaEredmeny, type DeltaKeszlet } from "./delta.ts";
 
 export interface IdosorPont {
@@ -29,6 +30,8 @@ export interface IdosorPont {
   provenance: Provenance;
   /** Az AKKORI helyzethez tartozó referenciasáv. `null`: nincs vagy nem tudható. */
   sav: { low: number | null; high: number | null; kontextus: string } | null;
+  /** Ha a sáv a kórházé: melyik reagensé, és jóváhagyta-e laborszakorvos. */
+  korhazi: { korhaz: string; reagens: string; jovahagyva: boolean } | null;
 }
 
 export interface Idosor {
@@ -39,11 +42,16 @@ export interface Idosor {
   pontok: IdosorPont[];
   /** Hány egymást követő érték emelkedik vagy csökken a legutolsóig, azt is beleszámolva. */
   palya: { irany: "emelkedo" | "csokkeno"; db: number } | null;
-  /** A referenciasáv hitelesítési szintje, ha van sáv. */
+  /** Az IRODALMI referenciasáv hitelesítési szintje, ha van ilyen pont. */
   verification: "primary" | "secondary" | "assumed" | null;
   /** Hány értéket hagytunk ki, mert más mértékegységben áll. */
   kihagyva: number;
   delta: DeltaEredmeny | null;
+  /**
+   * Két mérés között reagenst váltott a labor: az ugrás lehet módszertani is.
+   * Csak kórházi tartománnyal fedett pontokból tudható.
+   */
+  reagensValtas: boolean;
 }
 
 /** Ennyi egymást követő, egy irányba mozgó értéktől nevezzük pályának. */
@@ -114,6 +122,7 @@ function palyaja(pontok: IdosorPont[]): Idosor["palya"] {
 /** Minden mérés, amiből legalább két időpont van; a delta-jelzéses előre kerül. */
 export function idosorok(
   reg: Registry, state: CaseState, delta: DeltaKeszlet | null, lang: Lang = "hu",
+  helyi: HelyiTartomanyok | null = null,
 ): Idosor[] {
   const kontextusok = new Map<string, ReferenciaKontextus | null>();
   const kontextus = (t: string) => {
@@ -128,19 +137,29 @@ export function idosorok(
     const ertekek = egyIdopontraEgy(azonosEgyseg);
     if (ertekek.length < 2) continue;
     const pontok = ertekek.map((v): IdosorPont => {
-      const k = d.reference ? kontextus(v.t) : null;
-      const r = k ? d.reference!.ranges.find((x) => x.context === k) : undefined;
+      const sajat = helyi?.(d.id, v.t) ?? null;
+      const k = d.reference || sajat ? kontextus(v.t) : null;
+      const o = sajat && korhaziOlvasat(reg, akkoriAllapot(reg, state, v.t), helyi, d.id, v.value as number, v.t, k);
+      const pont = { t: v.t, value: v.value as number, provenance: v.provenance };
+      if (o && !("miertNem" in o)) {
+        // Több szóba jövő sávból egyet kirajzolni választás volna; ilyenkor nincs sáv.
+        const egy = o.savok.length === 1 ? o.savok[0] : null;
+        return { ...pont, sav: egy && { low: egy.low, high: egy.high, kontextus: egy.kontextus },
+          korhazi: { korhaz: o.korhaz, reagens: o.tartomany.reagens, jovahagyva: o.tartomany.jovahagyta !== null } };
+      }
+      const r = k ? d.reference?.ranges.find((x) => x.context === k) : undefined;
       return {
-        t: v.t, value: v.value as number, provenance: v.provenance,
+        ...pont, korhazi: null,
         sav: r ? { low: r.low ?? null, high: r.high ?? null, kontextus: r.context } : null,
       };
     });
     out.push({
       id: d.id, label: d.label[lang] ?? d.label.hu ?? d.id, unit: d.unit ?? null,
       pontok, palya: palyaja(pontok),
-      verification: pontok.some((p) => p.sav) ? d.reference!.verification : null,
+      verification: pontok.some((p) => p.sav && !p.korhazi) ? d.reference!.verification : null,
       kihagyva: szamok.length - azonosEgyseg.length,
       delta: delta ? deltaCheck(reg, state, delta, d.id, pontok) : null,
+      reagensValtas: new Set(pontok.flatMap((p) => p.korhazi ? [p.korhazi.reagens] : [])).size > 1,
     });
   }
   const elore = (s: Idosor) => (s.delta?.allapot === "kivul" ? 0 : s.palya ? 1 : 2);

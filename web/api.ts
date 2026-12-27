@@ -15,6 +15,7 @@ import { panaszJelzesek, type PanaszJelzes, type PanaszSzabalyok } from "../core
 import { idosorok, idosoros, type Idosor } from "../core/idosor/idosor.ts";
 import { meresiGyanuk, type MeresiGyanu } from "../core/idosor/gyanu.ts";
 import { ellentmondoEredmenyek, type DeltaKeszlet, type EllentmondoEredmeny } from "../core/idosor/delta.ts";
+import type { HelyiTartomanyok } from "../core/lab/korhazi.ts";
 import { atvett, nyitottJavaslatok } from "../core/nyilvantartas/atvitel.ts";
 import { munkalista, type Munkalista } from "../core/munkalista/munkalista.ts";
 import { recompute, resolve, rosterOf, setValue, suggestPrefills } from "../core/derive/engine.ts";
@@ -46,6 +47,8 @@ export interface PanaszKeszlet {
   dict: ComplaintDict;
   szabalyok: PanaszSzabalyok;
   delta?: DeltaKeszlet;
+  /** A kórház saját labortartományai, már az esethez kötve (`esetKeszlet`). */
+  helyi?: HelyiTartomanyok;
 }
 
 export interface CaseView {
@@ -91,13 +94,13 @@ export interface CaseView {
    * mérni” állapot is itt van — a hallgatás nem megnyugtatás.
    */
   meresek: Array<Pick<MeresErtekeles,
-    "id" | "allapot" | "value" | "unit" | "sav" | "kontextus" | "verification" | "miert">>;
+    "id" | "allapot" | "value" | "unit" | "sav" | "hatar" | "kontextus" | "verification" | "korhazi" | "miert">>;
 }
 
 /** Az esetek közötti lista ennyit kér egy esetből; a teljes nézet is ebből épül. */
 export function esetMunka(reg: Registry, state: CaseState, lang: "hu" | "en", panasz: PanaszKeszlet | null) {
   const jelzesek = panasz ? panaszJelzesek(reg, panasz.dict, panasz.szabalyok, state, lang) : [];
-  const sorok = idosorok(reg, state, panasz?.delta ?? null, lang);
+  const sorok = idosorok(reg, state, panasz?.delta ?? null, lang, panasz?.helyi ?? null);
   const ellentmondok = panasz?.delta ? ellentmondoEredmenyek(reg, state, panasz.delta, lang) : [];
   return {
     jelzesek, ellentmondok, idosorok: sorok, gyanuk: meresiGyanuk(reg, state, sorok),
@@ -159,9 +162,9 @@ export function caseView(
         id: s.id, value: s.value, note: s.note, sourceRef: s.sourceRef })),
     ],
     calc,
-    meresek: meresek(reg, state, lang).map((m) => ({
-      id: m.id, allapot: m.allapot, value: m.value, unit: m.unit, sav: m.sav,
-      kontextus: m.kontextus, verification: m.verification, miert: m.miert,
+    meresek: meresek(reg, state, lang, panasz?.helyi ?? null).map((m) => ({
+      id: m.id, allapot: m.allapot, value: m.value, unit: m.unit, sav: m.sav, hatar: m.hatar,
+      kontextus: m.kontextus, verification: m.verification, korhazi: m.korhazi, miert: m.miert,
     })),
   };
 }

@@ -7,6 +7,9 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { loadRegistry } from "../core/load.ts";
+import { loadComplaints } from "../core/complaints/registry.ts";
+import { loadPanaszSzabalyok } from "../core/complaints/jelzesek.ts";
+import { loadDeltaKeszlet } from "../core/idosor/delta.ts";
 import { setValue } from "../core/derive/engine.ts";
 import type { CaseState } from "../core/types.ts";
 import { memorySink, type AuditEvent } from "../core/log/types.ts";
@@ -23,6 +26,11 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "registry");
 const reg = loadRegistry(join(ROOT, "variables"));
 const sz = loadElozmenySzabalyok(join(ROOT, "eeszt/elozmeny-szabalyok.json"));
 const mintak = loadMintak(join(ROOT, "eeszt/elozmeny-mintak.json"));
+const panasz = {
+  dict: loadComplaints(join(ROOT, "complaints")),
+  szabalyok: loadPanaszSzabalyok(join(ROOT, "panaszjelzes/szabalyok.json")),
+  delta: loadDeltaKeszlet(join(ROOT, "labor/delta-check.json")),
+};
 const NOW = "2026-12-27T09:00:00.000Z";
 const napja = (n: number) => new Date(Date.parse(NOW) - n * 86_400_000).toISOString();
 
@@ -161,7 +169,7 @@ async function vilag(azonositok: Record<string, string> = { "patient.taj": TAJ, 
   const store = new SecureCaseStore({ archive: new MemoryArchive(), sink, now: () => NOW,
     relations: ["anna", "apolo"].map((actor) => ({ actor, caseId: "e1", from: "2026-01-01T00:00:00.000Z", until: null, why: "teszt" })),
     keys: { dek: (id) => ({ dek: Buffer.alloc(32, 1), key: { keyId: id, kekId: "k", state: "active", createdAt: NOW } }) } });
-  const k = { reg, store, sink, panasz: null, nyil: { eset: () => null, esetek: () => [] } } as unknown as EsetKornyezet;
+  const k = { reg, store, sink, panasz, auth: { helyek: [] }, tartomanyok: () => [], nyil: { eset: () => null, esetek: () => [] } } as unknown as EsetKornyezet;
   const e: ElozmenyKornyezet = { szabalyok: sz, kapuk: [], csatlakozhato: { csatlakozhato: false, zart: [], miert: "" },
     szintetikusUzem: true, minta: new MintaForras(mintak), eles: null };
   const anna: Who = { actor: "anna", roles: ["clinician"] };
