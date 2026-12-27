@@ -45,7 +45,7 @@ import type { CaseState, I18n, Lang, VariableDef } from "../types.ts";
 import type { Registry } from "../registry.ts";
 import { resolve } from "../derive/resolve.ts";
 import { contextOf } from "../lab/reference.ts";
-import { korhaziOlvasat, savSzoveg, type HelyiTartomanyok } from "../lab/korhazi.ts";
+import { fazisKerdes, korhaziOlvasat, savSzoveg, type FazisAdat, type HelyiTartomanyok } from "../lab/korhazi.ts";
 
 export type MeresAllapot =
   /** A `domain.critical` határon kívül — azonnali klinikai jelzés. */
@@ -91,6 +91,8 @@ export interface MeresErtekeles {
   sav: { low: number | null; high: number | null; fajta: "referencia" | "kritikus" } | null;
   /** Ha a kórház saját tartományából dolgoztunk: melyik reagensé, és jóváhagyta-e laborszakorvos. */
   korhazi: { korhaz: string; reagens: string; jovahagyva: boolean } | null;
+  /** Ha a kórház fázisonként adott tartományt: mit tudunk a ciklusról a minta napján. */
+  fazis: FazisAdat | null;
 }
 
 const L = (x: I18n | undefined, lang: Lang): string | null =>
@@ -226,6 +228,7 @@ export function ertekelMeres(
     verification: null as MeresErtekeles["verification"], kontextus: null as string | null,
     source: null as string | null,
     sav: null as MeresErtekeles["sav"], korhazi: null as MeresErtekeles["korhazi"],
+    fazis: null as MeresErtekeles["fazis"],
   };
 
   const r = resolve(reg, state, primary);
@@ -270,7 +273,9 @@ export function ertekelMeres(
 
   // 2. A KÓRHÁZ SAJÁT TARTOMÁNYA, a használt reagens szerint. Ha van, ez az
   //    irányadó. Ha erre a mérésre nem alkalmazható, az ok az olvasatba kerül.
-  const k = korhaziOlvasat(reg, state, helyi, primary, v, r.t ?? state.ctx.now, referenciaKontextus(reg, state));
+  const mikor = r.t ?? state.ctx.now, helyzet = referenciaKontextus(reg, state);
+  const k = korhaziOlvasat(reg, state, helyi, primary, v, mikor, helyzet);
+  be.fazis = fazisKerdes(state, helyi, primary, mikor, helyzet);
   if (k && !("miertNem" in k)) {
     const { tartomany: x, savok, olvasat } = k;
     const egy = savok.length === 1 ? savok[0] : null;
@@ -285,7 +290,7 @@ export function ertekelMeres(
         `${x.reagens}) szerint ` +
         (olvasat === null
           ? `nem dönthető el, mert több sáv is szóba jön, és eltérnek: ${sav}. ` +
-            `A ciklusfázist vagy az életkort kell hozzá tudni.`
+            `Ok: ${k.hianyzik.join(", ")}.`
           : `${olvasat === "benne" ? "belül" : "KÍVÜL"} (${sav}).`) +
         (x.jovahagyta
           ? ` Jóváhagyta: ${x.jovahagyta.nev}.`

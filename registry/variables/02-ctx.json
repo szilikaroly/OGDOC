@@ -90,6 +90,40 @@
     }
   },
   {
+    "id": "ctx.cyclePhase",
+    "version": 1,
+    "status": "active",
+    "label": {
+      "hu": "Ciklusfázis a mintavétel napján",
+      "en": "Cycle phase on the day of sampling"
+    },
+    "module": "ctx",
+    "datatype": "coded",
+    "valueSet": [
+      { "code": "follicularis", "label_hu": "Follicularis fázis", "label_en": "Follicular phase" },
+      { "code": "ovulacios", "label_hu": "Ovuláció", "label_en": "Ovulation" },
+      { "code": "lutealis", "label_hu": "Lutealis fázis", "label_en": "Luteal phase" },
+      { "code": "postmenopauza", "label_hu": "Postmenopauza", "label_en": "Postmenopause" },
+      { "code": "indeterminate", "label_hu": "Nem besorolható (hormonkezelés, vérzéskimaradás, rendszertelen ciklus)", "label_en": "Cannot be classified (hormone treatment, amenorrhoea, irregular cycle)" },
+      { "code": "unk", "label_hu": "Nem ismert", "label_en": "Not known", "flags": ["unknown"] }
+    ],
+    "cardinality": "series",
+    "validity": { "ambulatory": "P1D", "labour": "P1D" },
+    "provenanceAllowed": ["clinician"],
+    "documentation": {
+      "definition": {
+        "hu": "A menstruációs ciklus szakasza azon a napon, amikor a hormonvizsgálathoz a vért levették.",
+        "en": "The phase of the menstrual cycle on the day the blood for the hormone test was taken."
+      },
+      "whyItMatters": {
+        "hu": "Az FSH, az LH és az ösztradiol normáltartománya fázisonként más. Fázis nélkül ugyanaz az érték egyszerre lehet normális és kóros."
+      },
+      "pitfalls": {
+        "hu": "A bejegyzés arra a napra érvényes, amelyikre szól, ezért minden mintavételhez külön kell. A postmenopauza kivétel: az a későbbi mintákra is érvényes, amíg mást nem rögzítenek. A rendszer a fázist nem számolja ki az utolsó menstruációból, csak a ciklusnapot írja mellé."
+      }
+    }
+  },
+  {
     "id": "ctx.consentState",
     "version": 1,
     "status": "active",

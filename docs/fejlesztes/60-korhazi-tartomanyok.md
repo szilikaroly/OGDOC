@@ -19,6 +19,20 @@ meg az admin felületen: **Admin › Speciális laborok normáltartománya**.
 | Téves bejegyzés? | Visszavonás indokkal. Nem törlődik, és újra az előző érvényes. |
 | Több sáv jön szóba? | Ismeretlen kornál vagy ciklusfázisnál csak akkor van olvasat, ha mindegyik ugyanazt mondja. A sávok mind látszanak. |
 
+## Ciklusfázis
+
+Az FSH, az LH és az ösztradiol tartománya fázisonként más. Ha a kórház így adta
+meg, a mérés alatt megjelenik a fázisválasztó (`ctx.cyclePhase`).
+
+- A bejegyzés a **minta napjára** szól (budapesti naptári nap), nem a rögzítésére.
+  Régebbi mintáé az Idősor táblázatában adható meg.
+- A **postmenopauza** a későbbi mintákra is érvényes, amíg mást nem rögzítenek.
+  A korábbiakra nem.
+- A **nem besorolható** (hormonkezelés, vérzéskimaradás, rendszertelen ciklus)
+  és a **nem ismert** válasznál minden sáv szóba jön, mint bejegyzés nélkül.
+- Ha az utolsó két minta más fázisból való, a trend ezt kiírja: a különbség
+  élettani is lehet. A hirtelen változás jelzése ettől megmarad.
+
 ## Amit a rögzítés ellenőriz
 
 A reagens, a forrás és a kezdőnap kötelező. A mértékegységet a rögzítő külön
@@ -31,7 +45,8 @@ határ fejlesztői választás, nem klinikai küszöb.
 
 - **A jóváhagyás nem aláírás.** Az admin bejegyzi a laborszakorvos nevét. A
   regiszter hitelesítési kapuit ez nem nyitja meg (l. 45).
-- **A ciklusfázist** a rendszer nem ismeri, nincs rá változó.
+- **A ciklusfázist nem számolja ki.** Az utolsó menstruációból csak a ciklusnapot
+  írja a választó mellé; a fázisról a klinikus dönt.
 - **A „speciális” lista** a `registry/labor/delta-check.json` csoportja, aláíratlan
   javaslat. Rutin laborhoz a felületen nem adható meg tartomány.
 - **Az epikrízis** a kórházi tartományt a `helyi` beállításból veszi; a weben ma

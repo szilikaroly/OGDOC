@@ -275,6 +275,12 @@ export const UI: Record<string, I18n> = {
   "tart.fazis.follicularis": { hu: "follicularis fázis", en: "follicular phase" },
   "tart.fazis.ovulacios": { hu: "ovuláció", en: "ovulation" },
   "tart.fazis.lutealis":  { hu: "lutealis fázis", en: "luteal phase" },
+  "fazis.kerdes":         { hu: "Ciklusfázis a mintavétel napján ({t})", en: "Cycle phase on the day of sampling ({t})" },
+  "fazis.ciklusnap":      { hu: "{n}. ciklusnap", en: "cycle day {n}" },
+  "fazis.valtas": {
+    hu: "Az utolsó két minta más ciklusfázisból való, a különbség élettani is lehet.",
+    en: "The last two samples are from different cycle phases; the difference may be physiological.",
+  },
   "tart.fazis.postmenopauza": { hu: "postmenopauza", en: "postmenopause" },
 
   "admin.users":          { hu: "Felhasználók", en: "Users" },

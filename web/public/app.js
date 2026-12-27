@@ -798,8 +798,30 @@ function skalaPozicio(v, low, high) {
 /** Melyik reagens tartománya szerint olvastuk az értéket. */
 const korhaziForras = (k) => T("meres.korhazi", { r: k.reagens }) + (k.jovahagyva ? "" : ` · ${T("tart.notApproved")}`);
 
+/**
+ * A ciklusfázis ott kérdezhető, ahol az olvasat múlik rajta, és a minta idejére
+ * rögzül, nem a mostanira. A `mezo` az a doboz, ahová az elutasítás oka kerül.
+ */
+function fazisValaszto(fazis, mezo, tablaban = false) {
+  const f = FIELD_BY_ID.get("ctx.cyclePhase");
+  if (!f) return null;
+  const l = document.createElement("label");
+  l.className = "fazis";
+  const el = control(f), kerdes = T("fazis.kerdes", { t: nap(fazis.t) });
+  // A táblázatban a fejléc és a sor már kimondja, miről van szó.
+  if (tablaban) el.setAttribute("aria-label", kerdes);
+  else l.append(kerdes + " ");
+  el.value = fazis.kod ?? "";
+  el.addEventListener("change", async () => {
+    if (!el.value || !await ment(f, el.value, mezo, null, fazis.t)) el.value = fazis.kod ?? "";
+  });
+  l.append(el);
+  if (fazis.ciklusnap != null) elem(l, "span", "", T("fazis.ciklusnap", { n: fazis.ciklusnap }));
+  return l;
+}
+
 function skalak(view) {
-  for (const el of $$(".skala")) el.remove();
+  for (const el of $$(".skala, .field > .fazis")) el.remove();
   for (const m of view.meresek ?? []) {
     const row = document.querySelector(`.field[data-id="${CSS.escape(m.id)}"]`);
     if (!row || m.value == null) continue;
@@ -838,6 +860,7 @@ function skalak(view) {
       sk.append(felirat);
     }
     row.append(sk);
+    if (m.fazis) row.append(fazisValaszto(m.fazis, row) ?? "");
   }
 }
 
@@ -1108,12 +1131,14 @@ function idosorTabla(s) {
   const t = document.createElement("table");
   const sor = (cellak, nev) => {
     const tr = t.insertRow();
-    for (const c of cellak) { const e = document.createElement(nev); e.textContent = c; tr.append(e); }
+    for (const c of cellak) { const e = document.createElement(nev); e.append(c); tr.append(e); }
   };
-  sor([T("idosor.when"), T("idosor.value"), T("idosor.band")], "th");
+  const fazisos = s.pontok.some((p) => p.fazis);
+  sor([T("idosor.when"), T("idosor.value"), T("idosor.band"), ...(fazisos ? [T("tart.phase")] : [])], "th");
   for (const p of [...s.pontok].reverse()) {
     sor([mikor(p.t), szam(p.value) + (p.provenance === "patient" ? ` (${T("idosor.patient")})` : ""),
-      p.sav ? `${p.sav.low == null ? "" : szam(p.sav.low)}–${p.sav.high == null ? "" : szam(p.sav.high)}` : "?"], "td");
+      p.sav ? `${p.sav.low == null ? "" : szam(p.sav.low)}–${p.sav.high == null ? "" : szam(p.sav.high)}` : "?",
+      ...(fazisos ? [(p.fazis && fazisValaszto(p.fazis, d, true)) ?? ""] : [])], "td");
   }
   d.append(o, t);
   return d;
@@ -1168,6 +1193,7 @@ function idosorKiir(view) {
     const korhazi = new Set(s.pontok.flatMap((p) => (p.korhazi ? [korhaziForras(p.korhazi)] : [])));
     for (const k of korhazi) resz("src", k);
     if (s.reagensValtas) resz("t", T("idosor.reagentChange"));
+    if (s.fazisValtas) resz("t", T("fazis.valtas"));
     if (s.kihagyva) resz("src", T("idosor.skipped", { n: s.kihagyva }));
     const t = resz("tabla", idosorTabla(s)).firstChild;
     t.open = nyitva.has(s.id);
