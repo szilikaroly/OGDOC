@@ -12,6 +12,8 @@
  * helye. Most van: a regiszterben.
  */
 
+import { laborAdmin } from "./labor-admin.js";
+
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 
@@ -792,13 +794,16 @@ function skalaPozicio(v, low, high) {
   return Math.min(0.985, Math.max(0.015, p));
 }
 
+/** Melyik reagens tartománya szerint olvastuk az értéket. */
+const korhaziForras = (k) => T("meres.korhazi", { r: k.reagens }) + (k.jovahagyva ? "" : ` · ${T("tart.notApproved")}`);
+
 function skalak(view) {
   for (const el of $$(".skala")) el.remove();
   for (const m of view.meresek ?? []) {
     const row = document.querySelector(`.field[data-id="${CSS.escape(m.id)}"]`);
     if (!row || m.value == null) continue;
     const sk = document.createElement("div");
-    sk.className = "skala " + m.allapot;
+    sk.className = "skala " + m.allapot + (m.korhazi ? " korhazi" : "");
     sk.title = m.miert;
     if (m.sav) {
       const p = skalaPozicio(m.value, m.sav.low, m.sav.high);
@@ -819,14 +824,16 @@ function skalak(view) {
       felirat.className = "skala-felirat";
       const hatar = `${m.sav.low ?? "−∞"}–${m.sav.high ?? "∞"}`;
       felirat.textContent = `${m.value}${m.unit ? " " + m.unit : ""} · ${hatar} · ` +
-        (m.sav.fajta === "referencia" ? T("meres.referencia") : T("meres.kritikusSav")) +
+        (m.korhazi ? korhaziForras(m.korhazi)
+          : m.sav.fajta === "referencia" ? T("meres.referencia") : T("meres.kritikusSav")) +
         (m.kontextus ? ` · ${m.kontextus}` : "") +
         (m.verification && m.verification !== "primary" ? ` · ${m.verification}` : "");
       sk.append(felirat);
     } else {
       const felirat = document.createElement("span");
       felirat.className = "skala-felirat";
-      felirat.textContent = `${m.value}${m.unit ? " " + m.unit : ""} · ${T("meres." + m.allapot)}`;
+      felirat.textContent = `${m.value}${m.unit ? " " + m.unit : ""} · ${T("meres." + m.allapot)}` +
+        (m.korhazi ? ` · ${m.hatar} · ${korhaziForras(m.korhazi)}` : "");
       sk.append(felirat);
     }
     row.append(sk);
@@ -1157,6 +1164,9 @@ function idosorKiir(view) {
       if (dc.alairatlan) resz("src", T("jelzes.alairatlan") + (dc.forras ? ` · ${T("jelzes.osszevetendo")} ${dc.forras}` : ""));
     } else if (dc && dc.nap > dc.maxNap) resz("src", T("delta.old", { n: dc.maxNap }));
     if (s.verification && s.verification !== "primary") resz("src", T("idosor.unchecked"));
+    const korhazi = new Set(s.pontok.flatMap((p) => (p.korhazi ? [korhaziForras(p.korhazi)] : [])));
+    for (const k of korhazi) resz("src", k);
+    if (s.reagensValtas) resz("t", T("idosor.reagentChange"));
     if (s.kihagyva) resz("src", T("idosor.skipped", { n: s.kihagyva }));
     const t = resz("tabla", idosorTabla(s)).firstChild;
     t.open = nyitva.has(s.id);
@@ -1628,7 +1638,17 @@ async function adminPost(path, adat) {
 }
 async function adminNyit() { $("#adminTakaro").hidden = false; await adminRajzol(); }
 
+let ADMIN_FUL = "jog";
+for (const g of $$("#adminFulek [data-ful]")) g.addEventListener("click", () => { ADMIN_FUL = g.dataset.ful; adminRajzol(); });
+
 async function adminRajzol() {
+  for (const g of $$("#adminFulek [data-ful]")) g.setAttribute("aria-pressed", String(g.dataset.ful === ADMIN_FUL));
+  $("#adminIntro").hidden = ADMIN_FUL !== "jog";
+  if (ADMIN_FUL === "labor") {
+    try { await laborAdmin($("#adminTest"), { api, adminPost, T, esc, lang: I18N.lang }); }
+    catch (e) { $("#adminTest").innerHTML = `<p class="uzenet uzenet-tilt">${esc(e.message)}</p>`; }
+    return;
+  }
   let d;
   try { d = await api("/api/admin/attekintes"); }
   catch (e) { $("#adminTest").innerHTML = `<p class="uzenet uzenet-tilt">${esc(e.message)}</p>`; return; }

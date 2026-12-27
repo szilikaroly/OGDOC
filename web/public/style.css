@@ -336,6 +336,10 @@ main {
 .skala.nincsKuszob .skala-felirat, .skala.nemErtekelheto .skala-felirat { color: var(--halvany); }
 .skala.nincsKuszob, .skala.nemErtekelheto { height: 1.25rem; }
 .skala.nincsKuszob .skala-felirat, .skala.nemErtekelheto .skala-felirat { top: .1rem; }
+/* A kórházi tartomány felirata nem vágható le: a reagens és a hiányzó jóváhagyás a végén áll. */
+.skala.korhazi { height: auto; }
+.skala.korhazi .skala-felirat { position: static; display: block; white-space: normal; padding-top: 1.05rem; }
+.skala.korhazi.nemErtekelheto .skala-felirat { padding-top: .1rem; }
 
 /* ── MODULOK ──────────────────────────────────────────────────────────── */
 .effort { font-size: .86rem; color: var(--halvany); margin: 0 0 .9rem; }
@@ -460,6 +464,17 @@ pre { white-space: pre-wrap; font: .8rem/1.5 var(--mono); margin: 0; max-height:
 .jel.el { color: var(--ok); border-color: var(--ok); }
 .jel.lejart { color: var(--halvany); }
 .jel.nyitott { color: var(--watch); border-color: var(--watch); }
+
+/* ── Admin: kórházi labortartományok ──────────────────────────────────── */
+.tart-korhaz { display: grid; gap: .2rem; font-size: .8rem; color: var(--halvany); margin: .6rem 0; max-width: 34rem; }
+.tart-bejegyzes { display: grid; gap: .15rem; justify-items: start; padding: .1rem 0 .4rem; }
+.tart-bejegyzes .szam { font-variant-numeric: tabular-nums; }
+.tart-kerdes { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; }
+.tart-kerdes label { display: grid; gap: .2rem; font-size: .8rem; color: var(--halvany); }
+.admin .tart button[data-uj] { white-space: nowrap; }
+.admin .tart-savok { margin: 0; }
+.admin .tart-savok input { width: 5.5rem; }
+.admin fieldset .sorban { display: flex; font-size: .86rem; color: var(--tinta); }
 
 /* ── NYOMTATÁS ────────────────────────────────────────────────────────── */
 @media print {
