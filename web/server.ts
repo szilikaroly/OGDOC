@@ -60,7 +60,7 @@ import {
   visszavonasElonezet, nyugtaz,
 } from "./tarolo-api.ts";
 import {
-  betegTorles, esetIr, esetLista, esetOlvas, FajlNyilvantartas, felvetel, helyLista, mozgat,
+  betegTorles, EgeszFajl, esetIr, esetKeszlet, esetLista, esetOlvas, FajlNyilvantartas, felvetel, helyLista, mozgat,
   type EsetKornyezet,
 } from "./esetek-api.ts";
 import { Nyilvantartas } from "../core/nyilvantartas/nyilvantartas.ts";
@@ -69,6 +69,10 @@ import {
   jelszocsere, jelszoVisszaallitas, kapuAllapot, kilepes, megbizasAd,
   megbizasVisszavon, sutibol, sutitKuld, ujFelhasznalo,
 } from "./auth-api.ts";
+import {
+  tartomanyJovahagy, tartomanyLista, tartomanyUj, tartomanyVisszavon, type TartomanyKornyezet,
+} from "./tartomany-api.ts";
+import type { Tartomany } from "../core/lab/korhazi.ts";
 import { kapu, indulhat } from "../core/auth/kapu.ts";
 import { loadSzolgaltatok } from "../core/auth/szolgaltato.ts";
 import { loadTar } from "../core/auth/felhasznalo.ts";
@@ -182,7 +186,15 @@ const store = new SecureCaseStore({
   horgony: new FileHorgonyTar(join(DATA, "horgony")),
 });
 
+/* ── KÓRHÁZI LABORTARTOMÁNYOK ───────────────────────────────────────── */
+
+const TARTOMANY: TartomanyKornyezet = {
+  reg, helyek: AUTH.helyek, delta: PANASZ.delta,
+  tar: new EgeszFajl<Tartomany[]>(join(DATA, "labor-tartomanyok.json")),
+};
+
 const KORNYEZET: EsetKornyezet = { reg, store, nyil, auth: AUTH, sink, panasz: PANASZ, kapcsolatok,
+  tartomanyok: () => TARTOMANY.tar.load() ?? [],
   atvitel: loadAtvitel(join(ROOT, "registry", "nyilvantartas", "atvitel.json")) };
 
 const MIME: Record<string, string> = {
@@ -355,6 +367,10 @@ const server = createServer(async (req, res) => {
       const b = req.method === "POST" ? await body(req) as Record<string, unknown> : {};
       const v =
         path === "/api/admin/attekintes" ? adminAttekintes(AUTH, z, MOST())
+        : path === "/api/admin/tartomanyok" ? tartomanyLista(TARTOMANY, z, lang, MOST())
+        : path === "/api/admin/tartomany" ? tartomanyUj(TARTOMANY, z, b, MOST())
+        : path === "/api/admin/tartomany/jovahagyas" ? tartomanyJovahagy(TARTOMANY, z, b, MOST())
+        : path === "/api/admin/tartomany/visszavonas" ? tartomanyVisszavon(TARTOMANY, z, b, MOST())
         : path === "/api/admin/felhasznalo" ? ujFelhasznalo(AUTH, z, b, MOST())
         : path === "/api/admin/felhasznalo/allapot" ? felhasznaloAllapot(AUTH, z, b, MOST())
         : path === "/api/admin/felhasznalo/jelszo" ? jelszoVisszaallitas(AUTH, z, b, MOST())
@@ -421,7 +437,7 @@ const server = createServer(async (req, res) => {
       const b = await body(req) as { eset?: unknown; kulcs?: unknown };
       if (typeof b.eset !== "string" || !b.eset) return json(res, 400, NINCS_ESET);
       if (typeof b.kulcs !== "string") return json(res, 400, { error: "hiányzó kulcs" });
-      const r = await nyugtaz(reg, store, b.eset, s.who, b.kulcs, s.actor.nev, lang, MOST(), PANASZ,
+      const r = await nyugtaz(reg, store, b.eset, s.who, b.kulcs, s.actor.nev, lang, MOST(), esetKeszlet(KORNYEZET, b.eset),
         nyil.eset(b.eset)?.beteg ?? null);
       if (r.ok) return json(res, 200, { ok: true, ...r.body });
       return json(res, r.status, { ok: false, error: r.error, ...("kind" in r ? { kind: r.kind } : {}) });

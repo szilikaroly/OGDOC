@@ -45,6 +45,7 @@ import type { CaseState, I18n, Lang, VariableDef } from "../types.ts";
 import type { Registry } from "../registry.ts";
 import { resolve } from "../derive/resolve.ts";
 import { contextOf } from "../lab/reference.ts";
+import { korhaziOlvasat, savSzoveg, type HelyiTartomanyok } from "../lab/korhazi.ts";
 
 export type MeresAllapot =
   /** A `domain.critical` határon kívül — azonnali klinikai jelzés. */
@@ -88,6 +89,8 @@ export interface MeresErtekeles {
    * ugyanúgy. `null`, ha nincs mihez mérni.
    */
   sav: { low: number | null; high: number | null; fajta: "referencia" | "kritikus" } | null;
+  /** Ha a kórház saját tartományából dolgoztunk: melyik reagensé, és jóváhagyta-e laborszakorvos. */
+  korhazi: { korhaz: string; reagens: string; jovahagyva: boolean } | null;
 }
 
 const L = (x: I18n | undefined, lang: Lang): string | null =>
@@ -211,6 +214,7 @@ export function kritikusHatar(
  */
 export function ertekelMeres(
   reg: Registry, state: CaseState, id: string, lang: Lang = "hu",
+  helyi: HelyiTartomanyok | null = null,
 ): MeresErtekeles {
   const primary = reg.resolvePrimary(id);
   const d = reg.get(primary)!;
@@ -221,7 +225,7 @@ export function ertekelMeres(
     value: null as number | null, hatar: null as string | null,
     verification: null as MeresErtekeles["verification"], kontextus: null as string | null,
     source: null as string | null,
-    sav: null as MeresErtekeles["sav"],
+    sav: null as MeresErtekeles["sav"], korhazi: null as MeresErtekeles["korhazi"],
   };
 
   const r = resolve(reg, state, primary);
@@ -264,7 +268,41 @@ export function ertekelMeres(
     };
   }
 
-  // 2. KONTEXTUSFÜGGŐ REFERENCIA.
+  // 2. A KÓRHÁZ SAJÁT TARTOMÁNYA, a használt reagens szerint. Ha van, ez az
+  //    irányadó. Ha erre a mérésre nem alkalmazható, az ok az olvasatba kerül.
+  const k = korhaziOlvasat(reg, state, helyi, primary, v, r.t ?? state.ctx.now, referenciaKontextus(reg, state));
+  if (k && !("miertNem" in k)) {
+    const { tartomany: x, savok, olvasat } = k;
+    const egy = savok.length === 1 ? savok[0] : null;
+    const sav = savok.map(savSzoveg).join(" · ") + (unit ? ` ${unit}` : "");
+    return {
+      ...be, hatar: sav, kontextus: savok[0].kontextus, source: x.forras,
+      allapot: olvasat === null ? "nemErtekelheto" : olvasat === "benne" ? "savban" : "referencianKivul",
+      sav: egy && { low: egy.low, high: egy.high, fajta: "referencia" },
+      korhazi: { korhaz: k.korhaz, reagens: x.reagens, jovahagyva: x.jovahagyta !== null },
+      miert:
+        `${label}: ${v}${unit ? " " + unit : ""} — a kórház tartománya (${k.korhaz}, ` +
+        `${x.reagens}) szerint ` +
+        (olvasat === null
+          ? `nem dönthető el, mert több sáv is szóba jön, és eltérnek: ${sav}. ` +
+            `A ciklusfázist vagy az életkort kell hozzá tudni.`
+          : `${olvasat === "benne" ? "belül" : "KÍVÜL"} (${sav}).`) +
+        (x.jovahagyta
+          ? ` Jóváhagyta: ${x.jovahagyta.nev}.`
+          : ` Laborszakorvosi jóváhagyás nincs rögzítve, ezért ez JELZÉS, nem megállapítás.`),
+    };
+  }
+  const e = irodalmi(reg, state, d, be, crit ?? null);
+  return k ? { ...e, miert: `${e.miert} ${k.miertNem}` } : e;
+}
+
+/** A megítélés kórházi tartomány nélkül: a regiszter referenciája vagy a kritikus sáv. */
+function irodalmi(
+  reg: Registry, state: CaseState, d: VariableDef,
+  be: Omit<MeresErtekeles, "allapot" | "miert"> & { value: number }, crit: [number | null, number | null] | null,
+): MeresErtekeles {
+  const { label, unit, value: v } = be;
+  // 3. KONTEXTUSFÜGGŐ REFERENCIA.
   if (!d.reference) {
     // A KRITIKUS SÁVON BELÜL ≠ NORMÁLIS. A sáv a beavatkozási küszöböt jelöli,
     // nem a referenciatartományt: egy 125-ös pulzus a [40, 130] sávon belül
@@ -383,7 +421,7 @@ export function meresTeendok(
  * ciklus a fordítottját csinálta.
  */
 export function meresek(
-  reg: Registry, state: CaseState, lang: Lang = "hu",
+  reg: Registry, state: CaseState, lang: Lang = "hu", helyi: HelyiTartomanyok | null = null,
 ): MeresErtekeles[] {
   const out: MeresErtekeles[] = [];
   for (const d of reg.all()) {
@@ -394,13 +432,13 @@ export function meresek(
     // A KÜSZÖB NÉLKÜLI MÉRÉS KORÁBBAN ITT TŰNT EL, EGY `continue`-VAL.
     // A rögzített érték sehol nem jelent meg, és a hallgatás megnyugtatásnak
     // látszott. Most megszólal — de nem talál ki küszöböt: megnevezi a hiányt.
-    if (!d.domain?.critical && !d.reference) {
+    if (!d.domain?.critical && !d.reference && !(r.state === "ok" && helyi?.(d.id, r.t ?? state.ctx.now))) {
       const label = L(d.label, lang) ?? d.id;
       const unit = d.unit ?? null;
       out.push({
         id: d.id, label, allapot: "nincsKuszob",
         value: typeof r.value === "number" ? r.value : null,
-        unit, hatar: null, verification: null, kontextus: null, source: null, sav: null,
+        unit, hatar: null, verification: null, kontextus: null, source: null, sav: null, korhazi: null,
         miert:
           `${label}: ${typeof r.value === "number" ? r.value : "?"}` +
           `${unit ? " " + unit : ""} — RÖGZÍTVE, DE NINCS MIHEZ MÉRNI. Ehhez a ` +
@@ -410,7 +448,7 @@ export function meresek(
       });
       continue;
     }
-    out.push(ertekelMeres(reg, state, d.id, lang));
+    out.push(ertekelMeres(reg, state, d.id, lang, helyi));
   }
   const rang: Record<MeresAllapot, number> = {
     kritikus: 0, referencianKivul: 1, nincsKuszob: 2, nemErtekelheto: 3, savban: 4,

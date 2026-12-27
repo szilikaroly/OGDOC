@@ -334,7 +334,7 @@ export function adminE(z: Azonositott): boolean {
   return z.szerepek.includes("admin");
 }
 
-const NEM_ADMIN = {
+export const NEM_ADMIN = {
   status: 403,
   body: { ok: false, error:
     "Ehhez rendszergazdai megbízás kell. A rendszergazda felhasználót és " +

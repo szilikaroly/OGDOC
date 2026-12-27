@@ -65,6 +65,7 @@ gyökerében van; itt az van, hogy **hogyan**, mezőnként és függvényenként
 | [`56-audit-hurok.md`](56-audit-hurok.md) | **A 17. lépés gépi fele**: a rendszer legfontosabb köre, aminek nem volt hova írnia — három `outcomeAudit` mező változó nélkül, és a kétértékű válasz, ami 75%-ot 50%-nak mutatna | nem |
 | [`57-helyi-normogram.md`](57-helyi-normogram.md) | **A 18. lépés gépi fele**: a rendszer önmagára záródása — a sávkapu, ami egy sávval elcsúszott, és a rendszeres eltolás, amitől a rendszer a saját torzításához mérné magát | nem |
 | [`58-exassist.md`](58-exassist.md) | **A 28. modul gépi fele**: a nem dokumentált vizsgálati rész nem normális vizsgálati rész — a lezárási kapu, és a bővítő réteg, ami csak hozzáadhat | nem |
+| [`60-korhazi-tartomanyok.md`](60-korhazi-tartomanyok.md) | A speciális laborok normáltartománya kórházanként, a használt reagens szerint | nem |
 
 ## Az egy szabály, ami a többit magyarázza
 
