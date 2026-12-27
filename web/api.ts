@@ -15,7 +15,7 @@ import { panaszJelzesek, type PanaszJelzes, type PanaszSzabalyok } from "../core
 import { idosorok, idosoros, type Idosor } from "../core/idosor/idosor.ts";
 import { meresiGyanuk, type MeresiGyanu } from "../core/idosor/gyanu.ts";
 import { ellentmondoEredmenyek, type DeltaKeszlet, type EllentmondoEredmeny } from "../core/idosor/delta.ts";
-import type { HelyiTartomanyok } from "../core/lab/korhazi.ts";
+import { CIKLUSFAZIS, type HelyiTartomanyok } from "../core/lab/korhazi.ts";
 import { atvett, nyitottJavaslatok } from "../core/nyilvantartas/atvitel.ts";
 import { munkalista, type Munkalista } from "../core/munkalista/munkalista.ts";
 import { recompute, resolve, rosterOf, setValue, suggestPrefills } from "../core/derive/engine.ts";
@@ -94,7 +94,7 @@ export interface CaseView {
    * mérni” állapot is itt van — a hallgatás nem megnyugtatás.
    */
   meresek: Array<Pick<MeresErtekeles,
-    "id" | "allapot" | "value" | "unit" | "sav" | "hatar" | "kontextus" | "verification" | "korhazi" | "miert">>;
+    "id" | "allapot" | "value" | "unit" | "sav" | "hatar" | "kontextus" | "verification" | "korhazi" | "fazis" | "miert">>;
 }
 
 /** Az esetek közötti lista ennyit kér egy esetből; a teljes nézet is ebből épül. */
@@ -164,7 +164,7 @@ export function caseView(
     calc,
     meresek: meresek(reg, state, lang, panasz?.helyi ?? null).map((m) => ({
       id: m.id, allapot: m.allapot, value: m.value, unit: m.unit, sav: m.sav, hatar: m.hatar,
-      kontextus: m.kontextus, verification: m.verification, korhazi: m.korhazi, miert: m.miert,
+      kontextus: m.kontextus, verification: m.verification, korhazi: m.korhazi, fazis: m.fazis, miert: m.miert,
     })),
   };
 }
@@ -175,7 +175,7 @@ export interface WriteRequest {
   provenance?: string;
   /** Példányosított mezőnél: melyik példányra. */
   scope?: string | null;
-  /** Mikor MÉRTÉK, ha nem most. Csak sorozatként mért mennyiségnél. */
+  /** Mikor MÉRTÉK, ha nem most. Csak sorozatként mért mennyiségnél és a ciklusfázisnál. */
   t?: string | null;
 }
 
@@ -188,7 +188,7 @@ export function meresIdeje(
 ): string | undefined {
   if (t == null) return undefined;
   const d = reg.get(reg.resolvePrimary(id));
-  if (!d || !idosoros(d)) throw new Error(`${id}: a mérés ideje csak sorozatként mért értéknél adható meg`);
+  if (!d || !(idosoros(d) || d.id === CIKLUSFAZIS)) throw new Error(`${id}: a mérés ideje csak sorozatként mért értéknél adható meg`);
   const ms = Date.parse(t);
   if (!Number.isFinite(ms)) throw new Error(`Értelmezhetetlen mérési időpont: ${t}`);
   if (ms > Date.parse(now)) throw new Error("A mérés ideje nem lehet a jövőben.");

@@ -72,7 +72,7 @@ kizárja a valós beteget, adatvesztést okoz, mert a klinikus máshova írja be
 ## 5. A katalógus
 
 
-**911 változó**, 46 modulban.
+**912 változó**, 46 modulban.
 
 | Jellemző | Darab | Arány |
 |---|---:|---:|
@@ -171,13 +171,14 @@ A szabad szöveges mezők aránya **5%** — a `docs/11-strukturalt-adat.md` cé
 | `compl.verbatim` | A beteg saját szavai | text | — | — | — | — | — |
 | `sym.chestPainDyspnea` | Mellkasi fájdalom vagy nehézlégzés | bool | — | — | — | — | — |
 
-### `ctx` — 20 mező
+### `ctx` — 21 mező
 
 | Azonosító | Név | Típus | Egység | Tartomány | Levezetés | Feltölti ezeket | Jelölés |
 |---|---|---|---|---|---|---|---|
 | `ctx.breastfeeding` | Szoptat | tristate | — | 3 kód | — | — | — |
 | `ctx.conception` | Fogamzás módja | coded | — | 7 kód | — | `hx.eeszt.assisted` | — |
 | `ctx.consentState` | Kutatási beleegyezés állapota | coded | — | 5 kód | — | — | `audit` |
+| `ctx.cyclePhase` | Ciklusfázis a mintavétel napján | coded | — | 6 kód | — | — | sorozat |
 | `ctx.edd` | Várható szülési időpont | date | — | — | `calc.edd.naegele` | — | — |
 | `ctx.eduLevel` | Képzettségi szint | coded | — | 4 kód | — | — | — |
 | `ctx.encounter` | Ellátási esemény típusa | coded | — | 6 kód | — | — | — |
@@ -1229,7 +1230,7 @@ A szabad szöveges mezők aránya **5%** — a `docs/11-strukturalt-adat.md` cé
 
 ## 6. Lefedettség
 
-A tervezett **~4035** változóból **911** van meg (22.6%).
+A tervezett **~4035** változóból **912** van meg (22.6%).
 Ez szándékos: a mag **helyességét** bizonyítja, nem a lefedettséget. A hiányzó
 mezők felvétele mechanikus munka, amihez a `04-modul-csontvaz.md` adja az eljárást.
 

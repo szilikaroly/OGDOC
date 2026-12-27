@@ -21,7 +21,7 @@ import type { Registry } from "../registry.ts";
 import { recompute } from "../derive/engine.ts";
 import { resolve } from "../derive/resolve.ts";
 import { referenciaKontextus, type ReferenciaKontextus } from "../ui/meres.ts";
-import { korhaziOlvasat, type HelyiTartomanyok } from "../lab/korhazi.ts";
+import { FAZISOK, fazisKerdes, korhaziOlvasat, type FazisAdat, type HelyiTartomanyok } from "../lab/korhazi.ts";
 import { deltaCheck, type DeltaEredmeny, type DeltaKeszlet } from "./delta.ts";
 
 export interface IdosorPont {
@@ -32,6 +32,8 @@ export interface IdosorPont {
   sav: { low: number | null; high: number | null; kontextus: string } | null;
   /** Ha a sáv a kórházé: melyik reagensé, és jóváhagyta-e laborszakorvos. */
   korhazi: { korhaz: string; reagens: string; jovahagyva: boolean } | null;
+  /** Ha a kórház fázisonként adott tartományt: mit tudunk a ciklusról a minta napján. */
+  fazis: FazisAdat | null;
 }
 
 export interface Idosor {
@@ -52,6 +54,8 @@ export interface Idosor {
    * Csak kórházi tartománnyal fedett pontokból tudható.
    */
   reagensValtas: boolean;
+  /** Az utolsó két minta más ciklusfázisból való: a különbség élettani is lehet. */
+  fazisValtas: boolean;
 }
 
 /** Ennyi egymást követő, egy irányba mozgó értéktől nevezzük pályának. */
@@ -119,6 +123,9 @@ function palyaja(pontok: IdosorPont[]): Idosor["palya"] {
   return db >= PALYA_MIN ? { irany: irany > 0 ? "emelkedo" : "csokkeno", db } : null;
 }
 
+const masFazis = (a: IdosorPont, b: IdosorPont) =>
+  a.fazis?.kod !== b.fazis?.kod && [a, b].every((p) => FAZISOK.some((f) => f === p.fazis?.kod));
+
 /** Minden mérés, amiből legalább két időpont van; a delta-jelzéses előre kerül. */
 export function idosorok(
   reg: Registry, state: CaseState, delta: DeltaKeszlet | null, lang: Lang = "hu",
@@ -140,7 +147,8 @@ export function idosorok(
       const sajat = helyi?.(d.id, v.t) ?? null;
       const k = d.reference || sajat ? kontextus(v.t) : null;
       const o = sajat && korhaziOlvasat(reg, akkoriAllapot(reg, state, v.t), helyi, d.id, v.value as number, v.t, k);
-      const pont = { t: v.t, value: v.value as number, provenance: v.provenance };
+      const pont = { t: v.t, value: v.value as number, provenance: v.provenance,
+        fazis: fazisKerdes(state, helyi, d.id, v.t, k) };
       if (o && !("miertNem" in o)) {
         // Több szóba jövő sávból egyet kirajzolni választás volna; ilyenkor nincs sáv.
         const egy = o.savok.length === 1 ? o.savok[0] : null;
@@ -160,6 +168,7 @@ export function idosorok(
       kihagyva: szamok.length - azonosEgyseg.length,
       delta: delta ? deltaCheck(reg, state, delta, d.id, pontok) : null,
       reagensValtas: new Set(pontok.flatMap((p) => p.korhazi ? [p.korhazi.reagens] : [])).size > 1,
+      fazisValtas: masFazis(pontok.at(-2)!, pontok.at(-1)!),
     });
   }
   const elore = (s: Idosor) => (s.delta?.allapot === "kivul" ? 0 : s.palya ? 1 : 2);

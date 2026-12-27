@@ -3,7 +3,7 @@
 > **Ez a fájl generált.** Forrása a `registry/variables/`; a
 > `node tools/gen-coverage.ts` állítja elő, és a CI ellenőrzi.
 
-**911 változó** a tervezett **~4035**-ból — **22.6%**.
+**912 változó** a tervezett **~4035**-ból — **22.6%**.
 
 A tervezett szám a `docs/modulok/` becslése: **nagyságrend, nem előrejelzés**. Arra jó,
 hogy lássuk, hol van a munka tömege — és hogy egy modul ne látsszon késznek, amíg a
@@ -12,7 +12,7 @@ felét sem tartalmazza.
 | # | Modul | Megvan | Tervezett | Haladás | |
 |---|---|---:|---:|---:|---|
 | 01 | Panaszok | 16 | 120 | 13% | `█░░░░░░░░░` |
-| 02 | Orvoshoz fordulás oka | 20 | 25 | 80% | `████████░░` |
+| 02 | Orvoshoz fordulás oka | 21 | 25 | 84% | `████████░░` |
 | 03 | Anamnézis | 103 | 230 | 45% | `████░░░░░░` |
 | 04 | Státusz | 129 | 280 | 46% | `█████░░░░░` |
 | 05 | Vizsgálatok | 224 | 520 | 43% | `████░░░░░░` |

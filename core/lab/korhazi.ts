@@ -8,7 +8,7 @@
  * A tartomány nem a regiszterbe kerül: a regiszter a vizsgálatot írja le, ami
  * minden kórházban ugyanaz. Ez a kórház saját adata, az admin felületen rögzül.
  *
- * NÉGY SZABÁLY:
+ * ÖT SZABÁLY:
  *
  *   · A TARTOMÁNY A MÉRÉS IDEJÉHEZ ÉS HELYÉHEZ TARTOZIK. Reagensváltás után a
  *     régi leletet továbbra is a régi tartományra olvassuk. Új bejegyzés új
@@ -18,6 +18,9 @@
  *   · AMI A SÁV KIVÁLASZTÁSÁHOZ HIÁNYZIK (kor, ciklusfázis), AZT NEM TALÁLJUK
  *     KI. Ha minden szóba jövő sáv ugyanazt mondja, az az olvasat; ha eltérnek,
  *     az eredmény nem értékelhető, és a sávok mind látszanak.
+ *   · A CIKLUSFÁZIST A KLINIKUS MONDJA MEG, a mintavétel napjára. Az utolsó
+ *     menstruációból csak a ciklusnapot számoljuk ki, abból fázist nem: a határ
+ *     betegenként más, és egy téves fázis hihető olvasatot adna.
  *   · A JÓVÁHAGYÁS BEJEGYZÉS, NEM ALÁÍRÁS. Az admin azt rögzíti, melyik
  *     laborszakorvos hagyta jóvá; ettől a regiszter hitelesítési kapui nem
  *     nyílnak ki.
@@ -34,10 +37,12 @@ export const KORHAZ_FAJTAK: readonly HelyFajta[] = ["klinika", "intezmeny", "int
 
 export const FAZISOK = ["follicularis", "ovulacios", "lutealis", "postmenopauza"] as const;
 
+export type Fazis = (typeof FAZISOK)[number];
+
 export interface KorhaziSav {
   kontextus: ReferenciaKontextus;
   /** Csak nem terhes sávnál. Hiánya: a ciklustól független. */
-  fazis?: (typeof FAZISOK)[number];
+  fazis?: Fazis;
   /** Betöltött életévek, mindkét vége beleértve. Hiánya: nyitott. */
   korTol?: number;
   korIg?: number;
@@ -108,9 +113,48 @@ export function helyiTartomanyok(
   };
 }
 
+/* ── CIKLUSFÁZIS ─────────────────────────────────────────────────────── */
+
+export const CIKLUSFAZIS = "ctx.cyclePhase";
+
+const NAPTAR = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Budapest" });
+/** A budapesti naptári nap: az éjfél utáni minta már a következő ciklusnapé. */
+const napja = (t: string) => NAPTAR.format(new Date(t));
+
+export interface FazisAdat {
+  /** A minta ideje; erre az időpontra kell rögzíteni a fázist. */
+  t: string;
+  /** A rögzített kód, a „nem besorolható” is. `null`: erre a napra nincs bejegyzés. */
+  kod: string | null;
+  /** Hányadik nap az utolsó menstruáció első napjától (az az 1. nap). */
+  ciklusnap: number | null;
+}
+
+/** Mit tudunk a ciklusról a mintavétel napján. */
+export function fazisAdat(state: CaseState, t: string): FazisAdat {
+  const nap = napja(t);
+  // Azonos időpontnál a később rögzített a javítás, ezért a sorrend stabil marad.
+  const sor = (state.values[CIKLUSFAZIS] ?? []).filter((v) => napja(v.t) <= nap)
+    .sort((a, b) => Date.parse(a.t) - Date.parse(b.t));
+  // Ami épp erre a mintára szól, az erősebb egy aznapi másik mintáénál.
+  const u = sor.filter((v) => Date.parse(v.t) === Date.parse(t)).at(-1) ?? sor.at(-1);
+  const kod = u && (napja(u.t) === nap || u.value === "postmenopauza") ? String(u.value) : null;
+  const lmp = (state.values["ctx.lmp"] ?? []).map((v) => String(v.value).slice(0, 10)).filter((x) => x <= nap).at(-1);
+  const ciklusnap = lmp ? Math.round((Date.parse(nap) - Date.parse(lmp)) / 86_400_000) + 1 : null;
+  return { t, kod, ciklusnap: Number.isFinite(ciklusnap) ? ciklusnap : null };
+}
+
+/** Ha a kórház erre a vizsgálatra fázisonként adott sávot: mit tudunk a fázisról. */
+export function fazisKerdes(
+  state: CaseState, helyi: HelyiTartomanyok | null | undefined, valtozo: string, t: string, kontextus: string | null,
+): FazisAdat | null {
+  const x = kontextus === "nonpregnant" ? helyi?.(valtozo, t) : null;
+  return x && !("miertNem" in x) && x.tartomany.savok.some((s) => s.fazis) ? fazisAdat(state, t) : null;
+}
+
 /* ── AZ OLVASAT ──────────────────────────────────────────────────────── */
 
-const FAZIS_NEV: Record<(typeof FAZISOK)[number], string> = {
+const FAZIS_NEV: Record<Fazis, string> = {
   follicularis: "follicularis fázis", ovulacios: "ovuláció", lutealis: "lutealis fázis", postmenopauza: "postmenopauza",
 };
 
@@ -128,6 +172,8 @@ export interface KorhaziOlvasat {
   savok: KorhaziSav[];
   /** `null`: a szóba jövő sávok eltérnek, az eredmény nem dönthető el. */
   olvasat: "alatta" | "benne" | "folotte" | null;
+  /** Ami a sáv kiválasztásához hiányzik, emberi olvasatban. */
+  hianyzik: string[];
 }
 
 export function savOlvasat(v: number, s: KorhaziSav): "alatta" | "benne" | "folotte" {
@@ -147,11 +193,19 @@ export function korhaziOlvasat(
   if (!kontextus) return { miertNem: "A kórház tartománya nem választható ki, mert a terhességi állapot vagy a terhességi kor ismeretlen." };
   const r = resolve(reg, state, "patient.age");
   const kor = r.state === "ok" && typeof r.value === "number" ? Math.floor(r.value) : null;
-  const savok = x.tartomany.savok.filter((s) => s.kontextus === kontextus
+  const korra = x.tartomany.savok.filter((s) => s.kontextus === kontextus
     && (kor === null || ((s.korTol ?? -Infinity) <= kor && kor <= (s.korIg ?? Infinity))));
-  if (!savok.length) return { miertNem: `A kórház tartománya (${x.tartomany.reagens}) erre a helyzetre vagy életkorra nincs megadva.` };
+  if (!korra.length) return { miertNem: `A kórház tartománya (${x.tartomany.reagens}) erre a helyzetre vagy életkorra nincs megadva.` };
+  const kod = korra.some((s) => s.fazis) ? fazisAdat(state, t).kod : null;
+  const fazis = FAZISOK.find((f) => f === kod) ?? null;
+  const savok = korra.filter((s) => !fazis || !s.fazis || s.fazis === fazis);
+  if (!savok.length) return { miertNem: `A kórház tartománya (${x.tartomany.reagens}) erre a ciklusfázisra (${FAZIS_NEV[fazis!]}) nincs megadva.` };
+  const hianyzik = [
+    ...(!fazis && savok.some((s) => s.fazis) ? [kod === "indeterminate" ? "a ciklusfázis nem besorolható" : "a ciklusfázis nem ismert"] : []),
+    ...(kor === null && savok.some((s) => s.korTol != null || s.korIg != null) ? ["az életkor nem ismert"] : []),
+  ];
   const olvasatok = new Set(savok.map((s) => savOlvasat(v, s)));
-  return { ...x, savok, olvasat: olvasatok.size === 1 ? [...olvasatok][0] : null };
+  return { ...x, savok, hianyzik, olvasat: olvasatok.size === 1 ? [...olvasatok][0] : null };
 }
 
 /* ── RÖGZÍTÉS ELŐTTI ELLENŐRZÉS ──────────────────────────────────────── */
