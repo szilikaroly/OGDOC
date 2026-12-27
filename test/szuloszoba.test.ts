@@ -149,9 +149,33 @@ test("MEOWS: EGYETLEN súlyos eltérés is azonnali értékelést ÉS ismételt 
     assert.match(cim, /azonnali orvosi értékelés és ismételt mérés/);
   }
   // A sárga tartomány egyedül marad ismételt mérés.
-  for (const x of [{ sys: 155 }, { sys: 160 }, { pulse: 45 }, { pulse: 40 }]) {
+  for (const x of [{ sys: 155 }, { sys: 160 }, { pulse: 45 }, { pulse: 40 }, { pulse: 118 }]) {
     assert.deepEqual((sav(x) as unknown[]).slice(0, 2), [1, "watch"], JSON.stringify(x));
   }
+});
+
+test("MEOWS: a közölt sárga és piros határok, mindkét oldalukon", () => {
+  const db = (x: Record<string, number>) => {
+    const r = runCalc(REG, vitals(labour(), x), "calc.meows");
+    return r.status === "ok" ? `${r.value} ${r.band?.severity}` : r.reason;
+  };
+  const varhato: Array<[string, number[], string]> = [
+    ["sys", [101, 149], "0 normal"], ["sys", [90, 100, 150, 160], "1 watch"], ["sys", [89, 161], "1 redflag"],
+    ["dia", [50, 89], "0 normal"], ["dia", [90, 100], "1 watch"], ["dia", [101], "1 redflag"],
+    ["pulse", [51, 99], "0 normal"], ["pulse", [40, 50, 100, 120], "1 watch"], ["pulse", [39, 121], "1 redflag"],
+    ["rr", [10, 20], "0 normal"], ["rr", [21, 30], "1 watch"], ["rr", [9, 31], "1 redflag"],
+    ["temp", [36.1, 38], "0 normal"], ["temp", [35, 36], "1 watch"], ["temp", [34.9, 38.1], "1 redflag"],
+    ["spo2", [95], "0 normal"], ["spo2", [94], "1 redflag"],
+  ];
+  for (const [mezo, ertekek, v] of varhato) for (const e of ertekek) assert.equal(db({ [mezo]: e }), v, `${mezo} ${e}`);
+  assert.equal(db({ pulse: 118, rr: 24 }), "2 redflag", "két sárga is orvosi értékelés");
+});
+
+test("CORI: két enyhe MEOWS-eltérés senior orvost hív, csapatot csak piros mellett", () => {
+  const szint = (x: Record<string, number>) =>
+    cori(REG, vitals(labour(), x)).domains.find((d) => d.id === "maternal")!.level;
+  assert.deepEqual([{}, { pulse: 118 }, { pulse: 118, rr: 21 }, { sys: 72 }, { sys: 84, pulse: 132 }]
+    .map(szint), [1, 2, 3, 3, 4]);
 });
 
 test("omqSOFA: két kritérium felett szepszisgyanú", () => {

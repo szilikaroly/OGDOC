@@ -21,6 +21,8 @@ export interface DeltaHatar {
   csoport: DeltaCsoport;
   /** A csoport százaléka helyett ez érvényes. */
   egyedi?: number;
+  /** Fix lépés a változó egységében: ekkora vagy nagyobb változás jelez, a százalék nem számít. */
+  lepes?: number;
   /** Közölt 5. és 95. percentilis, az előző érték százalékában. */
   kozolt?: [number, number];
 }
@@ -54,8 +56,10 @@ export interface DeltaEredmeny {
   allapot: "kivul" | "belul" | "nemHasonlithato";
   elozo: number;
   mostani: number;
-  /** Az előző érték százalékában. */
+  /** Az előző érték százalékában, fix lépésnél a változó egységében. */
   valtozas: number | null;
+  /** Fix lépésnél a változó egysége; `null`, ha a változás százalék. */
+  egyseg: string | null;
   nap: number;
   hatar: [number, number];
   csoport: DeltaCsoport;
@@ -67,14 +71,20 @@ export interface DeltaEredmeny {
   forras: string | null;
 }
 
-/** Az egyedi vagy a csoportos százalék, vagy a közölt határ, ha az szűkebb. */
+/** A fix lépés, az egyedi vagy a csoportos százalék, vagy a közölt határ, ha az szűkebb. */
 export function deltaHatar(k: DeltaKeszlet, h: DeltaHatar): [number, number] {
-  const sz = h.egyedi ?? k.csoportok[h.csoport];
+  const sz = h.lepes ?? h.egyedi ?? k.csoportok[h.csoport];
   return [Math.max(-sz, h.kozolt?.[0] ?? -sz), Math.min(sz, h.kozolt?.[1] ?? sz)];
 }
 
 /** 4,0 → 4,4 pontosan 10%, de lebegőpontosan több: a határ maga még belül van. */
 const TURES = 1e-9;
+
+/** A százalékos határ FÖLÖTT, a fix lépés ELÉRÉSÉTŐL jelez. */
+const kivul = (v: number, [also, felso]: [number, number], lepes: boolean) => {
+  const t = lepes ? -TURES : TURES;
+  return v < also - t || v > felso + t;
+};
 
 export function deltaCheck(
   reg: Registry, state: CaseState, k: DeltaKeszlet, id: string,
@@ -85,17 +95,17 @@ export function deltaCheck(
   const [a, b] = pontok.slice(-2);
   const ta = Date.parse(a.t), tb = Date.parse(b.t);
   const nap = (tb - ta) / 86_400_000;
-  const valtozas = a.value === 0 ? null : ((b.value - a.value) / a.value) * 100;
+  const valtozas = h.lepes ? b.value - a.value : a.value === 0 ? null : ((b.value - a.value) / a.value) * 100;
   const hatar = deltaHatar(k, h);
-  const sz = h.egyedi ?? k.csoportok[h.csoport];
+  const sz = h.lepes ?? h.egyedi ?? k.csoportok[h.csoport];
   const szukebb = hatar[0] > -sz || hatar[1] < sz;
   const szules = resolve(reg, state, "nb.birth.at");
   const tsz = szules.state === "missing" ? NaN : Date.parse(String(szules.value));
   return {
     allapot: valtozas === null || nap > k.maxNap ? "nemHasonlithato"
-      : valtozas < hatar[0] - TURES || valtozas > hatar[1] + TURES ? "kivul" : "belul",
+      : kivul(valtozas, hatar, h.lepes != null) ? "kivul" : "belul",
     elozo: a.value, mostani: b.value, valtozas, nap,
-    hatar, csoport: h.csoport, maxNap: k.maxNap,
+    egyseg: h.lepes ? reg.get(id)?.unit ?? null : null, hatar, csoport: h.csoport, maxNap: k.maxNap,
     szulesKozben: tsz > ta && tsz <= tb,
     alairatlan: k.alairas === null, forras: szukebb ? k.forras.elsodleges : null,
   };
@@ -157,6 +167,7 @@ export function validateDeltaKeszlet(k: DeltaKeszlet, reg: Registry): RegistryIs
     if (d.datatype !== "quantity" || d.cardinality !== "series" || d.derivation || d.scopedBy) {
       hiba(h.valtozo, "delta-határ csak sorozatként mért, nem levezetett mennyiségre adható");
     }
+    if (h.lepes != null && !(h.lepes > 0)) hiba(h.valtozo, "a fix lépésnek pozitívnak kell lennie");
     if (!((h.egyedi ?? k.csoportok[h.csoport]) > 0)) hiba(h.valtozo, "a delta-határnak nincs pozitív százaléka");
     if (h.kozolt && !(h.kozolt[0] < 0 && h.kozolt[1] > 0)) {
       hiba(h.valtozo, "az alsó határnak negatívnak, a felsőnek pozitívnak kell lennie");

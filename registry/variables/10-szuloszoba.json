@@ -1119,7 +1119,7 @@
     },
     "documentation": {
       "definition": {
-        "hu": "A tartományon kívüli vitális paraméterek száma."
+        "hu": "A sárga (enyhébb) vagy piros (súlyos) tartományba eső vitális paraméterek száma."
       },
       "whyItMatters": {
         "hu": "Kettő vagy több kiváltó paraméter, vagy egyetlen súlyos eltérés azonnali orvosi értékelést jelent. Az egyetlen súlyos eltérést ismételt méréssel is ellenőrizni kell."

@@ -22,7 +22,7 @@ import { idosoros, type Idosor } from "./idosor.ts";
 
 export type GyanuOk =
   | { ok: "szokatlan"; sav: [number | null, number | null] }
-  | { ok: "ugras"; valtozas: number }
+  | { ok: "ugras"; valtozas: number; egyseg: string | null }
   | { ok: "azonosIdo"; masik: number };
 
 export interface MeresiGyanu { id: string; t: string; okok: GyanuOk[] }
@@ -41,7 +41,7 @@ export function meresiGyanuk(reg: Registry, state: CaseState, sorok: Idosor[]): 
     }
     const delta = sorok.find((s) => s.id === d.id)?.delta;
     if (delta?.allapot === "kivul" && delta.mostani === r.value) {
-      okok.push({ ok: "ugras", valtozas: delta.valtozas! });
+      okok.push({ ok: "ugras", valtozas: delta.valtozas!, egyseg: delta.egyseg });
     }
     // A KÉSŐBB rögzített, de nem érvényesülő érték ellentmond. Fordítva a
     // vezető érték javította a korábbit, és az nem gyanús.
